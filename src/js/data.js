@@ -1,16 +1,34 @@
-// Завантаження mock-даних (регіони, маршрути, відгуки) з data/data.json
-// і спільні «будівельники» карток, які використовують кілька сторінок.
-// Запит робиться один раз, далі всі модулі отримують ту саму відповідь.
+// Завантаження каталогу (регіони, маршрути, відгуки) і спільні «будівельники» карток,
+// які використовують кілька сторінок.
+// Спершу дані беруться з бекенду (GET /api/catalog — той самий формат), а якщо він недоступний —
+// з data/data.json. Запит робиться один раз, далі всі модулі отримують ту саму відповідь.
+import { API_BASE, apiGet } from './api.js';
 
 let cache = null;
+
+async function loadLocal() {
+  const response = await fetch('data/data.json');
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
 
 export async function loadData() {
   if (!cache) {
     cache = (async () => {
-      const response = await fetch('data/data.json');
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
+      let data = null;
+      let source = 'local';
+      if (API_BASE) {
+        try {
+          data = await apiGet('/catalog');
+          source = 'api';
+        } catch (error) {
+          console.warn('API недоступний, беремо data/data.json:', error);
+        }
+      }
+      data ??= await loadLocal();
       if (!Array.isArray(data.routes) || !Array.isArray(data.regions)) throw new Error('Неправильний формат даних');
+      // Звідки прийшли дані: 'api' — каталог може фільтрувати маршрути на сервері
+      data.source = source;
       data.regionNames = Object.fromEntries(data.regions.map((r) => [r.id, r.name]));
       return data;
     })();

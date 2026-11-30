@@ -1,7 +1,9 @@
-// Каталог маршрутів: завантаження data.json, пошук, фільтри, сортування, «Показати ще».
-// Стан фільтрів зберігається в адресі (routes.html?region=gorgany&difficulty=easy),
+// Каталог маршрутів: пошук, фільтри, сортування, «Показати ще».
+// Якщо працює бекенд, фільтрує й ділить на сторінки сервер (GET /api/routes); якщо ні — сторінка
+// робить те саме сама з data.json. Стан фільтрів зберігається в адресі (routes.html?region=gorgany&difficulty=easy),
 // тому посиланням можна поділитися, а кнопка «Назад» працює.
 import { loadData, el, routeCard, routesWord, loadError } from './data.js';
+import { apiGet } from './api.js';
 import { revealOnScroll } from './site.js';
 import { estimatePerPerson } from './planner-calc.js';
 
@@ -17,6 +19,10 @@ const filtersCount = document.getElementById('filters-count');
 let allRoutes = [];
 let regionNames = {};
 let shown = PAGE_SIZE;
+// Серверний режим: фільтри й сторінки рахує API; page — скільки сторінок уже показано
+let serverMode = false;
+let page = 1;
+let requestId = 0;
 
 const SORTERS = {
   popular: (a, b) => b.popularity - a.popularity,
@@ -57,33 +63,74 @@ function filtered({ q, region, difficulty, days, budget, sort }) {
     .sort(SORTERS[sort]);
 }
 
-function render() {
-  const filters = readFilters();
-  const routes = filtered(filters);
+function showEmpty() {
+  status.textContent = 'Таких маршрутів поки немає';
+  const empty = el('li', 'card col-span-full p-10 text-center');
+  const reset = el('button', 'btn-ghost btn-sm mt-4', 'Скинути фільтри');
+  reset.type = 'button';
+  reset.addEventListener('click', () => form.reset());
+  empty.append(el('p', '', 'Спробуй іншу складність, тривалість чи бюджет — або подивись усі маршрути.'), reset);
+  grid.replaceChildren(empty);
+  more.hidden = true;
+}
 
-  if (!routes.length) {
-    status.textContent = 'Таких маршрутів поки немає';
-    const empty = el('li', 'card col-span-full p-10 text-center');
-    const reset = el('button', 'btn-ghost btn-sm mt-4', 'Скинути фільтри');
-    reset.type = 'button';
-    reset.addEventListener('click', () => form.reset());
-    empty.append(el('p', '', 'Спробуй іншу складність, тривалість чи бюджет — або подивись усі маршрути.'), reset);
-    grid.replaceChildren(empty);
-    more.hidden = true;
-    return;
-  }
+function cardItem(route) {
+  const item = el('li');
+  item.dataset.reveal = '';
+  item.append(routeCard(route, regionNames, { headingLevel: 'h2' }));
+  return item;
+}
 
-  status.textContent = `Знайдено ${routes.length} ${routesWord(routes.length)}`;
-  grid.replaceChildren(
-    ...routes.slice(0, shown).map((route) => {
-      const item = el('li');
-      item.dataset.reveal = '';
-      item.append(routeCard(route, regionNames, { headingLevel: 'h2' }));
-      return item;
-    }),
-  );
-  more.hidden = routes.length <= shown;
+/** Показує знайдені маршрути: замінює сітку або (append) дописує наступну сторінку */
+function showRoutes(routes, total, hasMore, append = false) {
+  status.textContent = `Знайдено ${total} ${routesWord(total)}`;
+  const items = routes.map(cardItem);
+  if (append) grid.append(...items);
+  else grid.replaceChildren(...items);
+  more.hidden = !hasMore;
   revealOnScroll(grid);
+}
+
+function renderLocal() {
+  const routes = filtered(readFilters());
+  if (!routes.length) return showEmpty();
+  showRoutes(routes.slice(0, shown), routes.length, routes.length > shown);
+}
+
+function serverParams() {
+  const { q, region, difficulty, days, budget, sort } = readFilters();
+  const params = new URLSearchParams({ sort, page: String(page), limit: String(PAGE_SIZE) });
+  if (q) params.set('q', q);
+  if (region !== 'all') params.set('region', region);
+  if (difficulty !== 'all') params.set('difficulty', difficulty);
+  if (days !== 'all') params.set('days', days);
+  if (budget) params.set('budget', String(budget));
+  return params;
+}
+
+async function renderServer(append = false) {
+  // Відповіді на старі запити (людина ще друкувала) ігноруємо — показуємо лише останній
+  const id = ++requestId;
+  grid.setAttribute('aria-busy', 'true');
+  try {
+    const result = await apiGet(`/routes?${serverParams()}`);
+    if (id !== requestId) return;
+    if (!result.total) return showEmpty();
+    showRoutes(result.items, result.total, result.page < result.totalPages, append);
+  } catch (error) {
+    if (id !== requestId) return;
+    // Сервер перестав відповідати — далі фільтруємо самі з уже завантаженого каталогу
+    console.warn('Каталог: API недоступний, фільтруємо на сторінці:', error);
+    serverMode = false;
+    renderLocal();
+  } finally {
+    if (id === requestId) grid.setAttribute('aria-busy', 'false');
+  }
+}
+
+function render() {
+  if (serverMode) return renderServer();
+  renderLocal();
 }
 
 // ---------- Синхронізація з адресою ----------
@@ -117,6 +164,7 @@ function readUrl() {
 
 function update() {
   shown = PAGE_SIZE;
+  page = 1;
   writeUrl();
   render();
   countFilters();
@@ -143,8 +191,9 @@ async function init() {
     const data = await loadData();
     allRoutes = data.routes;
     regionNames = data.regionNames;
+    serverMode = data.source === 'api';
     readUrl();
-    render();
+    await render();
     countFilters();
   } catch (error) {
     console.warn('Не вдалося завантажити data.json:', error);
@@ -165,10 +214,15 @@ form.elements.q.addEventListener('input', () => {
 });
 form.addEventListener('submit', (event) => event.preventDefault());
 form.addEventListener('reset', () => setTimeout(update));
-more.addEventListener('click', () => {
-  const firstNew = shown;
+more.addEventListener('click', async () => {
+  const firstNew = grid.children.length;
   shown += PAGE_SIZE;
-  render();
+  if (serverMode) {
+    page += 1;
+    await renderServer(true);
+  } else {
+    renderLocal();
+  }
   // Фокус на першу нову картку — щоб клавіатура не «губилася»
   grid.children[firstNew]?.querySelector('a')?.focus();
 });

@@ -1,5 +1,13 @@
-// Клієнт REST API (/api/*): тайм-аут, єдиний формат помилок, Idempotency-Key для POST.
-// Бекенд — netlify/functions/api.mjs (див. docs/07-backend.md).
+// Клієнт REST API «Карпатський шлях» (окремий репозиторій karpatskyi-shliakh-api: Express + PostgreSQL).
+// Тайм-аут, єдиний формат помилок, Idempotency-Key для POST.
+// Якщо API не налаштований або не відповідає, каталог працює як раніше — з data/data.json.
+
+const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
+
+// Локально сайт ходить у сервер на 3001 (npm run dev у репозиторії API).
+// Для опублікованого сайту адреса з'явиться після деплою API; до того — null:
+// каталог бере data.json, а форми, відгуки й плани чесно кажуть, що сервіс недоступний.
+export const API_BASE = LOCAL_HOSTS.includes(location.hostname) ? 'http://localhost:3001' : null;
 
 export class ApiError extends Error {
   constructor(status, code, message, fields = null) {
@@ -11,6 +19,7 @@ export class ApiError extends Error {
 }
 
 const OFFLINE = 'Немає зв\'язку із сервером. Перевір інтернет і спробуй ще раз.';
+const UNAVAILABLE = 'Сервіс тимчасово недоступний. Спробуй трохи згодом.';
 
 /** Ключ ідемпотентності: один на «спробу» відправки, щоб повтор після обриву мережі не створив дубль. */
 export const newIdempotencyKey = () =>
@@ -23,6 +32,8 @@ export const newIdempotencyKey = () =>
  * @throws {ApiError}
  */
 export async function api(path, { method = 'GET', body, idempotencyKey, timeout = 10000 } = {}) {
+  if (!API_BASE) throw new ApiError(0, 'unavailable', UNAVAILABLE);
+
   const headers = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
@@ -31,7 +42,7 @@ export async function api(path, { method = 'GET', body, idempotencyKey, timeout 
   const timer = setTimeout(() => controller.abort(), timeout);
   let response;
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(`${API_BASE}/api${path}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -47,7 +58,9 @@ export async function api(path, { method = 'GET', body, idempotencyKey, timeout 
   if (response.ok) return payload;
 
   const error = payload?.error;
-  // Сайт відкрито як статичні файли (без бекенду) — /api повертає HTML-сторінку 404
-  if (!error) throw new ApiError(response.status, 'unavailable', 'Сервіс тимчасово недоступний. Спробуй трохи згодом.');
+  if (!error) throw new ApiError(response.status, 'unavailable', UNAVAILABLE);
   throw new ApiError(response.status, error.code, error.message, error.fields || null);
 }
+
+/** GET для каталогу з коротким тайм-аутом: є запасний data.json, тож сторінка не чекає на сервер, що «висить» */
+export const apiGet = (path, { timeout = 4000 } = {}) => api(path, { timeout });
