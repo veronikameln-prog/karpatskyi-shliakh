@@ -108,6 +108,11 @@
             <li><button type="button" class="lang-option" data-lang="pl" lang="pl">Polski</button></li>
           </ul>
         </div>
+        <a href="account.html" data-account-link aria-label="Увійти або зареєструватися"
+          class="hidden h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-heading transition-colors hover:bg-surface-2 aria-[current=page]:bg-surface-2 sm:inline-flex">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <span data-account-label class="max-w-[7rem] truncate">Увійти</span>
+        </a>
         <a href="planner.html" class="btn-primary btn-sm ml-1 hidden whitespace-nowrap sm:inline-flex">Склади похід</a>
         <button type="button" data-menu-toggle aria-controls="mobile-menu" aria-expanded="false" aria-label="Відкрити меню"
           class="grid h-10 w-10 place-items-center rounded-full text-heading hover:bg-surface-2 xl:hidden">
@@ -124,6 +129,9 @@
         <li><a class="nav-link block text-base" href="planner.html">Конструктор походу</a></li>
         <li><a class="nav-link block text-base" href="tips.html">Поради</a></li>
         <li><a class="nav-link block text-base" href="about.html">Про нас</a></li>
+        <li class="sm:hidden"><a class="nav-link flex items-center gap-2 text-base" href="account.html" data-account-link aria-label="Увійти або зареєструватися">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <span data-account-label>Увійти</span></a></li>
         <li class="pt-2 sm:hidden"><a class="btn-primary w-full" href="planner.html">Склади похід</a></li>
         <li class="flex gap-2 pt-2 sm:hidden" translate="no">
           <button type="button" class="lang-option flex-1 justify-center border border-line" data-lang="uk" lang="uk">UK</button>

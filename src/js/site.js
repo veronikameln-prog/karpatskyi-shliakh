@@ -3,10 +3,12 @@ import { initTheme } from './theme.js';
 import { initMenu } from './menu.js';
 import { initLangSwitch } from './i18n.js';
 import { initRail } from './rail.js';
+import { updateAccountLinks } from './session.js';
 
 initTheme();
 initMenu();
 initLangSwitch();
+updateAccountLinks();
 
 const year = document.querySelector('[data-year]');
 if (year) year.textContent = String(new Date().getFullYear());
