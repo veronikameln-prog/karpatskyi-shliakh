@@ -9,6 +9,12 @@
 [build.environment]
   NODE_VERSION = "20"
 
+# Адмінка — службова сторінка: не показувати в пошуку
+[[headers]]
+  for = "/admin.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
 [[headers]]
   for = "/assets/*"
   [headers.values]

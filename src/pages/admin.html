@@ -1,0 +1,49 @@
+<!--
+title: Адмінка — Карпатський шлях
+description: Модерація відгуків, заявки на похід і повідомлення з сайту.
+nav: none
+libs:
+script: admin.js
+-->
+<main id="main">
+  <section class="container-site py-10 md:py-14" aria-labelledby="page-title">
+    <p class="eyebrow">Службова сторінка</p>
+    <h1 id="page-title" class="mt-3 text-page">Адмінка</h1>
+
+    <!-- Вхід -->
+    <div id="admin-login" class="mt-8 max-w-md">
+      <form id="login-form" class="card p-6 md:p-8" novalidate>
+        <label for="a-password" class="field-label">Пароль адміністратора</label>
+        <input id="a-password" name="password" type="password" class="field" autocomplete="current-password" required>
+        <p id="login-error" class="field-error" aria-live="polite"></p>
+        <button type="submit" class="btn-primary mt-4 w-full">Увійти</button>
+      </form>
+      <div class="mt-4 text-sm">
+        <p>Немає пароля? Можна подивитися, як працює модерація, у демо-режимі: лише перегляд, контакти людей приховано.</p>
+        <button id="demo-login" type="button" class="btn-ghost btn-sm mt-3">Демо-вхід</button>
+      </div>
+    </div>
+
+    <!-- Робоча частина -->
+    <div id="admin-panel" class="mt-8" hidden>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p id="admin-role" class="pill-label"></p>
+        <button id="logout" type="button" class="btn-ghost btn-sm">Вийти</button>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Розділи адмінки">
+        <button type="button" role="tab" class="nav-link" data-tab="reviews" aria-selected="true">Відгуки <span data-badge="reviews"></span></button>
+        <button type="button" role="tab" class="nav-link" data-tab="requests" aria-selected="false">Заявки на похід <span data-badge="requests"></span></button>
+        <button type="button" role="tab" class="nav-link" data-tab="messages" aria-selected="false">Повідомлення <span data-badge="messages"></span></button>
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-2" id="status-filter" aria-label="Фільтр за статусом"></div>
+
+      <p id="admin-status" class="mt-6 text-sm text-muted" aria-live="polite"></p>
+      <ul id="admin-list" class="mt-4 grid gap-4"></ul>
+      <div class="mt-6 text-center">
+        <button id="admin-more" type="button" class="btn-ghost" hidden>Показати ще</button>
+      </div>
+    </div>
+  </section>
+</main>

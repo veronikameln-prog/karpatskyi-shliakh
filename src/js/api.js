@@ -29,18 +29,20 @@ export const newIdempotencyKey = () =>
 
 /**
  * @param {string} path  шлях без /api, наприклад '/contact'
- * @param {{ method?: string, body?: object, idempotencyKey?: string, timeout?: number }} [options]
+ * @param {{ method?: string, body?: object, idempotencyKey?: string, token?: string, timeout?: number }} [options]
+ *   token — токен адмінки (заголовок Authorization: Bearer …)
  * @returns {Promise<any>} розібране тіло відповіді
  * @throws {ApiError}
  *
  * Тайм-аут 60 с: «сонний» сервер на Render прокидається до хвилини, і форма не повинна здаватися раніше.
  */
-export async function api(path, { method = 'GET', body, idempotencyKey, timeout = 60000 } = {}) {
+export async function api(path, { method = 'GET', body, idempotencyKey, token, timeout = 60000 } = {}) {
   if (!API_BASE) throw new ApiError(0, 'unavailable', UNAVAILABLE);
 
   const headers = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
+  if (token) headers.Authorization = 'Bearer ' + token;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
@@ -58,6 +60,7 @@ export async function api(path, { method = 'GET', body, idempotencyKey, timeout 
     clearTimeout(timer);
   }
 
+  if (response.status === 204) return null;
   const payload = await response.json().catch(() => null);
   if (response.ok) return payload;
 

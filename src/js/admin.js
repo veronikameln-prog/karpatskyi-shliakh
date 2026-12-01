@@ -1,0 +1,275 @@
+// Адмінка: вхід (пароль або демо), модерація відгуків, заявки на похід і повідомлення з форми.
+// Токен зберігається в sessionStorage — зникає, щойно закрити вкладку. Усе, що ввели люди,
+// виводиться лише через textContent (el), тож HTML із відгуку чи повідомлення не виконається.
+import { api } from './api.js';
+import { el } from './data.js';
+
+const TOKEN_KEY = 'ks-admin-token';
+const $ = (id) => document.getElementById(id);
+const DATE = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const UAH = new Intl.NumberFormat('uk-UA');
+
+const REVIEW_STATUS = { pending: 'На перевірці', published: 'Опубліковано', rejected: 'Відхилено' };
+const REQUEST_STATUS = { new: 'Нові', in_progress: 'В роботі', done: 'Готово', cancelled: 'Скасовано' };
+const TABS = {
+  reviews: { path: '/admin/reviews', statuses: REVIEW_STATUS, initial: 'pending', empty: 'Відгуків тут немає.' },
+  requests: { path: '/admin/requests', statuses: REQUEST_STATUS, initial: 'new', empty: 'Заявок тут немає.' },
+  messages: { path: '/admin/messages', statuses: REQUEST_STATUS, initial: 'new', empty: 'Повідомлень тут немає.' },
+};
+const DIFFICULTY = { easy: 'легкий', medium: 'середній', hard: 'складний' };
+const STAY = { tent: 'намет', hut: 'колиба', hotel: 'готель' };
+const EXTRAS = { guide: 'гід', rent: 'прокат', transfer: 'трансфер' };
+
+let token = null;
+let role = null;
+let tab = 'reviews';
+let status = TABS.reviews.initial;
+let page = 1;
+
+function readToken() {
+  try {
+    return sessionStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+function saveToken(value) {
+  try {
+    if (value) sessionStorage.setItem(TOKEN_KEY, value);
+    else sessionStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // Без сховища токен живе лише до перезавантаження сторінки
+  }
+}
+
+const call = (path, options = {}) => api(path, { ...options, token });
+
+/** Сесія закінчилась або токен недійсний — назад до входу */
+function handleError(error) {
+  if (error.status === 401) {
+    logout(error.message);
+    return;
+  }
+  $('admin-status').textContent = error.message;
+}
+
+// ---------- Вхід і вихід ----------
+
+async function login(path, body) {
+  $('login-error').textContent = '';
+  try {
+    const result = await api(path, { method: 'POST', body });
+    token = result.token;
+    saveToken(token);
+    await openPanel();
+  } catch (error) {
+    $('login-error').textContent = error.fields?.password || error.message;
+  }
+}
+
+function logout(message = '') {
+  token = null;
+  role = null;
+  saveToken(null);
+  $('admin-panel').hidden = true;
+  $('admin-login').hidden = false;
+  $('login-error').textContent = message;
+}
+
+async function openPanel() {
+  const summary = await call('/admin/summary');
+  role = summary.role;
+  $('admin-login').hidden = true;
+  $('admin-panel').hidden = false;
+  $('admin-role').textContent = role === 'demo' ? 'Демо-режим: лише перегляд, контакти приховано' : 'Адміністратор';
+  updateBadges(summary);
+  selectTab(tab);
+}
+
+function updateBadges({ pendingReviews, newRequests, newMessages }) {
+  const set = (name, count) => {
+    document.querySelector(`[data-badge="${name}"]`).textContent = count ? `(${count})` : '';
+  };
+  set('reviews', pendingReviews);
+  set('requests', newRequests);
+  set('messages', newMessages);
+}
+
+const refreshBadges = () => call('/admin/summary').then(updateBadges).catch(() => {});
+
+// ---------- Вкладки й фільтр ----------
+
+function selectTab(name) {
+  tab = name;
+  status = TABS[name].initial;
+  document.querySelectorAll('[data-tab]').forEach((button) => {
+    const active = button.dataset.tab === name;
+    button.setAttribute('aria-selected', String(active));
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+  renderFilter();
+  load(true);
+}
+
+function renderFilter(counts = {}) {
+  const box = $('status-filter');
+  box.replaceChildren(
+    ...Object.entries(TABS[tab].statuses).map(([key, label]) => {
+      const button = el('button', key === status ? 'btn-primary btn-sm' : 'btn-ghost btn-sm', counts[key] === undefined ? label : `${label} · ${counts[key]}`);
+      button.type = 'button';
+      button.setAttribute('aria-pressed', String(key === status));
+      button.addEventListener('click', () => {
+        status = key;
+        renderFilter(counts);
+        load(true);
+      });
+      return button;
+    }),
+  );
+}
+
+// ---------- Список ----------
+
+async function load(reset = false) {
+  if (reset) page = 1;
+  const list = $('admin-list');
+  const more = $('admin-more');
+  more.disabled = true;
+  $('admin-status').textContent = reset ? 'Завантажуємо…' : '';
+  try {
+    const result = await call(`${TABS[tab].path}?status=${status}&page=${page}&pageSize=20`);
+    const render = { reviews: reviewItem, requests: requestItem, messages: messageItem }[tab];
+    if (reset) list.replaceChildren();
+    list.append(...result.items.map(render));
+    renderFilter(result.counts);
+    $('admin-status').textContent = result.total ? '' : TABS[tab].empty;
+    more.hidden = page >= result.totalPages;
+    page += 1;
+  } catch (error) {
+    handleError(error);
+  } finally {
+    more.disabled = false;
+  }
+}
+
+function itemShell(title, meta) {
+  const li = el('li', 'card p-5');
+  const head = el('div', 'flex flex-wrap items-baseline justify-between gap-2');
+  head.append(el('p', 'font-semibold text-heading', title), el('p', 'text-xs text-muted', meta));
+  li.append(head);
+  return li;
+}
+
+function actionButton(label, className, onClick) {
+  const button = el('button', `${className} btn-sm`, label);
+  button.type = 'button';
+  button.disabled = role === 'demo';
+  if (role === 'demo') button.title = 'У демо-режимі зміни вимкнено';
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+/** Після зміни статусу запис зникає з поточного фільтра */
+async function change(path, body, li, method = 'PATCH') {
+  li.querySelectorAll('button, select').forEach((control) => (control.disabled = true));
+  try {
+    await call(path, { method, body });
+    li.remove();
+    refreshBadges();
+    if (!$('admin-list').children.length) load(true);
+  } catch (error) {
+    li.querySelectorAll('button, select').forEach((control) => (control.disabled = false));
+    handleError(error);
+  }
+}
+
+function reviewItem(review) {
+  const li = itemShell(`${review.name} · ${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}`, DATE.format(new Date(review.createdAt)));
+  const route = el('a', 'text-sm text-accent underline', review.routeName);
+  route.href = `route.html?id=${encodeURIComponent(review.route)}`;
+  li.append(route, el('p', 'mt-3 whitespace-pre-line', review.text));
+
+  const actions = el('div', 'mt-4 flex flex-wrap gap-2');
+  const path = `/admin/reviews/${review.id}`;
+  if (review.status !== 'published') actions.append(actionButton('Опублікувати', 'btn-primary', () => change(path, { status: 'published' }, li)));
+  if (review.status !== 'rejected') actions.append(actionButton('Відхилити', 'btn-ghost', () => change(path, { status: 'rejected' }, li)));
+  actions.append(
+    actionButton('Видалити', 'btn-ghost', () => {
+      if (confirm('Видалити відгук назавжди?')) change(path, undefined, li, 'DELETE');
+    }),
+  );
+  li.append(actions);
+  return li;
+}
+
+function contacts(item) {
+  const box = el('p', 'mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm');
+  const email = el('a', 'text-accent underline', item.email);
+  if (role !== 'demo') email.href = `mailto:${item.email}`;
+  box.append(email);
+  if (item.phone) {
+    const phone = el('a', 'text-accent underline', item.phone);
+    if (role !== 'demo') phone.href = `tel:${item.phone}`;
+    box.append(phone);
+  }
+  return box;
+}
+
+function statusSelect(item, path, li) {
+  const label = el('label', 'mt-4 flex items-center gap-3 text-sm', 'Статус');
+  const select = el('select', 'field w-auto py-2');
+  for (const [key, text] of Object.entries(REQUEST_STATUS)) {
+    const option = el('option', '', text);
+    option.value = key;
+    option.selected = key === item.status;
+    select.append(option);
+  }
+  select.disabled = role === 'demo';
+  select.addEventListener('change', () => change(path, { status: select.value }, li));
+  label.append(select);
+  return label;
+}
+
+function requestItem(request) {
+  const li = itemShell(`${request.name} · ${UAH.format(request.total)} грн`, DATE.format(new Date(request.createdAt)));
+  const extras = request.extras.map((key) => EXTRAS[key]).join(', ');
+  const trip = [
+    request.region ?? 'будь-який регіон',
+    `${request.days} дн., ${request.people} ос.`,
+    DIFFICULTY[request.difficulty],
+    STAY[request.stay],
+    extras,
+  ].filter(Boolean).join(' · ');
+  li.append(contacts(request), el('p', 'mt-2 text-sm', trip));
+  if (request.comment) li.append(el('p', 'mt-3 whitespace-pre-line', request.comment));
+  li.append(statusSelect(request, `/admin/requests/${request.id}`, li));
+  return li;
+}
+
+function messageItem(message) {
+  const li = itemShell(message.name, DATE.format(new Date(message.createdAt)));
+  li.append(contacts(message), el('p', 'mt-3 whitespace-pre-line', message.message));
+  li.append(statusSelect(message, `/admin/messages/${message.id}`, li));
+  return li;
+}
+
+// ---------- Події ----------
+
+$('login-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const password = $('a-password').value;
+  if (!password) {
+    $('login-error').textContent = 'Введи пароль.';
+    return;
+  }
+  login('/admin/login', { password }).then(() => ($('a-password').value = ''));
+});
+$('demo-login').addEventListener('click', () => login('/admin/demo-login'));
+$('logout').addEventListener('click', () => logout());
+$('admin-more').addEventListener('click', () => load());
+document.querySelectorAll('[data-tab]').forEach((button) => button.addEventListener('click', () => selectTab(button.dataset.tab)));
+
+// Повернулись у вкладку з дійсним токеном — одразу в робочу частину
+token = readToken();
+if (token) openPanel().catch(handleError);
