@@ -89,7 +89,40 @@ test('вихід і вхід з новим паролем; старий не п�
 
   await form.getByLabel('Пароль').fill(user.newPassword);
   await form.getByRole('button', { name: 'Увійти' }).click();
+  // Ім'я лишається в прихованому блоці й після виходу — тож чекаємо, поки блок акаунта справді з'явиться
+  await expect(page.locator('#account-user')).toBeVisible();
   await expect(page.locator('#account-name')).toHaveText('Тест Перейменований');
+});
+
+// Новий відгук надсилає сповіщення в Telegram, якщо його налаштовано в API. У CI Telegram немає,
+// а локально тест пропускається, щоб кожен прогін не слав повідомлення модератору
+// (увімкнути: API без TELEGRAM_* у змінних середовища і E2E_REVIEWS=1 для тестів).
+test('відгук з акаунта: змінити на перевірці, потім видалити', async () => {
+  test.skip(!process.env.CI && !process.env.E2E_REVIEWS, 'локально пропускаємо: новий відгук надіслав би сповіщення в Telegram');
+
+  await page.goto('route.html?id=hoverla');
+  const form = page.locator('#review-form');
+  await form.locator('label[for="r-rating-5"]').click();
+  await expect(form.getByLabel("Ім'я")).toHaveValue('Тест Перейменований'); // ім'я з акаунта підставляється саме
+  await form.getByLabel('Відгук').fill('Перший варіант відгуку: гарна стежка й чудові краєвиди.');
+  await form.getByRole('button', { name: 'Надіслати відгук' }).click();
+  await expect(page.locator('#review-form-status')).toContainText('після перевірки');
+
+  await page.goto('account.html#my-reviews');
+  const review = page.locator('#reviews-list li').first();
+  await expect(review).toContainText('На перевірці');
+  await review.getByRole('button', { name: 'Змінити' }).click();
+  await review.getByLabel('Оцінка', { exact: true }).selectOption('4');
+  await review.getByLabel('Текст відгуку').fill('Другий варіант: стежка крута, але види варті кожного кроку.');
+  await review.getByRole('button', { name: 'Зберегти зміни' }).click();
+
+  const updated = page.locator('#reviews-list li').first();
+  await expect(updated).toContainText('Другий варіант');
+  await expect(updated.getByLabel('Оцінка: 4 з 5')).toBeVisible();
+
+  await updated.getByRole('button', { name: 'Видалити' }).click();
+  await updated.getByRole('button', { name: 'Точно видалити?' }).click();
+  await expect(page.locator('#reviews-list')).toContainText('Відгуків з акаунта ще немає');
 });
 
 test('видалення акаунта: після нього увійти вже не можна', async () => {

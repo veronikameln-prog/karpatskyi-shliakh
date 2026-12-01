@@ -717,5 +717,13 @@
   "Ім'я або email": "Name or email",
   "Пошук користувачів": "Search users",
   "Знайти": "Find",
-  "Походів: {0} · Відгуків: {1} · Заявок: {2}": "Trips: {0} · Reviews: {1} · Requests: {2}"
+  "Походів: {0} · Відгуків: {1} · Заявок: {2}": "Trips: {0} · Reviews: {1} · Requests: {2}",
+  "Змінити": "Edit",
+  "Скасувати": "Cancel",
+  "Зберегти зміни": "Save changes",
+  "Текст відгуку": "Review text",
+  "Після зміни відгук знову піде на перевірку.": "After editing, the review will go to moderation again.",
+  "Опублікований відгук можна лише видалити.": "A published review can only be deleted.",
+  "Опублікований відгук змінити не можна — його можна лише видалити й написати новий.": "A published review cannot be edited — you can only delete it and write a new one.",
+  "Відгук не знайдено.": "Review not found."
 }

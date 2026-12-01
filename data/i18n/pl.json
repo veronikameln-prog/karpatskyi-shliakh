@@ -717,5 +717,13 @@
   "Ім'я або email": "Imię lub email",
   "Пошук користувачів": "Szukaj użytkowników",
   "Знайти": "Szukaj",
-  "Походів: {0} · Відгуків: {1} · Заявок: {2}": "Wyprawy: {0} · Opinie: {1} · Zgłoszenia: {2}"
+  "Походів: {0} · Відгуків: {1} · Заявок: {2}": "Wyprawy: {0} · Opinie: {1} · Zgłoszenia: {2}",
+  "Змінити": "Edytuj",
+  "Скасувати": "Anuluj",
+  "Зберегти зміни": "Zapisz zmiany",
+  "Текст відгуку": "Treść opinii",
+  "Після зміни відгук знову піде на перевірку.": "Po zmianie opinia ponownie trafi do moderacji.",
+  "Опублікований відгук можна лише видалити.": "Opublikowaną opinię można tylko usunąć.",
+  "Опублікований відгук змінити не можна — його можна лише видалити й написати новий.": "Opublikowanej opinii nie można edytować — można ją tylko usunąć i napisać nową.",
+  "Відгук не знайдено.": "Nie znaleziono opinii."
 }

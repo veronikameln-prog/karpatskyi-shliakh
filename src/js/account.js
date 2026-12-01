@@ -6,6 +6,7 @@ import { validateField } from './form.js';
 import { clearSession, getToken, getUser, saveSession, updateUser } from './session.js';
 import { track } from './analytics.js';
 import { fillSettings, initSettings } from './account-settings.js';
+import { reviewActions } from './my-review-actions.js';
 import { lang } from './i18n.js';
 import { DIFFICULTY_LABELS, daysLabel, el, loadData, peopleLabel } from './data.js';
 import { STAY_LABELS, formatUAH } from './planner-calc.js';
@@ -180,7 +181,27 @@ function myReviewItem(review) {
 
   // Текст — лише через textContent; переноси рядків зберігає whitespace-pre-line
   item.append(head, meta, el('p', 'mt-2 whitespace-pre-line text-sm', review.text));
+  item.append(
+    reviewActions(review, {
+      // Змінений відгук знову на перевірці — перемальовуємо картку з новим статусом
+      onSaved: (updated) => {
+        const fresh = myReviewItem(updated);
+        item.replaceWith(fresh);
+        fresh.querySelector('a')?.focus();
+      },
+      onRemoved: () => {
+        const list = item.parentElement;
+        item.remove();
+        if (!list.children.length) showNoReviews();
+      },
+      onUnauthorized: signOut,
+    }),
+  );
   return item;
+}
+
+function showNoReviews() {
+  $('reviews-list').replaceChildren(el('p', '', 'Відгуків з акаунта ще немає. Відкрий маршрут, який уже пройдено, і поділися враженнями внизу сторінки.'));
 }
 
 async function loadReviews() {
@@ -190,10 +211,7 @@ async function loadReviews() {
   box.replaceChildren(el('p', 'text-sm text-muted', 'Завантажуємо відгуки…'));
   try {
     const { items } = await api('/me/reviews', { token: getToken() });
-    if (!items.length) {
-      box.replaceChildren(el('p', '', 'Відгуків з акаунта ще немає. Відкрий маршрут, який уже пройдено, і поділися враженнями внизу сторінки.'));
-      return;
-    }
+    if (!items.length) return showNoReviews();
     const list = el('ul', 'space-y-3');
     items.forEach((review) => list.append(myReviewItem(review)));
     box.replaceChildren(list);
