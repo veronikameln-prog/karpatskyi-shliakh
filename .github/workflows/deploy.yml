@@ -40,3 +40,66 @@ jobs:
           name: site
           path: _site
           retention-days: 7
+
+  e2e:
+    # Наскрізні тести: справжній браузер проходить сайт проти справжнього API (з репозиторію
+    # karpatskyi-shliakh-api, гілка main) і чистої бази PostgreSQL. Паролі тут — одноразові для цього запуску.
+    name: Наскрізні тести (Playwright)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: karpaty
+          POSTGRES_PASSWORD: karpaty
+          POSTGRES_DB: karpaty
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -U karpaty"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: veronikameln-prog/karpatskyi-shliakh-api
+          path: api
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Збірка API
+        working-directory: api
+        run: |
+          npm ci
+          npx prisma generate
+          npm run build
+      - name: Запуск API (міграції, початкові дані, сервер)
+        working-directory: api
+        env:
+          DATABASE_URL: postgresql://karpaty:karpaty@localhost:5434/karpaty?schema=public
+          PORT: 3001
+          CORS_ORIGINS: http://localhost:5173
+        run: |
+          export ADMIN_PASSWORD="$(openssl rand -hex 16)"
+          export ADMIN_TOKEN_SECRET="$(openssl rand -hex 32)"
+          nohup npm run start:prod > ../api.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3001/api/health > /dev/null && exit 0; sleep 1; done
+          cat ../api.log; exit 1
+      - run: npm ci
+      - name: Збірка сайту
+        run: npm run build
+      - name: Наскрізні тести (встановлений на сервері Chrome)
+        run: npm run test:e2e
+      - name: Журнал API
+        if: failure()
+        run: cat api.log
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

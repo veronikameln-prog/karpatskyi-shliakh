@@ -12,9 +12,11 @@
     "dev": "npm run build && node scripts/serve.mjs",
     "test": "node --test tests/",
     "check": "node scripts/check-site.mjs",
-    "dist": "node scripts/make-dist.mjs"
+    "dist": "node scripts/make-dist.mjs",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.56.1",
     "tailwindcss": "3.4.17"
   }
 }
