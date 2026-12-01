@@ -686,5 +686,12 @@
   "Хочеш піти в цей похід з нами?": "Want to go on this hike with us?",
   "Надішли заявку — підберемо дати й зв'яжемося з тобою.": "Send a request — we'll pick dates and get in touch.",
   "Занадто довго — максимум 1000 символів.": "Too long — 1000 characters maximum.",
-  "з акаунта": "from account"
+  "з акаунта": "from account",
+  "✓ з акаунта": "✓ from an account",
+  "Автор написав відгук, увійшовши в акаунт на сайті": "The author was signed in to an account on the site",
+  "Мої відгуки": "My reviews",
+  "На перевірці": "Under review",
+  "Опубліковано": "Published",
+  "Відхилено": "Rejected",
+  "Відгуків з акаунта ще немає. Відкрий маршрут, який уже пройдено, і поділися враженнями внизу сторінки.": "No reviews from your account yet. Open a route you have already hiked and share your impressions at the bottom of the page."
 }

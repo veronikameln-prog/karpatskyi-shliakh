@@ -53,6 +53,7 @@ function showUser(user) {
   $('account-since').hidden = !user.createdAt;
   if (user.createdAt) $('account-date').textContent = DATE.format(new Date(user.createdAt));
   loadTrips();
+  loadReviews();
 }
 
 // ---------- «Мої походи» ----------
@@ -151,10 +152,64 @@ async function loadTrips() {
   }
 }
 
+// ---------- «Мої відгуки» (з усіма статусами модерації) ----------
+
+const REVIEW_STATUS = {
+  pending: { label: 'На перевірці', className: 'bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-100' },
+  published: { label: 'Опубліковано', className: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-400/15 dark:text-emerald-100' },
+  rejected: { label: 'Відхилено', className: 'bg-red-100 text-red-900 dark:bg-red-400/15 dark:text-red-100' },
+};
+let reviewsLoaded = false;
+
+function myReviewItem(review) {
+  const item = el('li', 'rounded-2xl border border-line p-4');
+  const head = el('div', 'flex flex-wrap items-center justify-between gap-2');
+  const route = el('a', 'font-semibold text-heading underline-offset-2 hover:underline', review.routeName);
+  route.href = `route.html?id=${encodeURIComponent(review.route)}#reviews`;
+  const status = REVIEW_STATUS[review.status] ?? REVIEW_STATUS.pending;
+  head.append(route, el('span', `rounded-full px-2.5 py-0.5 text-xs font-medium ${status.className}`, status.label));
+
+  const meta = el('p', 'mt-1 text-sm text-muted');
+  const rating = el('span', 'text-amber-500', '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating));
+  rating.setAttribute('aria-label', `Оцінка: ${review.rating} з 5`);
+  const date = el('span', '', ` · ${DATE.format(new Date(review.createdAt))}`);
+  date.setAttribute('translate', 'no');
+  meta.append(rating, date);
+
+  // Текст — лише через textContent; переноси рядків зберігає whitespace-pre-line
+  item.append(head, meta, el('p', 'mt-2 whitespace-pre-line text-sm', review.text));
+  return item;
+}
+
+async function loadReviews() {
+  if (reviewsLoaded) return;
+  reviewsLoaded = true;
+  const box = $('reviews-list');
+  box.replaceChildren(el('p', 'text-sm text-muted', 'Завантажуємо відгуки…'));
+  try {
+    const { items } = await api('/me/reviews', { token: getToken() });
+    if (!items.length) {
+      box.replaceChildren(el('p', '', 'Відгуків з акаунта ще немає. Відкрий маршрут, який уже пройдено, і поділися враженнями внизу сторінки.'));
+      return;
+    }
+    const list = el('ul', 'space-y-3');
+    items.forEach((review) => list.append(myReviewItem(review)));
+    box.replaceChildren(list);
+  } catch (error) {
+    reviewsLoaded = false;
+    if (error.status === 401) return signOut(error.message);
+    const retry = el('button', 'btn-ghost btn-sm mt-3', 'Спробувати ще раз');
+    retry.type = 'button';
+    retry.addEventListener('click', loadReviews);
+    box.replaceChildren(el('p', 'text-sm', error.message), retry);
+  }
+}
+
 /** Вихід або недійсний вхід: повертаємо форму входу (з поясненням, якщо є) */
 function signOut(message = '') {
   clearSession();
   tripsLoaded = false;
+  reviewsLoaded = false;
   showGuest();
   selectTab('login');
   $('login-status').textContent = message;

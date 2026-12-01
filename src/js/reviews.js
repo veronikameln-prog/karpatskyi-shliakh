@@ -3,6 +3,7 @@ import { api, newIdempotencyKey } from './api.js';
 import { el, reviewsLabel } from './data.js';
 import { validateField } from './form.js';
 import { track } from './analytics.js';
+import { getToken, getUser } from './session.js';
 
 const TEXT = { min: 20, max: 800 }; // ті самі межі, що в API (src/schemas/reviews.ts)
 const DATE = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -18,6 +19,12 @@ function reviewItem(review) {
   const head = el('div', 'flex flex-wrap items-center justify-between gap-2');
   const who = el('div', 'flex items-center gap-3');
   who.append(el('span', 'font-semibold text-heading', review.name), stars(review.rating));
+  // Позначка для відгуків, написаних з акаунта на сайті (а не анонімно)
+  if (review.fromAccount) {
+    const badge = el('span', 'rounded-full bg-surface-2 px-2 py-0.5 text-xs font-medium text-muted', '✓ з акаунта');
+    badge.title = 'Автор написав відгук, увійшовши в акаунт на сайті';
+    who.append(badge);
+  }
   const time = el('time', 'text-xs text-muted', DATE.format(new Date(review.publishedAt)));
   time.dateTime = review.publishedAt;
   head.append(who, time);
@@ -91,6 +98,13 @@ export function initReviews(routeId) {
     else target.removeAttribute('aria-invalid');
   };
 
+  // Хто увійшов — не вводить ім'я вдруге, а відгук потрапить у «Мої відгуки» в акаунті
+  const prefillName = () => {
+    const user = getToken() ? getUser() : null;
+    if (user && !form.elements.name.value) form.elements.name.value = user.name;
+  };
+  prefillName();
+
   form.elements.text.addEventListener('input', () => {
     count.textContent = `${form.elements.text.value.trim().length} / ${TEXT.max}`;
   });
@@ -122,6 +136,7 @@ export function initReviews(routeId) {
       const response = await api(base, {
         method: 'POST',
         idempotencyKey,
+        token: getToken() ?? undefined,
         body: {
           name: valueOf('name').trim(),
           rating: Number(valueOf('rating')),
@@ -130,6 +145,7 @@ export function initReviews(routeId) {
         },
       });
       form.reset();
+      prefillName();
       idempotencyKey = null;
       count.textContent = `0 / ${TEXT.max}`;
       formStatus.classList.add('text-accent');

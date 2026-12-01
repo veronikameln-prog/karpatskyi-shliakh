@@ -188,6 +188,7 @@ function reviewItem(review) {
   const li = itemShell(`${review.name} · ${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}`, DATE.format(new Date(review.createdAt)));
   const route = el('a', 'text-sm text-accent underline', review.routeName);
   route.href = `route.html?id=${encodeURIComponent(review.route)}`;
+  if (review.fromAccount) li.querySelector('p').append(el('span', 'ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-medium text-muted', 'з акаунта'));
   li.append(route, el('p', 'mt-3 whitespace-pre-line', review.text));
 
   const actions = el('div', 'mt-4 flex flex-wrap gap-2');
