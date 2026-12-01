@@ -4,10 +4,12 @@
 
 const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
 
-// Локально сайт ходить у сервер на 3001 (npm run dev у репозиторії API).
-// Для опублікованого сайту адреса з'явиться після деплою API; до того — null:
-// каталог бере data.json, а форми, відгуки й плани чесно кажуть, що сервіс недоступний.
-export const API_BASE = LOCAL_HOSTS.includes(globalThis.location?.hostname) ? 'http://localhost:3001' : null;
+// Локально сайт ходить у сервер на 3001 (npm run dev у репозиторії API), опублікований — на Render.
+// Безкоштовний Render «засинає»: перший запит після паузи може тривати до хвилини,
+// тож каталог у цей час бере data.json, а форми просто чекають довше.
+export const API_BASE = LOCAL_HOSTS.includes(globalThis.location?.hostname)
+  ? 'http://localhost:3001'
+  : 'https://karpatskyi-shliakh-api.onrender.com';
 
 export class ApiError extends Error {
   constructor(status, code, message, fields = null) {
@@ -30,8 +32,10 @@ export const newIdempotencyKey = () =>
  * @param {{ method?: string, body?: object, idempotencyKey?: string, timeout?: number }} [options]
  * @returns {Promise<any>} розібране тіло відповіді
  * @throws {ApiError}
+ *
+ * Тайм-аут 60 с: «сонний» сервер на Render прокидається до хвилини, і форма не повинна здаватися раніше.
  */
-export async function api(path, { method = 'GET', body, idempotencyKey, timeout = 10000 } = {}) {
+export async function api(path, { method = 'GET', body, idempotencyKey, timeout = 60000 } = {}) {
   if (!API_BASE) throw new ApiError(0, 'unavailable', UNAVAILABLE);
 
   const headers = { Accept: 'application/json' };

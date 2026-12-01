@@ -36,7 +36,8 @@
 - **data.json + fetch / async-await** — регіони, маршрути й відгуки.
 - **Бекенд** — окремий репозиторій `karpatskyi-shliakh-api` (Node.js, Express, PostgreSQL, Prisma): каталог,
   відгуки з премодерацією й рейтингом, форма зв'язку, розрахунок конструктора, збережені плани за коротким посиланням.
-  Клієнт — `src/js/api.js`. Якщо API недоступний, каталог береться з `data/data.json`.
+  Працює на Render: https://karpatskyi-shliakh-api.onrender.com/api/health. Клієнт — `src/js/api.js`.
+  Якщо API недоступний або ще «прокидається», каталог береться з `data/data.json`.
 - **ШІ-ілюстрації** — макети сторінок і частину фото згенеровано в ChatGPT за промптами (`docs/05-image-prompts.md`).
 
 ### Фото регіонів
