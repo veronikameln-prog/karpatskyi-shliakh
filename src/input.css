@@ -184,6 +184,30 @@
     @apply mt-1.5 min-h-[1.25rem] text-sm text-red-700 dark:text-red-300;
   }
 
+  /* Оцінка зірками: radio у зворотному порядку (5…1), тож «~ label» підсвічує обрану й усі нижчі */
+  .star-rating {
+    @apply inline-flex flex-row-reverse justify-end gap-1;
+  }
+  .star-rating input {
+    @apply sr-only;
+  }
+  .star-rating label {
+    @apply cursor-pointer text-3xl leading-none text-line transition-colors;
+  }
+  .star-rating label::before {
+    content: '★';
+  }
+  .star-rating label:hover,
+  .star-rating label:hover ~ label,
+  .star-rating input:checked ~ label {
+    @apply text-amber-500;
+  }
+  .star-rating input:focus-visible + label {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
   /* Кнопка-«пігулка» для radio / checkbox */
   .chip {
     @apply relative inline-flex cursor-pointer select-none items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium transition-colors hover:border-accent;

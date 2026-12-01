@@ -1,7 +1,8 @@
-// Головна: популярні маршрути й відгуки з data.json, безперервна стрічка відгуків, анімації на GSAP.
+// Головна: популярні маршрути з data.json, відгуки з API (запасний варіант — data.json), безперервна стрічка відгуків, анімації на GSAP.
 import { loadData, el, routeCard, routeUrl, loadError } from './data.js';
 import { revealOnScroll } from './site.js';
 import { t } from './i18n.js';
+import { api } from './api.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -72,7 +73,15 @@ async function renderReviews() {
   try {
     const data = await loadData();
     const byId = Object.fromEntries(data.routes.map((r) => [r.id, r]));
-    const reviews = Array.isArray(data.reviews) ? data.reviews : [];
+    // Схвалені модератором відгуки з бекенду; без нього (локальний перегляд статики) — демо з data.json
+    let reviews;
+    let live = true;
+    try {
+      reviews = (await api('/reviews/featured?limit=10', { timeout: 4000 })).data.map((r) => ({ ...r, route: r.routeId }));
+    } catch {
+      live = false;
+      reviews = Array.isArray(data.reviews) ? data.reviews : [];
+    }
     if (!reviews.length) {
       reviewsStatus.textContent = 'Відгуків поки немає.';
       return;
@@ -86,7 +95,7 @@ async function renderReviews() {
       return copy;
     });
     reviewsList.replaceChildren(...items, ...copies);
-    reviewsStatus.textContent = 'Демонстраційні відгуки для навчального проєкту.';
+    reviewsStatus.textContent = live ? 'Відгуки проходять модерацію перед публікацією.' : 'Демонстраційні відгуки для навчального проєкту.';
   } catch (error) {
     console.warn('Не вдалося завантажити відгуки:', error);
     reviewsStatus.textContent = 'Не вдалося завантажити відгуки. Онови сторінку трохи згодом.';

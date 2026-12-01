@@ -3,6 +3,7 @@
 import { validateTrip, calculateTrip, matchRoutes, formatUAH, LIMITS } from './planner-calc.js';
 import { loadData, el, icon, routeUrl, DIFFICULTY_LABELS, daysLabel, peopleLabel } from './data.js';
 import { track } from './analytics.js';
+import { api, newIdempotencyKey } from './api.js';
 
 const form = document.getElementById('planner-form');
 const result = document.getElementById('planner-result');
@@ -111,7 +112,7 @@ function renderTrip(values, trip) {
   const routesSlot = el('div', 'mt-2');
   routesSlot.append(el('p', 'text-sm text-muted', 'Підбираємо маршрути…'));
   routesBox.append(routesSlot);
-  nodes.push(routesBox);
+  nodes.push(routesBox, shareBlock(values));
 
   emptyState.hidden = true;
   body.hidden = false;
@@ -162,6 +163,70 @@ async function fillRoutes(slot, values) {
       fillRoutes(slot, values);
     });
     slot.replaceChildren(el('p', 'text-sm', 'Не вдалося завантажити маршрути. Перевір інтернет — розрахунок вартості при цьому правильний.'), retry);
+  }
+}
+
+// ---------- Збереження плану: POST /api/plans → коротке посилання planner.html?plan=… ----------
+function shareBlock(values) {
+  const box = el('div', 'mt-6 border-t border-line pt-5');
+  const button = el('button', 'btn-ghost btn-sm w-full', 'Зберегти план і отримати посилання');
+  button.type = 'button';
+  const status = el('p', 'mt-2 text-center text-sm empty:hidden');
+  status.setAttribute('role', 'status');
+  const key = newIdempotencyKey(); // подвійне натискання не створить два плани
+
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    status.textContent = 'Зберігаємо…';
+    try {
+      const { data } = await api('/plans', { method: 'POST', body: values, idempotencyKey: key });
+      const link = new URL(data.share, location.href).href;
+      const field = el('input', 'field mt-1 py-2 text-sm');
+      field.readOnly = true;
+      field.value = link;
+      field.setAttribute('aria-label', 'Посилання на план');
+      field.addEventListener('focus', () => field.select());
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(link);
+        copied = true;
+      } catch {
+        /* буфер обміну недоступний — посилання все одно видно в полі */
+      }
+      status.textContent = copied ? 'Посилання скопійовано — надішли його друзям.' : 'План збережено. Скопіюй посилання:';
+      button.replaceWith(status, field);
+      status.className = 'text-sm text-muted';
+      history.replaceState(null, '', `?plan=${data.id}`);
+      track('planner_saved');
+    } catch (error) {
+      status.textContent = error.message;
+      button.disabled = false;
+    }
+  });
+  box.append(button, status);
+  return box;
+}
+
+/** Відкриття збереженого плану: planner.html?plan=AbC123xy */
+async function loadSavedPlan(id) {
+  try {
+    const { data } = await api(`/plans/${encodeURIComponent(id)}`);
+    const { input } = data;
+    form.elements.region.value = input.region;
+    form.elements.days.value = String(input.days);
+    form.elements.people.value = String(input.people);
+    for (const name of ['difficulty', 'stay']) {
+      const radio = form.querySelector(`input[name="${name}"][value="${CSS.escape(input[name])}"]`);
+      if (radio) radio.checked = true;
+    }
+    form.querySelectorAll('input[name="extras"]').forEach((box) => {
+      box.checked = input.extras.includes(box.value);
+    });
+    return true;
+  } catch (error) {
+    emptyState.hidden = false;
+    emptyState.replaceChildren(el('p', '', error.status === 404 ? 'Такого збереженого плану немає. Склади новий — це хвилина.' : error.message));
+    return false;
   }
 }
 
@@ -230,14 +295,11 @@ function prefillFromUrl() {
   });
   return true;
 }
-const prefilled = prefillFromUrl();
+const planId = new URLSearchParams(location.search).get('plan');
+const prefilled = planId ? loadSavedPlan(planId) : Promise.resolve(prefillFromUrl());
 
 // Назви регіонів підвантажуємо заздалегідь; якщо прийшли з іншої сторінки — рахуємо після цього
-loadData()
-  .then((data) => {
-    regionNames = data.regionNames;
-  })
-  .catch(() => {})
-  .finally(() => {
-    if (prefilled) calculate();
-  });
+Promise.all([loadData().catch(() => null), prefilled]).then(([data, ready]) => {
+  if (data) regionNames = data.regionNames;
+  if (ready) calculate();
+});

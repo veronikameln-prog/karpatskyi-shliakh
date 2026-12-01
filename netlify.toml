@@ -9,6 +9,19 @@
 [build.environment]
   NODE_VERSION = "20"
 
+# Бекенд: netlify/functions/api.mjs обслуговує /api/* (див. docs/07-backend.md).
+# Дані — у Netlify Blobs. Секрети задаються в Project configuration → Environment variables:
+#   ADMIN_TOKEN  — токен адмін-API (довгий випадковий рядок)
+#   IP_SALT      — сіль для хешування IP
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
 [[headers]]
   for = "/assets/*"
   [headers.values]

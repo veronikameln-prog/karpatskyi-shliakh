@@ -34,6 +34,9 @@
 - **GSAP + ScrollTrigger** (CDN) — висотна шкала й поява героя на головній. Поява блоків під час прокрутки на всіх сторінках — вбудований IntersectionObserver, без бібліотек.
 - **Leaflet** (CDN) — топографічні карти на сторінках регіонів і маршруту (OpenTopoMap).
 - **data.json + fetch / async-await** — регіони, маршрути й відгуки.
+- **Бекенд: Netlify Functions + Netlify Blobs** — REST API (`/api/*`): відгуки з премодерацією й рейтингом, форма зв'язку,
+  збережені плани походу за коротким посиланням, адмін-API. Серверна валідація, rate limiting, ідемпотентні POST,
+  ETag, хешування IP, OpenAPI-специфікація й інтеграційні тести. Докладно — [docs/07-backend.md](docs/07-backend.md).
 - **ШІ-ілюстрації** — макети сторінок і частину фото згенеровано в ChatGPT за промптами (`docs/05-image-prompts.md`).
 
 ### Фото регіонів
@@ -75,15 +78,13 @@
 ```bash
 npm install
 npm run build       # зібрати сторінки (src/pages → *.html) і css/main.css
+npm run dev         # збірка + сайт і API на http://localhost:5173 (дані API — у теці .data/)
 npm run watch:css   # перезбирати під час розробки
-npm test            # автотести конструктора і форми
+npm test            # автотести: API, конструктор, форма
 ```
 
-Сторінки відкриваються через будь-який локальний сервер, наприклад:
-
-```bash
-npx serve .
-```
+Без `npm run dev` (будь-який статичний сервер) сайт теж працює, але форми, відгуки й збереження планів
+покажуть, що сервіс недоступний.
 
 ## Структура
 
@@ -94,9 +95,11 @@ npx serve .
 ├── scripts/build-html.mjs  збирач сторінок
 ├── css/main.css            зібраний Tailwind
 ├── src/input.css           дизайн-токени і компоненти
-├── src/js/                 site, theme, menu, data, home, routes, route, regions, planner(-calc), tips, form
+├── src/js/                 site, theme, menu, data, api, home, routes, route, reviews, regions, planner(-calc), tips, form
 ├── data/data.json          5 регіонів, 12 маршрутів, відгуки
-├── tests/                  автотести логіки конструктора і форми (npm test)
+├── server/                 бекенд: app.js (роутер і middleware), lib/ (http, валідація, безпека, сховище), services/
+├── netlify/functions/      api.mjs — Netlify Function, що обслуговує /api/*
+├── tests/                  автотести API, конструктора і форми (npm test)
 ├── assets/img/             логотип, фото з макетів, OG-зображення
 └── docs/                   бриф, техопис, промпт-паспорт, дизайн, промпти зображень
 ```
@@ -108,5 +111,6 @@ npx serve .
 - [Промпт-паспорт](docs/03-prompt-log.md)
 - [Дизайн](docs/04-design.md)
 - [Промпти для ШІ-зображень](docs/05-image-prompts.md)
+- [Бекенд](docs/07-backend.md) і [специфікація API (OpenAPI)](docs/openapi.yaml)
 
 Ціни в конструкторі демонстраційні. Бронювання й оплата не здійснюються.

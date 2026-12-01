@@ -1,0 +1,147 @@
+// Відгуки на сторінці маршруту: список із пагінацією (GET) і форма з премодерацією (POST).
+import { api, newIdempotencyKey } from './api.js';
+import { el, reviewsLabel } from './data.js';
+import { validateField } from './form.js';
+import { track } from './analytics.js';
+
+const TEXT = { min: 20, max: 800 }; // ті самі межі, що на сервері (server/lib/validation.js)
+const DATE = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const stars = (rating) => {
+  const node = el('span', 'text-amber-500', '★'.repeat(rating) + '☆'.repeat(5 - rating));
+  node.setAttribute('aria-label', `Оцінка: ${rating} з 5`);
+  return node;
+};
+
+function reviewItem(review) {
+  const li = el('li', 'card p-5');
+  const head = el('div', 'flex flex-wrap items-center justify-between gap-2');
+  const who = el('div', 'flex items-center gap-3');
+  who.append(el('span', 'font-semibold text-heading', review.name), stars(review.rating));
+  const time = el('time', 'text-xs text-muted', DATE.format(new Date(review.createdAt)));
+  time.dateTime = review.createdAt;
+  head.append(who, time);
+  // Текст — лише через textContent; переноси рядків зберігає whitespace-pre-line
+  li.append(head, el('p', 'mt-3 whitespace-pre-line', review.text));
+  return li;
+}
+
+function validateReview(name, value) {
+  if (name === 'name') return validateField('name', value);
+  if (name === 'rating') return value ? '' : 'Обери оцінку від 1 до 5.';
+  const text = value.trim();
+  if (text.length < TEXT.min) return `Розкажи трохи більше — щонайменше ${TEXT.min} символів.`;
+  if (text.length > TEXT.max) return `Максимум ${TEXT.max} символів.`;
+  return '';
+}
+
+export function initReviews(routeId) {
+  const $ = (id) => document.getElementById(id);
+  const list = $('reviews-list');
+  const status = $('reviews-status');
+  const summary = $('reviews-summary');
+  const more = $('reviews-more');
+  const form = $('review-form');
+  if (!list || !form) return;
+
+  // ---------- Список ----------
+  let page = 1;
+  const base = `/routes/${encodeURIComponent(routeId)}/reviews`;
+
+  async function load() {
+    more.disabled = true;
+    try {
+      const { data, meta } = await api(`${base}?page=${page}&limit=5`);
+      if (page === 1) list.replaceChildren();
+      list.append(...data.map(reviewItem));
+      if (meta.rating.count) {
+        summary.replaceChildren(
+          el('span', 'font-sans text-3xl font-bold text-heading', meta.rating.average.toFixed(1).replace('.', ',')),
+          stars(Math.round(meta.rating.average)),
+          el('span', 'text-sm text-muted', reviewsLabel(meta.rating.count)),
+        );
+      }
+      status.textContent = meta.total ? '' : 'Відгуків ще немає — стань першим!';
+      more.hidden = !meta.hasNext;
+      page += 1;
+    } catch (error) {
+      status.textContent = error.code === 'unavailable' || error.code === 'network'
+        ? 'Відгуки зараз недоступні. Спробуй оновити сторінку пізніше.'
+        : error.message;
+    } finally {
+      list.setAttribute('aria-busy', 'false');
+      more.disabled = false;
+    }
+  }
+  more.addEventListener('click', load);
+  load();
+
+  // ---------- Форма ----------
+  const formStatus = $('review-form-status');
+  const submit = form.querySelector('[type="submit"]');
+  const count = $('r-text-count');
+  const FIELDS = ['rating', 'name', 'text'];
+  let idempotencyKey = null;
+
+  const valueOf = (name) => (name === 'rating' ? form.elements.rating.value : form.elements[name].value);
+  const showError = (name, message) => {
+    $(`r-${name}-error`).textContent = message;
+    const target = name === 'rating' ? form.querySelector('.star-rating') : form.elements[name];
+    if (message) target.setAttribute('aria-invalid', 'true');
+    else target.removeAttribute('aria-invalid');
+  };
+
+  form.elements.text.addEventListener('input', () => {
+    count.textContent = `${form.elements.text.value.trim().length} / ${TEXT.max}`;
+  });
+  form.addEventListener('input', (event) => {
+    idempotencyKey = null;
+    if (FIELDS.includes(event.target.name) && $(`r-${event.target.name}-error`).textContent) {
+      showError(event.target.name, validateReview(event.target.name, valueOf(event.target.name)));
+    }
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    formStatus.textContent = '';
+    formStatus.className = 'mt-3 text-center text-sm font-medium empty:hidden';
+    const problems = FIELDS.map((name) => {
+      const message = validateReview(name, valueOf(name));
+      showError(name, message);
+      return message;
+    });
+    if (problems.some(Boolean)) {
+      (form.querySelector('[aria-invalid="true"] input, [aria-invalid="true"]'))?.focus();
+      return;
+    }
+
+    idempotencyKey ??= newIdempotencyKey();
+    submit.disabled = true;
+    submit.textContent = 'Надсилаємо…';
+    try {
+      const response = await api(base, {
+        method: 'POST',
+        idempotencyKey,
+        body: {
+          name: valueOf('name').trim(),
+          rating: Number(valueOf('rating')),
+          text: valueOf('text').trim(),
+          website: form.elements.website.value,
+        },
+      });
+      form.reset();
+      idempotencyKey = null;
+      count.textContent = `0 / ${TEXT.max}`;
+      formStatus.classList.add('text-accent');
+      formStatus.textContent = response.message;
+      track('review_sent', { route: routeId });
+    } catch (error) {
+      if (error.fields) Object.entries(error.fields).forEach(([name, message]) => FIELDS.includes(name) && showError(name, message));
+      formStatus.classList.add('text-red-700', 'dark:text-red-300');
+      formStatus.textContent = error.fields ? 'Перевір поля форми.' : error.message;
+    } finally {
+      submit.disabled = false;
+      submit.textContent = 'Надіслати відгук';
+    }
+  });
+}
