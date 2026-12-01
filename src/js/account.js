@@ -1,10 +1,11 @@
-// Сторінка «Мій акаунт»: вхід, реєстрація, профіль і вихід.
+// Сторінка «Мій акаунт»: вхід, реєстрація, профіль і вихід (налаштування — у account-settings.js).
 // Ім'я та email перевіряються тими самими правилами, що й форма «Напиши нам» (validateField),
 // пароль — тими самими, що на сервері. Помилки сервера показуються біля відповідних полів.
 import { api } from './api.js';
 import { validateField } from './form.js';
 import { clearSession, getToken, getUser, saveSession, updateUser } from './session.js';
 import { track } from './analytics.js';
+import { fillSettings, initSettings } from './account-settings.js';
 import { lang } from './i18n.js';
 import { DIFFICULTY_LABELS, daysLabel, el, loadData, peopleLabel } from './data.js';
 import { STAY_LABELS, formatUAH } from './planner-calc.js';
@@ -52,6 +53,7 @@ function showUser(user) {
   $('account-email').textContent = user.email;
   $('account-since').hidden = !user.createdAt;
   if (user.createdAt) $('account-date').textContent = DATE.format(new Date(user.createdAt));
+  fillSettings();
   loadTrips();
   loadReviews();
 }
@@ -304,6 +306,13 @@ handleForm($('register-form'), {
 });
 
 $('logout').addEventListener('click', () => signOut());
+
+initSettings({
+  onUserChange: (user) => {
+    $('account-name').textContent = user.name;
+  },
+  onSignedOut: signOut,
+});
 
 // ---------- Старт: є збережений вхід? ----------
 

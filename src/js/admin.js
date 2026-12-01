@@ -1,4 +1,4 @@
-// Адмінка: вхід (пароль або демо), модерація відгуків, заявки на похід і повідомлення з форми.
+// Адмінка: вхід (пароль або демо), модерація відгуків, заявки на похід, повідомлення з форми й акаунти користувачів.
 // Токен зберігається в sessionStorage — зникає, щойно закрити вкладку. Усе, що ввели люди,
 // виводиться лише через textContent (el), тож HTML із відгуку чи повідомлення не виконається.
 import { api } from './api.js';
@@ -15,6 +15,8 @@ const TABS = {
   reviews: { path: '/admin/reviews', statuses: REVIEW_STATUS, initial: 'pending', empty: 'Відгуків тут немає.' },
   requests: { path: '/admin/requests', statuses: REQUEST_STATUS, initial: 'new', empty: 'Заявок тут немає.' },
   messages: { path: '/admin/messages', statuses: REQUEST_STATUS, initial: 'new', empty: 'Повідомлень тут немає.' },
+  // Користувачів не модеруємо — замість фільтра статусів пошук за ім'ям чи email
+  users: { path: '/admin/users', statuses: null, initial: null, empty: 'Користувачів не знайдено.' },
 };
 const DIFFICULTY = { easy: 'легкий', medium: 'середній', hard: 'складний' };
 const STAY = { tent: 'намет', hut: 'колиба', hotel: 'готель' };
@@ -25,6 +27,7 @@ let role = null;
 let tab = 'reviews';
 let status = TABS.reviews.initial;
 let page = 1;
+let query = ''; // пошук у вкладці «Користувачі»
 
 function readToken() {
   try {
@@ -86,13 +89,14 @@ async function openPanel() {
   selectTab(tab);
 }
 
-function updateBadges({ pendingReviews, newRequests, newMessages }) {
+function updateBadges({ pendingReviews, newRequests, newMessages, users }) {
   const set = (name, count) => {
     document.querySelector(`[data-badge="${name}"]`).textContent = count ? `(${count})` : '';
   };
   set('reviews', pendingReviews);
   set('requests', newRequests);
   set('messages', newMessages);
+  set('users', users);
 }
 
 const refreshBadges = () => call('/admin/summary').then(updateBadges).catch(() => {});
@@ -114,6 +118,10 @@ function selectTab(name) {
 
 function renderFilter(counts = {}) {
   const box = $('status-filter');
+  if (!TABS[tab].statuses) {
+    if (!box.querySelector('[data-user-search]')) box.replaceChildren(userSearch());
+    return;
+  }
   box.replaceChildren(
     ...Object.entries(TABS[tab].statuses).map(([key, label]) => {
       const button = el('button', key === status ? 'btn-primary btn-sm' : 'btn-ghost btn-sm', counts[key] === undefined ? label : `${label} · ${counts[key]}`);
@@ -138,8 +146,9 @@ async function load(reset = false) {
   more.disabled = true;
   $('admin-status').textContent = reset ? 'Завантажуємо…' : '';
   try {
-    const result = await call(`${TABS[tab].path}?status=${status}&page=${page}&pageSize=20`);
-    const render = { reviews: reviewItem, requests: requestItem, messages: messageItem }[tab];
+    const filter = TABS[tab].statuses ? `status=${status}&` : query ? `q=${encodeURIComponent(query)}&` : '';
+    const result = await call(`${TABS[tab].path}?${filter}page=${page}&pageSize=20`);
+    const render = { reviews: reviewItem, requests: requestItem, messages: messageItem, users: userItem }[tab];
     if (reset) list.replaceChildren();
     list.append(...result.items.map(render));
     renderFilter(result.counts);
@@ -246,6 +255,39 @@ function requestItem(request) {
   li.append(contacts(request), el('p', 'mt-2 text-sm', trip));
   if (request.comment) li.append(el('p', 'mt-3 whitespace-pre-line', request.comment));
   li.append(statusSelect(request, `/admin/requests/${request.id}`, li));
+  return li;
+}
+
+// ---------- Користувачі ----------
+
+function userSearch() {
+  const form = el('form', 'flex w-full max-w-md gap-2');
+  form.dataset.userSearch = '';
+  form.setAttribute('role', 'search');
+  const input = el('input', 'field py-2');
+  input.type = 'search';
+  input.name = 'q';
+  input.value = query;
+  input.placeholder = "Ім'я або email";
+  input.setAttribute('aria-label', 'Пошук користувачів');
+  const button = el('button', 'btn-ghost btn-sm shrink-0', 'Знайти');
+  form.append(input, button);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    query = input.value.trim();
+    load(true);
+  });
+  return form;
+}
+
+function userItem(user) {
+  const li = itemShell(user.name, DATE.format(new Date(user.createdAt)));
+  // У демо-режимі email знеособлено — посилання на лист не потрібне
+  const email = role === 'demo' ? el('p', 'text-sm text-muted', user.email) : el('a', 'text-sm text-accent underline', user.email);
+  if (role !== 'demo') email.href = `mailto:${user.email}`;
+  email.setAttribute('translate', 'no');
+  const stats = el('p', 'mt-2 text-sm text-muted', `Походів: ${user.trips} · Відгуків: ${user.reviews} · Заявок: ${user.requests}`);
+  li.append(email, stats);
   return li;
 }
 

@@ -218,6 +218,53 @@
           <p class="text-sm text-muted">Завантажуємо відгуки…</p>
         </div>
       </section>
+
+      <!-- Налаштування: ім'я, пароль, видалення акаунта (src/js/account-settings.js) -->
+      <section id="settings" class="card mt-4 scroll-mt-28 p-6 md:p-8" aria-labelledby="settings-title">
+        <h2 id="settings-title" class="font-serif text-xl font-bold text-heading">Налаштування</h2>
+
+        <form id="name-form" class="mt-5" novalidate>
+          <label for="s-name" class="field-label">Ім'я</label>
+          <div class="flex flex-wrap gap-2">
+            <input id="s-name" name="name" type="text" class="field min-w-0 flex-1" autocomplete="name" aria-describedby="s-name-error" required>
+            <button type="submit" class="btn-ghost btn-sm shrink-0 self-center">Зберегти</button>
+          </div>
+          <p id="s-name-error" class="field-error" aria-live="polite"></p>
+          <p id="name-status" class="mt-1 text-sm empty:hidden" role="status"></p>
+        </form>
+
+        <form id="password-form" class="mt-6 border-t border-line pt-6" novalidate>
+          <h3 class="font-sans text-base font-bold text-heading">Змінити пароль</h3>
+          <p class="mt-1 text-sm text-muted">Після зміни пароля вхід на інших пристроях скинеться.</p>
+          <div class="mt-4">
+            <label for="s-currentPassword" class="field-label">Поточний пароль</label>
+            <input id="s-currentPassword" name="currentPassword" type="password" class="field" autocomplete="current-password" aria-describedby="s-currentPassword-error" required>
+            <p id="s-currentPassword-error" class="field-error" aria-live="polite"></p>
+          </div>
+          <div class="mt-4">
+            <label for="s-newPassword" class="field-label">Новий пароль</label>
+            <input id="s-newPassword" name="newPassword" type="password" class="field" autocomplete="new-password" aria-describedby="s-newPassword-hint s-newPassword-error" required>
+            <p id="s-newPassword-hint" class="mt-1.5 text-xs text-muted">Щонайменше 8 символів, хоча б одна літера й одна цифра.</p>
+            <p id="s-newPassword-error" class="field-error" aria-live="polite"></p>
+          </div>
+          <button type="submit" class="btn-ghost btn-sm mt-4">Змінити пароль</button>
+          <p id="password-status" class="mt-2 text-sm empty:hidden" role="status"></p>
+        </form>
+
+        <details class="mt-6 border-t border-line pt-6">
+          <summary class="cursor-pointer font-semibold text-red-700 dark:text-red-300">Видалити акаунт</summary>
+          <form id="delete-form" class="mt-4" novalidate>
+            <p class="text-sm">Збережені походи зникнуть назавжди. Опубліковані відгуки лишаться на сайті під указаним у них іменем, а надіслані заявки — в адміністратора, але вже без прив'язки до акаунта.</p>
+            <div class="mt-4">
+              <label for="s-password" class="field-label">Пароль для підтвердження</label>
+              <input id="s-password" name="password" type="password" class="field" autocomplete="current-password" aria-describedby="s-password-error" required>
+              <p id="s-password-error" class="field-error" aria-live="polite"></p>
+            </div>
+            <button type="submit" class="btn-sm mt-4 rounded-full bg-red-700 px-4 py-2 font-semibold text-white hover:bg-red-800 disabled:opacity-60">Видалити акаунт назавжди</button>
+            <p id="delete-status" class="mt-2 text-sm text-red-700 empty:hidden dark:text-red-300" role="alert"></p>
+          </form>
+        </details>
+      </section>
     </div>
   </section>
 </main>
