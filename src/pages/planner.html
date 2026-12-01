@@ -131,4 +131,56 @@ script: planner.js
       <p class="mt-6 text-center text-sm text-muted">Ціни демонстраційні — для навчального проєкту. Бронювання й оплата на сайті не здійснюються.</p>
     </div>
   </section>
+
+  <!-- Заявка на похід: відкривається кнопкою «Надіслати заявку» під результатом (src/js/trip-request.js) -->
+  <dialog id="request-dialog" class="dialog max-h-[calc(100dvh-2rem)] overflow-y-auto !p-6 md:!p-8" aria-labelledby="request-title">
+    <form id="request-form" novalidate>
+      <div class="flex items-start justify-between gap-4">
+        <h2 id="request-title" class="text-2xl md:text-3xl">Заявка на похід</h2>
+        <button type="button" data-request-close class="-mr-2 -mt-1 grid h-10 w-10 shrink-0 place-items-center rounded-full text-heading hover:bg-surface-2" aria-label="Закрити">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <p id="request-summary" class="mt-2 text-sm text-muted"></p>
+
+      <div class="mt-5">
+        <label for="q-name" class="field-label">Ім'я</label>
+        <input id="q-name" name="name" type="text" class="field" autocomplete="name" placeholder="Олена Коваленко" aria-describedby="q-name-error" required>
+        <p id="q-name-error" class="field-error" aria-live="polite"></p>
+      </div>
+      <div class="mt-4">
+        <label for="q-email" class="field-label">Email</label>
+        <input id="q-email" name="email" type="email" class="field" autocomplete="email" placeholder="name@example.com" aria-describedby="q-email-error" required>
+        <p id="q-email-error" class="field-error" aria-live="polite"></p>
+      </div>
+      <div class="mt-4">
+        <label for="q-phone" class="field-label">Телефон <span class="font-normal text-muted">(необов'язково)</span></label>
+        <input id="q-phone" name="phone" type="tel" class="field" autocomplete="tel" inputmode="tel" placeholder="+380 __ ___ __ __" aria-describedby="q-phone-error">
+        <p id="q-phone-error" class="field-error" aria-live="polite"></p>
+      </div>
+      <div class="mt-4">
+        <label for="q-comment" class="field-label">Коментар <span class="font-normal text-muted">(необов'язково)</span></label>
+        <textarea id="q-comment" name="comment" rows="3" class="field resize-y" placeholder="Дати, досвід групи, побажання…" maxlength="1000" aria-describedby="q-comment-error"></textarea>
+        <p id="q-comment-error" class="field-error" aria-live="polite"></p>
+      </div>
+      <div class="mt-4">
+        <label class="flex cursor-pointer items-center gap-3 text-sm"><input id="q-consent" name="consent" type="checkbox" class="checkbox" aria-describedby="q-consent-error" required>Погоджуюсь на обробку даних</label>
+        <p id="q-consent-error" class="field-error" aria-live="polite"></p>
+      </div>
+      <!-- Поле-пастка: людина його не бачить, бот заповнює — і сервер мовчки відкидає заявку -->
+      <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+        <label for="q-website">Не заповнюйте це поле</label>
+        <input id="q-website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <button type="submit" class="btn-primary mt-6 w-full">Надіслати заявку</button>
+      <p id="request-error" class="mt-3 text-center text-sm font-medium text-red-700 empty:hidden dark:text-red-300" role="alert"></p>
+      <p class="mt-3 text-center text-xs text-muted">Заявку бачить лише адміністратор. Оплати на сайті немає — спершу ми зв'яжемося з тобою.</p>
+    </form>
+
+    <div id="request-done" class="text-center" hidden>
+      <h2 class="text-3xl">Дякуємо!</h2>
+      <p id="request-done-text" class="mt-3"></p>
+      <button type="button" data-request-close class="btn-primary mt-6">Добре</button>
+    </div>
+  </dialog>
 </main>

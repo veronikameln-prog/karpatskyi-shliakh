@@ -5,6 +5,7 @@ import { loadData, el, icon, routeUrl, DIFFICULTY_LABELS, daysLabel, peopleLabel
 import { track } from './analytics.js';
 import { api, newIdempotencyKey } from './api.js';
 import { clearSession, getToken } from './session.js';
+import { openTripRequest } from './trip-request.js';
 
 const form = document.getElementById('planner-form');
 const result = document.getElementById('planner-result');
@@ -113,7 +114,7 @@ function renderTrip(values, trip) {
   const routesSlot = el('div', 'mt-2');
   routesSlot.append(el('p', 'text-sm text-muted', 'Підбираємо маршрути…'));
   routesBox.append(routesSlot);
-  nodes.push(routesBox, shareBlock(values));
+  nodes.push(routesBox, requestBlock(values, `${summary} · ${formatUAH(trip.total)}`), shareBlock(values));
 
   emptyState.hidden = true;
   body.hidden = false;
@@ -165,6 +166,18 @@ async function fillRoutes(slot, values) {
     });
     slot.replaceChildren(el('p', 'text-sm', 'Не вдалося завантажити маршрути. Перевір інтернет — розрахунок вартості при цьому правильний.'), retry);
   }
+}
+
+// ---------- Заявка на похід: діалог з формою (trip-request.js) ----------
+function requestBlock(values, summary) {
+  const box = el('div', 'mt-6 rounded-2xl bg-surface-2 p-4 text-center');
+  box.append(el('p', 'font-semibold text-heading', 'Хочеш піти в цей похід з нами?'));
+  box.append(el('p', 'mt-1 text-sm text-muted', 'Надішли заявку — підберемо дати й зв\'яжемося з тобою.'));
+  const button = el('button', 'btn-primary btn-sm mt-3 w-full', 'Надіслати заявку');
+  button.type = 'button';
+  button.addEventListener('click', () => openTripRequest(values, summary));
+  box.append(button);
+  return box;
 }
 
 // ---------- Збереження плану: POST /api/plans → коротке посилання planner.html?plan=… ----------
@@ -223,7 +236,7 @@ function accountSaveBlock(values) {
     return wrap;
   }
 
-  const button = el('button', 'btn-primary btn-sm w-full', 'Зберегти в акаунт');
+  const button = el('button', 'btn-ghost btn-sm w-full', 'Зберегти в акаунт');
   button.type = 'button';
   const status = el('p', 'mt-2 text-center text-sm empty:hidden');
   status.setAttribute('role', 'status');

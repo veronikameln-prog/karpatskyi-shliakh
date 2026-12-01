@@ -674,5 +674,17 @@
   "Похід не знайдено.": "Nie znaleziono wędrówki.",
   "Можна зберегти до 50 походів. Видали непотрібні й спробуй ще раз.": "Możesz zapisać do 50 wędrówek. Usuń niepotrzebne i spróbuj ponownie.",
   "Забагато збережень. Зачекай кілька хвилин.": "Zbyt wiele zapisów. Poczekaj kilka minut.",
-  "Назва — не довше 80 символів.": "Nazwa może mieć najwyżej 80 znaków."
+  "Назва — не довше 80 символів.": "Nazwa może mieć najwyżej 80 znaków.",
+  "Заявка на похід": "Zgłoszenie na wędrówkę",
+  "Закрити": "Zamknij",
+  "(необов'язково)": "(opcjonalnie)",
+  "Коментар": "Komentarz",
+  "Дати, досвід групи, побажання…": "Terminy, doświadczenie grupy, życzenia…",
+  "Надіслати заявку": "Wyślij zgłoszenie",
+  "Заявку бачить лише адміністратор. Оплати на сайті немає — спершу ми зв'яжемося з тобою.": "Zgłoszenie widzi tylko administrator. Na stronie nie ma płatności — najpierw skontaktujemy się z Tobą.",
+  "Заявку надіслано. Зв'яжемося з тобою протягом доби.": "Zgłoszenie wysłane. Skontaktujemy się z Tobą w ciągu doby.",
+  "Хочеш піти в цей похід з нами?": "Chcesz iść na tę wędrówkę z nami?",
+  "Надішли заявку — підберемо дати й зв'яжемося з тобою.": "Wyślij zgłoszenie — dobierzemy terminy i skontaktujemy się z Tobą.",
+  "Занадто довго — максимум 1000 символів.": "Za długie — maksymalnie 1000 znaków.",
+  "з акаунта": "z konta"
 }

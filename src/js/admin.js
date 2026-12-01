@@ -241,6 +241,7 @@ function requestItem(request) {
     STAY[request.stay],
     extras,
   ].filter(Boolean).join(' · ');
+  if (request.fromAccount) li.querySelector('p').append(el('span', 'ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-medium text-muted', 'з акаунта'));
   li.append(contacts(request), el('p', 'mt-2 text-sm', trip));
   if (request.comment) li.append(el('p', 'mt-3 whitespace-pre-line', request.comment));
   li.append(statusSelect(request, `/admin/requests/${request.id}`, li));

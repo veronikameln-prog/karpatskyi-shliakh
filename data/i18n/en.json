@@ -674,5 +674,17 @@
   "Похід не знайдено.": "Hike not found.",
   "Можна зберегти до 50 походів. Видали непотрібні й спробуй ще раз.": "You can save up to 50 hikes. Delete the ones you no longer need and try again.",
   "Забагато збережень. Зачекай кілька хвилин.": "Too many saves. Wait a few minutes.",
-  "Назва — не довше 80 символів.": "The name must be at most 80 characters."
+  "Назва — не довше 80 символів.": "The name must be at most 80 characters.",
+  "Заявка на похід": "Hike request",
+  "Закрити": "Close",
+  "(необов'язково)": "(optional)",
+  "Коментар": "Comment",
+  "Дати, досвід групи, побажання…": "Dates, group experience, wishes…",
+  "Надіслати заявку": "Send request",
+  "Заявку бачить лише адміністратор. Оплати на сайті немає — спершу ми зв'яжемося з тобою.": "Only the administrator sees your request. There is no payment on the site — we will contact you first.",
+  "Заявку надіслано. Зв'яжемося з тобою протягом доби.": "Request sent. We will get in touch within a day.",
+  "Хочеш піти в цей похід з нами?": "Want to go on this hike with us?",
+  "Надішли заявку — підберемо дати й зв'яжемося з тобою.": "Send a request — we'll pick dates and get in touch.",
+  "Занадто довго — максимум 1000 символів.": "Too long — 1000 characters maximum.",
+  "з акаунта": "from account"
 }
