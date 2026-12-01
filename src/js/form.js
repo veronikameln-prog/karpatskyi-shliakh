@@ -1,8 +1,9 @@
 // Форма зворотного зв'язку: перевірка через регулярні вирази (RegEx) і маска телефону.
-// Дані нікуди не надсилаються — це демо. Для справжньої відправки потрібен сервер
-// (або сервіс на кшталт Netlify Forms), який би приймав і захищав дані.
+// Після перевірки звернення надсилається на POST /api/contact. Сервер перевіряє ті самі поля
+// цими ж функціями (server/lib/validation.js) і повертає помилки по полях, якщо браузерну перевірку обійшли.
 
 import { track } from './analytics.js';
+import { api, newIdempotencyKey } from './api.js';
 
 export const PATTERNS = {
   // Літера на початку, далі літери (укр/лат), пробіл, апостроф, дефіс; загалом 2–50 символів
@@ -68,6 +69,11 @@ if (form) {
   const successText = success?.querySelector('[data-success-text]');
   const FIELDS = ['name', 'email', 'phone', 'message', 'consent'];
   const touched = new Set();
+  const submit = form.querySelector('[type="submit"]');
+  const formError = document.getElementById('contact-form-error');
+  // Один ключ на одне звернення: повторне натискання після обриву мережі не створить дубль
+  let idempotencyKey = null;
+  let sending = false;
 
   const valueOf = (name) => {
     const input = form.elements[name];
@@ -119,8 +125,22 @@ if (form) {
     });
   });
 
-  form.addEventListener('submit', (event) => {
+  // Будь-яка зміна полів — це вже інше звернення, тож і ключ потрібен новий
+  form.addEventListener('input', () => {
+    idempotencyKey = null;
+  });
+
+  const setSending = (on) => {
+    sending = on;
+    submit.disabled = on;
+    submit.setAttribute('aria-busy', String(on));
+    submit.textContent = on ? 'Надсилаємо…' : 'Надіслати';
+  };
+
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (sending) return;
+    if (formError) formError.textContent = '';
     const results = FIELDS.map((name) => {
       touched.add(name);
       return check(name);
@@ -131,11 +151,39 @@ if (form) {
       return;
     }
 
+    idempotencyKey ??= newIdempotencyKey();
+    setSending(true);
+    try {
+      await api('/contact', {
+        method: 'POST',
+        idempotencyKey,
+        body: {
+          name: valueOf('name').trim(),
+          email: valueOf('email').trim(),
+          phone: valueOf('phone'),
+          message: valueOf('message').trim(),
+          consent: valueOf('consent'),
+          website: form.elements.website?.value ?? '', // поле-пастка для ботів
+        },
+      });
+    } catch (error) {
+      if (error.fields) {
+        Object.entries(error.fields).forEach(([name, message]) => FIELDS.includes(name) && showError(name, message));
+        form.querySelector('[aria-invalid="true"]')?.focus();
+      }
+      if (formError) formError.textContent = error.fields ? 'Сервер знайшов помилки в полях — виправ їх, будь ласка.' : error.message;
+      track('contact_form_error', { code: error.code });
+      return;
+    } finally {
+      setSending(false);
+    }
+
     // Ім'я виводимо лише через textContent — без ризику вставити HTML
     const name = form.elements.name.value.trim();
     if (successText) successText.textContent = `${name}, повідомлення отримано. Відповімо протягом доби.`;
 
     form.reset();
+    idempotencyKey = null;
     touched.clear();
     FIELDS.forEach((n) => showError(n, ''));
     updateCounter();

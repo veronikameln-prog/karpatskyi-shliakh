@@ -10,11 +10,14 @@
     "watch:css": "tailwindcss -i ./src/input.css -o ./css/main.css --watch",
     "build": "npm run build:html && npm run build:css",
     "dev": "npm run build && node scripts/serve.mjs",
-    "test": "node --test tests/",
+    "test": "node --test tests/*.test.js",
     "check": "node scripts/check-site.mjs",
     "dist": "node scripts/make-dist.mjs"
   },
   "devDependencies": {
     "tailwindcss": "3.4.17"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^10.7.13"
   }
 }

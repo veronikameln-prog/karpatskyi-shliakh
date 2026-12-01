@@ -58,6 +58,7 @@ function plural(n, one, few, many) {
 export const daysLabel = (n) => `${n} ${plural(n, 'день', 'дні', 'днів')}`;
 export const peopleLabel = (n) => `${n} ${plural(n, 'людина', 'людини', 'людей')}`;
 export const routesWord = (n) => plural(n, 'маршрут', 'маршрути', 'маршрутів');
+export const reviewsLabel = (n) => `${n} ${plural(n, 'відгук', 'відгуки', 'відгуків')}`;
 
 // Іконки — сталі рядки в коді (не дані з мережі), тому їх безпечно вставляти як SVG
 export const ICONS = {

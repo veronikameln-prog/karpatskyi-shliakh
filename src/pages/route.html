@@ -100,6 +100,54 @@ script: route.js
       </div>
     </section>
 
+    <!-- Відгуки (GET/POST /api/routes/:id/reviews) -->
+    <section class="section pt-0" aria-labelledby="reviews-title">
+      <div class="container-site grid gap-8 lg:grid-cols-[1fr_24rem]">
+        <div>
+          <h2 id="reviews-title" class="section-title">Відгуки туристів</h2>
+          <p id="reviews-summary" class="mt-6 flex items-center gap-3 text-lg" aria-live="polite"></p>
+          <ul id="reviews-list" class="mt-6 space-y-4" aria-busy="true"></ul>
+          <p id="reviews-status" class="mt-4 text-sm text-muted" aria-live="polite">Завантажуємо відгуки…</p>
+          <button id="reviews-more" type="button" class="btn-ghost btn-sm mt-4" hidden>Показати ще</button>
+        </div>
+
+        <form id="review-form" class="card relative h-fit p-6" novalidate aria-labelledby="review-form-title">
+          <h3 id="review-form-title" class="font-sans text-xl font-bold text-heading">Був на цьому маршруті?</h3>
+          <p class="mt-1 text-sm text-muted">Відгук з'явиться після перевірки модератором.</p>
+          <fieldset class="mt-5">
+            <legend class="field-label">Оцінка</legend>
+            <div class="star-rating" aria-describedby="r-rating-error">
+              <input id="r-rating-5" type="radio" name="rating" value="5"><label for="r-rating-5" title="5 з 5"><span class="sr-only">5 з 5</span></label>
+              <input id="r-rating-4" type="radio" name="rating" value="4"><label for="r-rating-4" title="4 з 5"><span class="sr-only">4 з 5</span></label>
+              <input id="r-rating-3" type="radio" name="rating" value="3"><label for="r-rating-3" title="3 з 5"><span class="sr-only">3 з 5</span></label>
+              <input id="r-rating-2" type="radio" name="rating" value="2"><label for="r-rating-2" title="2 з 5"><span class="sr-only">2 з 5</span></label>
+              <input id="r-rating-1" type="radio" name="rating" value="1"><label for="r-rating-1" title="1 з 5"><span class="sr-only">1 з 5</span></label>
+            </div>
+            <p id="r-rating-error" class="field-error" aria-live="polite"></p>
+          </fieldset>
+          <div>
+            <label for="r-name" class="field-label">Ім'я</label>
+            <input id="r-name" name="name" type="text" class="field" autocomplete="given-name" placeholder="Олена" aria-describedby="r-name-error" required>
+            <p id="r-name-error" class="field-error" aria-live="polite"></p>
+          </div>
+          <div>
+            <label for="r-text" class="field-label">Відгук</label>
+            <textarea id="r-text" name="text" rows="4" class="field resize-y" maxlength="800" placeholder="Що сподобалось, що варто знати іншим…" aria-describedby="r-text-count r-text-error" required></textarea>
+            <div class="flex justify-between gap-4">
+              <p id="r-text-error" class="field-error" aria-live="polite"></p>
+              <p id="r-text-count" class="mt-1.5 shrink-0 text-xs text-muted">0 / 800</p>
+            </div>
+          </div>
+          <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+            <label for="r-website">Не заповнюйте це поле</label>
+            <input id="r-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <button type="submit" class="btn-primary mt-2 w-full">Надіслати відгук</button>
+          <p id="review-form-status" class="mt-3 text-center text-sm font-medium empty:hidden" role="status"></p>
+        </form>
+      </div>
+    </section>
+
     <!-- Банер конструктора -->
     <section class="pb-12 md:pb-16" aria-labelledby="cost-title">
       <div class="container-site">
