@@ -240,11 +240,12 @@ function accountSaveBlock(values) {
   button.type = 'button';
   const status = el('p', 'mt-2 text-center text-sm empty:hidden');
   status.setAttribute('role', 'status');
+  const key = newIdempotencyKey(); // повторне натискання не збереже похід двічі
   button.addEventListener('click', async () => {
     button.disabled = true;
     status.textContent = 'Зберігаємо…';
     try {
-      await api('/me/trips', { method: 'POST', body: values, token: getToken() });
+      await api('/me/trips', { method: 'POST', body: values, token: getToken(), idempotencyKey: key });
       const done = el('p', 'text-center text-sm text-muted', 'Збережено в акаунт. ');
       const link = el('a', 'font-semibold text-accent underline-offset-2 hover:underline', 'Мої походи');
       link.href = 'account.html#trips';
