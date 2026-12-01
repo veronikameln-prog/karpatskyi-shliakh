@@ -659,5 +659,20 @@
   "Сесія завершилась — увійди ще раз.": "Sesja wygasła — zaloguj się ponownie.",
   "Забагато невдалих спроб входу. Спробуй через 15 хвилин.": "Zbyt wiele nieudanych prób logowania. Spróbuj za 15 minut.",
   "Забагато реєстрацій. Спробуй за годину.": "Zbyt wiele rejestracji. Spróbuj za godzinę.",
-  "Акаунти тимчасово недоступні.": "Konta są chwilowo niedostępne."
+  "Акаунти тимчасово недоступні.": "Konta są chwilowo niedostępne.",
+  "Скласти новий": "Zaplanuj nową",
+  "Завантажуємо походи…": "Wczytujemy wędrówki…",
+  "Тут з'являться походи, збережені з конструктора. Розрахуй похід і натисни «Зберегти в акаунт».": "Tu pojawią się wędrówki zapisane w kreatorze. Oblicz wędrówkę i naciśnij „Zapisz na koncie”.",
+  "Разом на групу: {0} грн · {1} грн з особи": "Razem dla grupy: {0} UAH · {1} UAH za osobę",
+  "Відкрити в конструкторі": "Otwórz w kreatorze",
+  "Видалити": "Usuń",
+  "Точно видалити?": "Na pewno usunąć?",
+  "Зберегти в акаунт": "Zapisz na koncie",
+  "Збережено в акаунт.": "Zapisano na koncie.",
+  "Увійди": "Zaloguj się",
+  ", щоб зберігати походи в акаунт.": ", aby zapisywać wędrówki na koncie.",
+  "Похід не знайдено.": "Nie znaleziono wędrówki.",
+  "Можна зберегти до 50 походів. Видали непотрібні й спробуй ще раз.": "Możesz zapisać do 50 wędrówek. Usuń niepotrzebne i spróbuj ponownie.",
+  "Забагато збережень. Зачекай кілька хвилин.": "Zbyt wiele zapisów. Poczekaj kilka minut.",
+  "Назва — не довше 80 символів.": "Nazwa może mieć najwyżej 80 znaków."
 }

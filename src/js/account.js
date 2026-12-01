@@ -6,6 +6,8 @@ import { validateField } from './form.js';
 import { clearSession, getToken, getUser, saveSession, updateUser } from './session.js';
 import { track } from './analytics.js';
 import { lang } from './i18n.js';
+import { DIFFICULTY_LABELS, daysLabel, el, loadData, peopleLabel } from './data.js';
+import { STAY_LABELS, formatUAH } from './planner-calc.js';
 
 const $ = (id) => document.getElementById(id);
 const DATE = new Intl.DateTimeFormat({ uk: 'uk-UA', en: 'en-GB', pl: 'pl-PL' }[lang], { day: 'numeric', month: 'long', year: 'numeric' });
@@ -50,6 +52,112 @@ function showUser(user) {
   $('account-email').textContent = user.email;
   $('account-since').hidden = !user.createdAt;
   if (user.createdAt) $('account-date').textContent = DATE.format(new Date(user.createdAt));
+  loadTrips();
+}
+
+// ---------- «Мої походи» ----------
+
+const EXTRA_LABELS = { guide: 'Гід', rent: 'Оренда спорядження', transfer: 'Трансфер до старту' };
+let tripsLoaded = false;
+
+/** Посилання, що відкриває похід у конструкторі з тими самими параметрами */
+function plannerLink({ region, days, people, difficulty, stay, extras }) {
+  const params = new URLSearchParams({ region, days: String(days), people: String(people), difficulty, stay });
+  if (extras.length) params.set('extras', extras.join(','));
+  return `planner.html?${params}`;
+}
+
+function tripItem(trip, regionNames) {
+  const { input } = trip;
+  const region = input.region === 'any' ? 'Будь-який регіон' : regionNames[input.region] || input.region;
+  const item = el('li', 'rounded-2xl border border-line p-4');
+  item.append(el('p', 'font-semibold text-heading', trip.title || [region, daysLabel(input.days), peopleLabel(input.people)].join(' · ')));
+
+  const details = [DIFFICULTY_LABELS[input.difficulty], STAY_LABELS[input.stay], ...input.extras.map((extra) => EXTRA_LABELS[extra])];
+  if (trip.title) details.unshift(region, daysLabel(input.days), peopleLabel(input.people));
+  item.append(el('p', 'mt-1 text-sm text-muted', details.join(' · ')));
+
+  item.append(el('p', 'mt-2 text-sm font-medium tabular-nums text-heading', `Разом на групу: ${formatUAH(trip.total)} · ${formatUAH(trip.perPerson)} з особи`));
+
+  const actions = el('div', 'mt-3 flex flex-wrap items-center gap-2');
+  const open = el('a', 'btn-ghost btn-sm', 'Відкрити в конструкторі');
+  open.href = plannerLink(input);
+  const remove = el('button', 'btn-ghost btn-sm', 'Видалити');
+  remove.type = 'button';
+  const date = el('span', 'ml-auto text-xs text-muted', DATE.format(new Date(trip.createdAt)));
+  date.setAttribute('translate', 'no');
+
+  // Видалення у два кроки без системного діалогу: перше натискання питає, друге — видаляє
+  let armed = false;
+  let disarm;
+  remove.addEventListener('click', async () => {
+    if (!armed) {
+      armed = true;
+      remove.textContent = 'Точно видалити?';
+      disarm = setTimeout(() => {
+        armed = false;
+        remove.textContent = 'Видалити';
+      }, 4000);
+      return;
+    }
+    clearTimeout(disarm);
+    remove.disabled = true;
+    try {
+      await api(`/me/trips/${trip.id}`, { method: 'DELETE', token: getToken() });
+      const list = item.parentElement;
+      item.remove();
+      if (!list.children.length) renderTrips([], regionNames);
+    } catch (error) {
+      if (error.status === 401) return signOut(error.message);
+      remove.disabled = false;
+      armed = false;
+      remove.textContent = 'Видалити';
+      item.append(el('p', 'mt-2 text-sm text-red-700 dark:text-red-300', error.message));
+    }
+  });
+
+  actions.append(open, remove, date);
+  item.append(actions);
+  return item;
+}
+
+function renderTrips(items, regionNames) {
+  const box = $('trips-list');
+  if (!items.length) {
+    box.replaceChildren(el('p', '', 'Тут з\'являться походи, збережені з конструктора. Розрахуй похід і натисни «Зберегти в акаунт».'));
+    return;
+  }
+  const list = el('ul', 'space-y-3');
+  items.forEach((trip) => list.append(tripItem(trip, regionNames)));
+  box.replaceChildren(list);
+}
+
+async function loadTrips() {
+  if (tripsLoaded) return;
+  tripsLoaded = true;
+  const box = $('trips-list');
+  box.replaceChildren(el('p', 'text-sm text-muted', 'Завантажуємо походи…'));
+  try {
+    const [{ items }, data] = await Promise.all([api('/me/trips', { token: getToken() }), loadData().catch(() => null)]);
+    renderTrips(items, data?.regionNames ?? {});
+    if (location.hash === '#trips') $('trips').scrollIntoView({ block: 'start' });
+  } catch (error) {
+    tripsLoaded = false;
+    if (error.status === 401) return signOut(error.message);
+    const retry = el('button', 'btn-ghost btn-sm mt-3', 'Спробувати ще раз');
+    retry.type = 'button';
+    retry.addEventListener('click', loadTrips);
+    box.replaceChildren(el('p', 'text-sm', error.message), retry);
+  }
+}
+
+/** Вихід або недійсний вхід: повертаємо форму входу (з поясненням, якщо є) */
+function signOut(message = '') {
+  clearSession();
+  tripsLoaded = false;
+  showGuest();
+  selectTab('login');
+  $('login-status').textContent = message;
 }
 
 function showGuest() {
@@ -140,11 +248,7 @@ handleForm($('register-form'), {
   },
 });
 
-$('logout').addEventListener('click', () => {
-  clearSession();
-  showGuest();
-  selectTab('login');
-});
+$('logout').addEventListener('click', () => signOut());
 
 // ---------- Старт: є збережений вхід? ----------
 
@@ -162,10 +266,6 @@ if (token) {
     })
     .catch((error) => {
       // Прострочений чи недійсний токен — просимо увійти; мережеві збої не викидають людину з акаунта
-      if (error.status === 401) {
-        clearSession();
-        showGuest();
-        $('login-status').textContent = error.message;
-      }
+      if (error.status === 401) signOut(error.message);
     });
 }

@@ -659,5 +659,20 @@
   "Сесія завершилась — увійди ще раз.": "Your session has expired — please sign in again.",
   "Забагато невдалих спроб входу. Спробуй через 15 хвилин.": "Too many failed sign-in attempts. Try again in 15 minutes.",
   "Забагато реєстрацій. Спробуй за годину.": "Too many sign-ups. Try again in an hour.",
-  "Акаунти тимчасово недоступні.": "Accounts are temporarily unavailable."
+  "Акаунти тимчасово недоступні.": "Accounts are temporarily unavailable.",
+  "Скласти новий": "Plan a new one",
+  "Завантажуємо походи…": "Loading your hikes…",
+  "Тут з'являться походи, збережені з конструктора. Розрахуй похід і натисни «Зберегти в акаунт».": "Hikes saved from the planner will appear here. Calculate a hike and press “Save to account”.",
+  "Разом на групу: {0} грн · {1} грн з особи": "Total for the group: {0} UAH · {1} UAH per person",
+  "Відкрити в конструкторі": "Open in the planner",
+  "Видалити": "Delete",
+  "Точно видалити?": "Delete for sure?",
+  "Зберегти в акаунт": "Save to account",
+  "Збережено в акаунт.": "Saved to your account.",
+  "Увійди": "Sign in",
+  ", щоб зберігати походи в акаунт.": " to save hikes to your account.",
+  "Похід не знайдено.": "Hike not found.",
+  "Можна зберегти до 50 походів. Видали непотрібні й спробуй ще раз.": "You can save up to 50 hikes. Delete the ones you no longer need and try again.",
+  "Забагато збережень. Зачекай кілька хвилин.": "Too many saves. Wait a few minutes.",
+  "Назва — не довше 80 символів.": "The name must be at most 80 characters."
 }

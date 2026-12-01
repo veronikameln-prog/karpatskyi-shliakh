@@ -15,7 +15,7 @@ export const LIMITS = {
   people: { min: 1, max: 10 },
 };
 
-const STAY_LABELS = { tent: 'Намет', hut: 'Колиба', hotel: 'Готель' };
+export const STAY_LABELS = { tent: 'Намет', hut: 'Колиба', hotel: 'Готель' };
 
 /**
  * Перевіряє одне числове поле. Приймає рядок з input (або число).

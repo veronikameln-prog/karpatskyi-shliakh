@@ -203,11 +203,15 @@
         <p id="account-since" class="mt-3 text-sm text-muted" hidden><span>З нами з</span> <span id="account-date" translate="no"></span></p>
         <button id="logout" type="button" class="btn-ghost btn-sm mt-6">Вийти</button>
       </div>
-      <div class="card mt-4 p-6 md:p-8">
-        <h2 class="font-serif text-xl font-bold text-heading">Мої походи</h2>
-        <p class="mt-2">Незабаром тут з'являться походи, збережені з конструктора.</p>
-        <a href="planner.html" class="btn-primary btn-sm mt-4">До конструктора</a>
-      </div>
+      <section id="trips" class="card mt-4 scroll-mt-28 p-6 md:p-8" aria-labelledby="trips-title">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="trips-title" class="font-serif text-xl font-bold text-heading">Мої походи</h2>
+          <a href="planner.html" class="btn-primary btn-sm">Скласти новий</a>
+        </div>
+        <div id="trips-list" class="mt-4" aria-live="polite">
+          <p class="text-sm text-muted">Завантажуємо походи…</p>
+        </div>
+      </section>
     </div>
   </section>
 </main>

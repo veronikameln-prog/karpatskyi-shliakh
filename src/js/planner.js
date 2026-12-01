@@ -4,6 +4,7 @@ import { validateTrip, calculateTrip, matchRoutes, formatUAH, LIMITS } from './p
 import { loadData, el, icon, routeUrl, DIFFICULTY_LABELS, daysLabel, peopleLabel } from './data.js';
 import { track } from './analytics.js';
 import { api, newIdempotencyKey } from './api.js';
+import { clearSession, getToken } from './session.js';
 
 const form = document.getElementById('planner-form');
 const result = document.getElementById('planner-result');
@@ -203,8 +204,52 @@ function shareBlock(values) {
       button.disabled = false;
     }
   });
-  box.append(button, status);
+  box.append(button, status, accountSaveBlock(values));
   return box;
+}
+
+// ---------- «Мої походи»: POST /api/me/trips (лише для тих, хто увійшов) ----------
+function accountSaveBlock(values) {
+  const wrap = el('div', 'mt-3');
+  const loginHint = () => {
+    const hint = el('p', 'text-center text-sm text-muted');
+    const link = el('a', 'font-semibold text-accent underline-offset-2 hover:underline', 'Увійди');
+    link.href = 'account.html';
+    hint.append(link, document.createTextNode(', щоб зберігати походи в акаунт.'));
+    return hint;
+  };
+  if (!getToken()) {
+    wrap.append(loginHint());
+    return wrap;
+  }
+
+  const button = el('button', 'btn-primary btn-sm w-full', 'Зберегти в акаунт');
+  button.type = 'button';
+  const status = el('p', 'mt-2 text-center text-sm empty:hidden');
+  status.setAttribute('role', 'status');
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    status.textContent = 'Зберігаємо…';
+    try {
+      await api('/me/trips', { method: 'POST', body: values, token: getToken() });
+      const done = el('p', 'text-center text-sm text-muted', 'Збережено в акаунт. ');
+      const link = el('a', 'font-semibold text-accent underline-offset-2 hover:underline', 'Мої походи');
+      link.href = 'account.html#trips';
+      done.append(link);
+      wrap.replaceChildren(done);
+      track('trip_saved');
+    } catch (error) {
+      if (error.status === 401) {
+        clearSession();
+        wrap.replaceChildren(el('p', 'text-center text-sm', error.message), loginHint());
+        return;
+      }
+      status.textContent = error.message;
+      button.disabled = false;
+    }
+  });
+  wrap.append(button, status);
+  return wrap;
 }
 
 /** Відкриття збереженого плану: planner.html?plan=AbC123xy */
@@ -293,6 +338,13 @@ function prefillFromUrl() {
     const input = form.querySelector(`input[name="${name}"][value="${CSS.escape(params.get(name) || '')}"]`);
     if (input) input.checked = true;
   });
+  // «Мої походи» відкривають похід разом з послугами: &extras=guide,transfer
+  if (params.has('extras')) {
+    const extras = params.get('extras').split(',');
+    form.querySelectorAll('input[name="extras"]').forEach((box) => {
+      box.checked = extras.includes(box.value);
+    });
+  }
   return true;
 }
 const planId = new URLSearchParams(location.search).get('plan');
