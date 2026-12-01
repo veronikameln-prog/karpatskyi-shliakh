@@ -4,7 +4,7 @@ import { el, reviewsLabel } from './data.js';
 import { validateField } from './form.js';
 import { track } from './analytics.js';
 
-const TEXT = { min: 20, max: 800 }; // ті самі межі, що на сервері (server/lib/validation.js)
+const TEXT = { min: 20, max: 800 }; // ті самі межі, що в API (src/schemas/reviews.ts)
 const DATE = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const stars = (rating) => {
@@ -18,8 +18,8 @@ function reviewItem(review) {
   const head = el('div', 'flex flex-wrap items-center justify-between gap-2');
   const who = el('div', 'flex items-center gap-3');
   who.append(el('span', 'font-semibold text-heading', review.name), stars(review.rating));
-  const time = el('time', 'text-xs text-muted', DATE.format(new Date(review.createdAt)));
-  time.dateTime = review.createdAt;
+  const time = el('time', 'text-xs text-muted', DATE.format(new Date(review.publishedAt)));
+  time.dateTime = review.publishedAt;
   head.append(who, time);
   // Текст — лише через textContent; переноси рядків зберігає whitespace-pre-line
   li.append(head, el('p', 'mt-3 whitespace-pre-line', review.text));
@@ -51,18 +51,18 @@ export function initReviews(routeId) {
   async function load() {
     more.disabled = true;
     try {
-      const { data, meta } = await api(`${base}?page=${page}&limit=5`);
+      const { items, total, hasNext, rating } = await api(`${base}?page=${page}&limit=5`);
       if (page === 1) list.replaceChildren();
-      list.append(...data.map(reviewItem));
-      if (meta.rating.count) {
+      list.append(...items.map(reviewItem));
+      if (rating.count) {
         summary.replaceChildren(
-          el('span', 'font-sans text-3xl font-bold text-heading', meta.rating.average.toFixed(1).replace('.', ',')),
-          stars(Math.round(meta.rating.average)),
-          el('span', 'text-sm text-muted', reviewsLabel(meta.rating.count)),
+          el('span', 'font-sans text-3xl font-bold text-heading', rating.average.toFixed(1).replace('.', ',')),
+          stars(Math.round(rating.average)),
+          el('span', 'text-sm text-muted', reviewsLabel(rating.count)),
         );
       }
-      status.textContent = meta.total ? '' : 'Відгуків ще немає — стань першим!';
-      more.hidden = !meta.hasNext;
+      status.textContent = total ? '' : 'Відгуків ще немає — стань першим!';
+      more.hidden = !hasNext;
       page += 1;
     } catch (error) {
       status.textContent = error.code === 'unavailable' || error.code === 'network'

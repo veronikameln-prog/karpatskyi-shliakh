@@ -7,7 +7,7 @@ const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
 // Локально сайт ходить у сервер на 3001 (npm run dev у репозиторії API).
 // Для опублікованого сайту адреса з'явиться після деплою API; до того — null:
 // каталог бере data.json, а форми, відгуки й плани чесно кажуть, що сервіс недоступний.
-export const API_BASE = LOCAL_HOSTS.includes(location.hostname) ? 'http://localhost:3001' : null;
+export const API_BASE = LOCAL_HOSTS.includes(globalThis.location?.hostname) ? 'http://localhost:3001' : null;
 
 export class ApiError extends Error {
   constructor(status, code, message, fields = null) {

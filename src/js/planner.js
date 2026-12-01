@@ -179,7 +179,7 @@ function shareBlock(values) {
     button.disabled = true;
     status.textContent = 'Зберігаємо…';
     try {
-      const { data } = await api('/plans', { method: 'POST', body: values, idempotencyKey: key });
+      const data = await api('/plans', { method: 'POST', body: values, idempotencyKey: key });
       const link = new URL(data.share, location.href).href;
       const field = el('input', 'field mt-1 py-2 text-sm');
       field.readOnly = true;
@@ -210,7 +210,7 @@ function shareBlock(values) {
 /** Відкриття збереженого плану: planner.html?plan=AbC123xy */
 async function loadSavedPlan(id) {
   try {
-    const { data } = await api(`/plans/${encodeURIComponent(id)}`);
+    const data = await api(`/plans/${encodeURIComponent(id)}`);
     const { input } = data;
     form.elements.region.value = input.region;
     form.elements.days.value = String(input.days);

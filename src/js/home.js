@@ -77,7 +77,7 @@ async function renderReviews() {
     let reviews;
     let live = true;
     try {
-      reviews = (await api('/reviews/featured?limit=10', { timeout: 4000 })).data.map((r) => ({ ...r, route: r.routeId }));
+      reviews = await api('/reviews/featured?limit=10', { timeout: 4000 });
     } catch {
       live = false;
       reviews = Array.isArray(data.reviews) ? data.reviews : [];
