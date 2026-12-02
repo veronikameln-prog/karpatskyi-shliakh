@@ -282,12 +282,52 @@ function userSearch() {
 
 function userItem(user) {
   const li = itemShell(user.name, DATE.format(new Date(user.createdAt)));
+  li.dataset.userId = String(user.id);
+  if (user.blocked) {
+    li.querySelector('p').append(el('span', 'ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800 dark:bg-red-400/20 dark:text-red-200', 'Заблоковано'));
+  }
   // У демо-режимі email знеособлено — посилання на лист не потрібне
   const email = role === 'demo' ? el('p', 'text-sm text-muted', user.email) : el('a', 'text-sm text-accent underline', user.email);
   if (role !== 'demo') email.href = `mailto:${user.email}`;
   email.setAttribute('translate', 'no');
   const stats = el('p', 'mt-2 text-sm text-muted', `Походів: ${user.trips} · Відгуків: ${user.reviews} · Заявок: ${user.requests}`);
-  li.append(email, stats);
+
+  const path = `/admin/users/${user.id}`;
+  const actions = el('div', 'mt-4 flex flex-wrap gap-2');
+  const setBusy = (busy) => actions.querySelectorAll('button').forEach((button) => (button.disabled = busy));
+
+  // Блокування: картку перемальовуємо з відповіді сервера (позначка й підпис кнопки міняються)
+  const toggle = actionButton(user.blocked ? 'Розблокувати' : 'Заблокувати', user.blocked ? 'btn-primary' : 'btn-ghost', async () => {
+    setBusy(true);
+    try {
+      li.replaceWith(userItem(await call(path, { method: 'PATCH', body: { blocked: !user.blocked } })));
+    } catch (error) {
+      setBusy(false);
+      handleError(error);
+    }
+  });
+
+  // Видалення у два натискання без системного діалогу: перше питає, друге — видаляє
+  let armed = false;
+  let disarm;
+  const remove = actionButton('Видалити', 'btn-ghost', async () => {
+    if (!armed) {
+      armed = true;
+      remove.textContent = 'Точно видалити?';
+      disarm = setTimeout(() => {
+        armed = false;
+        remove.textContent = 'Видалити';
+      }, 4000);
+      return;
+    }
+    clearTimeout(disarm);
+    armed = false;
+    remove.textContent = 'Видалити';
+    await change(path, undefined, li, 'DELETE');
+  });
+
+  actions.append(toggle, remove);
+  li.append(email, stats, actions);
   return li;
 }
 

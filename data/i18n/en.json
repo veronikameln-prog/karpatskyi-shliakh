@@ -725,5 +725,12 @@
   "Після зміни відгук знову піде на перевірку.": "After editing, the review will go to moderation again.",
   "Опублікований відгук можна лише видалити.": "A published review can only be deleted.",
   "Опублікований відгук змінити не можна — його можна лише видалити й написати новий.": "A published review cannot be edited — you can only delete it and write a new one.",
-  "Відгук не знайдено.": "Review not found."
+  "Відгук не знайдено.": "Review not found.",
+  "Заблоковано": "Blocked",
+  "Заблокувати": "Block",
+  "Розблокувати": "Unblock",
+  "У демо-режимі зміни вимкнено": "Changes are disabled in demo mode",
+  "Такого користувача немає.": "No such user.",
+  "Акаунт заблоковано. Напиши нам, якщо це помилка.": "This account is blocked. Write to us if this is a mistake.",
+  "blocked: true або false.": "blocked: true or false."
 }

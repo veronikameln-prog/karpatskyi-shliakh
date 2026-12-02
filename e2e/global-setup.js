@@ -1,5 +1,6 @@
 // Перед тестами переконуємося, що API живий, — інакше всі тести впадуть з незрозумілими тайм-аутами.
-export const API = 'http://localhost:3001';
+// Тести, яким треба підготувати дані, звертаються до API напряму за цією ж адресою.
+export const API = process.env.E2E_API_URL ?? 'http://localhost:3001';
 
 export default async function globalSetup() {
   try {

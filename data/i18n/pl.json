@@ -725,5 +725,12 @@
   "Після зміни відгук знову піде на перевірку.": "Po zmianie opinia ponownie trafi do moderacji.",
   "Опублікований відгук можна лише видалити.": "Opublikowaną opinię można tylko usunąć.",
   "Опублікований відгук змінити не можна — його можна лише видалити й написати новий.": "Opublikowanej opinii nie można edytować — można ją tylko usunąć i napisać nową.",
-  "Відгук не знайдено.": "Nie znaleziono opinii."
+  "Відгук не знайдено.": "Nie znaleziono opinii.",
+  "Заблоковано": "Zablokowane",
+  "Заблокувати": "Zablokuj",
+  "Розблокувати": "Odblokuj",
+  "У демо-режимі зміни вимкнено": "W trybie demo zmiany są wyłączone",
+  "Такого користувача немає.": "Nie ma takiego użytkownika.",
+  "Акаунт заблоковано. Напиши нам, якщо це помилка.": "Konto jest zablokowane. Napisz do nas, jeśli to pomyłka.",
+  "blocked: true або false.": "blocked: true lub false."
 }
