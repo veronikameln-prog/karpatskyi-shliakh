@@ -6,6 +6,7 @@ import { validateField } from './form.js';
 import { clearSession, getToken, getUser, saveSession, updateUser } from './session.js';
 import { track } from './analytics.js';
 import { fillSettings, initSettings } from './account-settings.js';
+import { initPasswordReset } from './password-reset.js';
 import { reviewActions } from './my-review-actions.js';
 import { checkTripTitle, tripTitleField } from './trip-title.js';
 import { lang } from './i18n.js';
@@ -401,11 +402,24 @@ initSettings({
   onSignedOut: signOut,
 });
 
+const passwordReset = initPasswordReset({
+  showGuest,
+  showAuth: () => selectTab('login'),
+  onSignedIn: (user) => {
+    // Після нового пароля це може бути інший акаунт, ніж був на пристрої, — списки завантажуємо наново
+    tripsLoaded = false;
+    reviewsLoaded = false;
+    track('login');
+    showUser(user);
+  },
+});
+
 // ---------- Старт: є збережений вхід? ----------
 
 if (location.hash === '#register') selectTab('register');
 
-const token = getToken();
+// Посилання з листа (#reset=…) чи «Забули пароль?» (#forgot) — показуємо відповідну форму, навіть якщо вхід уже є
+const token = passwordReset.route() ? null : getToken();
 if (token) {
   // Одразу показуємо збережене ім'я, а сервер тим часом перевіряє, чи вхід ще дійсний
   const cached = getUser();

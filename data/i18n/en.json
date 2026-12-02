@@ -740,5 +740,19 @@
   "Залиш поле порожнім, щоб прибрати назву.": "Leave the field empty to remove the name.",
   "Назву збережено.": "Name saved.",
   "Назва містить недопустимі символи.": "The name contains characters that are not allowed.",
-  "Назва має бути текстом.": "The name must be text."
+  "Назва має бути текстом.": "The name must be text.",
+  "Забули пароль?": "Forgot your password?",
+  "Відновлення пароля": "Password reset",
+  "Введи email акаунта — надішлемо лист із посиланням, щоб придумати новий пароль.": "Enter your account email — we will send a link to set a new password.",
+  "Надіслати посилання": "Send link",
+  "Повернутися до входу": "Back to sign in",
+  "Придумай новий пароль. Після збереження вхід на інших пристроях скинеться.": "Choose a new password. Once it is saved, you will be signed out on other devices.",
+  "Зберегти пароль і увійти": "Save password and sign in",
+  "Надіслати новий лист": "Send a new email",
+  "Якщо акаунт з таким email є, ми надіслали лист із посиланням для нового пароля. Посилання діє 1 годину.": "If an account with this email exists, we have sent a link to set a new password. The link is valid for 1 hour.",
+  "Посилання для відновлення пароля недійсне або застаріло. Попроси новий лист.": "This password reset link is invalid or has expired. Request a new email.",
+  "Відновлення пароля через email тимчасово недоступне. Спробуй пізніше.": "Password reset by email is temporarily unavailable. Try again later.",
+  "Забагато запитів на відновлення пароля. Спробуй за годину.": "Too many password reset requests. Try again in an hour.",
+  "Немає коду з листа.": "The code from the email is missing.",
+  "Посилання пошкоджене.": "The link is damaged."
 }

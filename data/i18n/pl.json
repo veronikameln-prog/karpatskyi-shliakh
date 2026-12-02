@@ -740,5 +740,19 @@
   "Залиш поле порожнім, щоб прибрати назву.": "Zostaw pole puste, aby usunąć nazwę.",
   "Назву збережено.": "Nazwa zapisana.",
   "Назва містить недопустимі символи.": "Nazwa zawiera niedozwolone znaki.",
-  "Назва має бути текстом.": "Nazwa musi być tekstem."
+  "Назва має бути текстом.": "Nazwa musi być tekstem.",
+  "Забули пароль?": "Nie pamiętasz hasła?",
+  "Відновлення пароля": "Odzyskiwanie hasła",
+  "Введи email акаунта — надішлемо лист із посиланням, щоб придумати новий пароль.": "Wpisz e-mail konta — wyślemy link do ustawienia nowego hasła.",
+  "Надіслати посилання": "Wyślij link",
+  "Повернутися до входу": "Wróć do logowania",
+  "Придумай новий пароль. Після збереження вхід на інших пристроях скинеться.": "Wymyśl nowe hasło. Po zapisaniu sesje na innych urządzeniach zostaną zakończone.",
+  "Зберегти пароль і увійти": "Zapisz hasło i zaloguj się",
+  "Надіслати новий лист": "Wyślij nowy e-mail",
+  "Якщо акаунт з таким email є, ми надіслали лист із посиланням для нового пароля. Посилання діє 1 годину.": "Jeśli konto z tym adresem e-mail istnieje, wysłaliśmy link do ustawienia nowego hasła. Link jest ważny przez 1 godzinę.",
+  "Посилання для відновлення пароля недійсне або застаріло. Попроси новий лист.": "Link do odzyskania hasła jest nieprawidłowy lub wygasł. Poproś o nowy e-mail.",
+  "Відновлення пароля через email тимчасово недоступне. Спробуй пізніше.": "Odzyskiwanie hasła przez e-mail jest chwilowo niedostępne. Spróbuj później.",
+  "Забагато запитів на відновлення пароля. Спробуй за годину.": "Zbyt wiele próśb o odzyskanie hasła. Spróbuj za godzinę.",
+  "Немає коду з листа.": "Brak kodu z e-maila.",
+  "Посилання пошкоджене.": "Link jest uszkodzony."
 }
