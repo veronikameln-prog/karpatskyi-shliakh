@@ -244,6 +244,7 @@ function myReviewItem(review) {
 
   const meta = el('p', 'mt-1 text-sm text-muted');
   const rating = el('span', 'text-amber-500', '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating));
+  rating.setAttribute('role', 'img'); // зірочки — картинка з підписом, а не текст для читання
   rating.setAttribute('aria-label', `Оцінка: ${review.rating} з 5`);
   const date = el('span', '', ` · ${DATE.format(new Date(review.createdAt))}`);
   date.setAttribute('translate', 'no');

@@ -96,9 +96,8 @@ export const routeUrl = (route) => `route.html?id=${encodeURIComponent(route.id)
 
 function stat(iconName, text, label) {
   const item = el('li', 'flex items-center gap-1.5');
-  const value = el('span', '', text);
-  value.setAttribute('aria-label', `${label}: ${text}`);
-  item.append(icon(iconName, 'h-4 w-4 text-accent'), value);
+  // Підпис чують лише читалки екрана: «Тривалість: 1 день» (aria-label на звичайному span вони ігнорують)
+  item.append(icon(iconName, 'h-4 w-4 text-accent'), el('span', 'sr-only', `${label}: `), el('span', '', text));
   return item;
 }
 

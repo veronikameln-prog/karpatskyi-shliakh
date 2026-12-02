@@ -31,8 +31,10 @@
         </button>
         <!-- Перемикач мови: вибір зберігається в localStorage, переклад підставляє src/js/i18n.js -->
         <div class="relative hidden sm:block">
-          <button type="button" data-lang-toggle aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu" aria-label="Мова сайту"
+          <button type="button" data-lang-toggle aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu"
             class="inline-flex h-10 items-center gap-1 rounded-full px-3 text-sm font-medium text-heading transition-colors hover:bg-surface-2">
+            <!-- Назва кнопки для читалок — «Мова сайту UK»: видимий код мови має бути частиною назви (WCAG 2.5.3) -->
+            <span class="sr-only">Мова сайту</span>
             <span data-lang-current translate="no">UK</span>
             <svg class="h-3.5 w-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>

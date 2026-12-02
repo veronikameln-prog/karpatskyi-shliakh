@@ -2,6 +2,7 @@
 // реєстрація → похід з назвою з конструктора → «Мої походи» (перейменування) → зміна імені й пароля → вихід і вхід → видалення акаунта.
 // Наприкінці акаунт видаляється, тож у базі після тестів нічого не лишається.
 import { test, expect } from './fixtures.js';
+import { expectNoA11yViolations } from './axe.js';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -12,10 +13,11 @@ const user = { name: 'Тест Наскрізний', email: `e2e-${id}@example.
 let page;
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage();
+  // Окремий контекст, а не browser.newPage(): так вимагає axe для перевірки доступності
+  page = await (await browser.newContext()).newPage();
 });
 test.afterAll(async () => {
-  await page.close();
+  await page.context().close();
 });
 
 test('реєстрація', async () => {
@@ -88,6 +90,18 @@ test('похід перейменовується просто в картці (
 
   await page.reload();
   await expect(page.locator('#trips-list li').first().locator('p').first()).toHaveText(/^Свидовець · 4 дні/);
+});
+
+// Доступність акаунта після входу (з походом у списку) — тут, бо окрема реєстрація лише для axe з'їла б ліміт API
+test('акаунт після входу: без порушень доступності в денній і нічній темі', async () => {
+  await page.goto('account.html');
+  await expect(page.locator('#trips-list li').first()).toBeVisible();
+  const toggle = page.getByRole('button', { name: 'Нічна тема' });
+  for (const theme of ['денна', 'нічна']) {
+    if ((await toggle.getAttribute('aria-pressed')) !== String(theme === 'нічна')) await toggle.click();
+    await expectNoA11yViolations(page, `account.html після входу (${theme})`);
+  }
+  await toggle.click(); // назад до денної — далі тести нічого не знають про тему
 });
 
 test('похід видаляється у два натискання', async () => {

@@ -5,6 +5,9 @@
 import { defineConfig } from '@playwright/test';
 
 const CI = Boolean(process.env.CI);
+// Порт сайту для тестів: за замовчуванням 5173; інший — якщо 5173 уже зайнятий (E2E_PORT=5174 npm run test:e2e).
+// API пускає запити лише з адрес у своєму CORS_ORIGINS, тож новий порт треба додати й туди.
+const PORT = Number(process.env.E2E_PORT) || 5173;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -17,15 +20,15 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: `http://localhost:${PORT}`,
     channel: 'chrome',
     locale: 'uk-UA',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   webServer: {
-    command: 'node scripts/serve.mjs . 5173',
-    url: 'http://localhost:5173/index.html',
+    command: `node scripts/serve.mjs . ${PORT}`,
+    url: `http://localhost:${PORT}/index.html`,
     reuseExistingServer: !CI,
     timeout: 30_000,
   },

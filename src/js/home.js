@@ -51,6 +51,7 @@ function reviewSlide(review, route) {
   avatar.setAttribute('aria-hidden', 'true');
   const who = el('span', 'min-w-0');
   const stars = el('span', 'block text-amber-500', '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating));
+  stars.setAttribute('role', 'img'); // зірочки — картинка з підписом, а не текст для читання
   stars.setAttribute('aria-label', `Оцінка: ${review.rating} з 5`);
   who.append(el('span', 'block font-semibold text-heading', review.name), stars);
   head.append(avatar, who);

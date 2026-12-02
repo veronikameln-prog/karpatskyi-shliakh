@@ -10,6 +10,7 @@ const DATE = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', y
 
 const stars = (rating) => {
   const node = el('span', 'text-amber-500', '★'.repeat(rating) + '☆'.repeat(5 - rating));
+  node.setAttribute('role', 'img'); // зірочки — картинка з підписом, а не текст для читання
   node.setAttribute('aria-label', `Оцінка: ${rating} з 5`);
   return node;
 };
