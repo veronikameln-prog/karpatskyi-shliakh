@@ -1,5 +1,5 @@
 // Повний шлях акаунта одним користувачем (API дозволяє 5 реєстрацій на годину з адреси):
-// реєстрація → похід з конструктора → «Мої походи» → зміна імені й пароля → вихід і вхід → видалення акаунта.
+// реєстрація → похід з назвою з конструктора → «Мої походи» (перейменування) → зміна імені й пароля → вихід і вхід → видалення акаунта.
 // Наприкінці акаунт видаляється, тож у базі після тестів нічого не лишається.
 import { test, expect } from './fixtures.js';
 
@@ -35,17 +35,59 @@ test('похід з конструктора зберігається в «Мо�
   await page.locator('#p-region').selectOption('svydovets');
   await page.locator('#p-days').fill('4');
   await page.locator('#planner-form [type="submit"]').click();
+  await page.getByLabel('Назва походу (за бажанням)').fill('  Свидовець з друзями ');
   await page.getByRole('button', { name: 'Зберегти в акаунт' }).click();
   await expect(page.getByText('Збережено в акаунт.')).toBeVisible();
 
   await page.getByRole('link', { name: 'Мої походи' }).last().click();
   const trip = page.locator('#trips-list li').first();
+  await expect(trip.locator('p').first()).toHaveText('Свидовець з друзями');
   await expect(trip).toContainText('Свидовець');
   await expect(trip).toContainText('4 дні');
 
   await trip.getByRole('link', { name: 'Відкрити в конструкторі' }).click();
   await expect(page.locator('#p-region')).toHaveValue('svydovets');
   await expect(page.locator('#p-days')).toHaveValue('4');
+});
+
+test('похід перейменовується просто в картці (Enter — зберегти, Escape — скасувати)', async () => {
+  await page.goto('account.html');
+  const trip = page.locator('#trips-list li').first();
+  const rename = trip.getByRole('button', { name: 'Перейменувати' });
+
+  // Escape скасовує й повертає фокус на кнопку
+  await rename.click();
+  const field = trip.getByLabel('Назва походу', { exact: true });
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue('Свидовець з друзями');
+  await field.fill('Не збережеться');
+  await field.press('Escape');
+  await expect(field).toBeHidden();
+  await expect(rename).toBeFocused();
+  await expect(trip.locator('p').first()).toHaveText('Свидовець з друзями');
+
+  // Помилка — біля поля; Enter зберігає
+  await rename.press('Enter');
+  await field.fill('Рядок\tз табуляцією');
+  await field.press('Enter');
+  await expect(trip.locator('.field-error')).toHaveText('Назва містить недопустимі символи.');
+  await expect(field).toHaveAttribute('aria-invalid', 'true');
+  await field.fill('Свидовець: Близниці');
+  await field.press('Enter');
+
+  const updated = page.locator('#trips-list li').first();
+  await expect(updated.locator('p').first()).toHaveText('Свидовець: Близниці');
+  await expect(updated).toContainText('Назву збережено.');
+  await expect(updated.getByRole('button', { name: 'Перейменувати' })).toBeFocused();
+
+  // Порожня назва прибирає її — заголовок знову складається з параметрів походу
+  await updated.getByRole('button', { name: 'Перейменувати' }).click();
+  await updated.getByLabel('Назва походу', { exact: true }).fill('   ');
+  await updated.getByRole('button', { name: 'Зберегти', exact: true }).click();
+  await expect(page.locator('#trips-list li').first().locator('p').first()).toHaveText(/^Свидовець · 4 дні/);
+
+  await page.reload();
+  await expect(page.locator('#trips-list li').first().locator('p').first()).toHaveText(/^Свидовець · 4 дні/);
 });
 
 test('похід видаляється у два натискання', async () => {

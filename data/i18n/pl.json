@@ -732,5 +732,13 @@
   "У демо-режимі зміни вимкнено": "W trybie demo zmiany są wyłączone",
   "Такого користувача немає.": "Nie ma takiego użytkownika.",
   "Акаунт заблоковано. Напиши нам, якщо це помилка.": "Konto jest zablokowane. Napisz do nas, jeśli to pomyłka.",
-  "blocked: true або false.": "blocked: true lub false."
+  "blocked: true або false.": "blocked: true lub false.",
+  "Назва походу (за бажанням)": "Nazwa wędrówki (opcjonalnie)",
+  "Наприклад: Чорногора з друзями": "Na przykład: Czarnohora z przyjaciółmi",
+  "Назва походу": "Nazwa wędrówki",
+  "Перейменувати": "Zmień nazwę",
+  "Залиш поле порожнім, щоб прибрати назву.": "Zostaw pole puste, aby usunąć nazwę.",
+  "Назву збережено.": "Nazwa zapisana.",
+  "Назва містить недопустимі символи.": "Nazwa zawiera niedozwolone znaki.",
+  "Назва має бути текстом.": "Nazwa musi być tekstem."
 }

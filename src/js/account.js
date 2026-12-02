@@ -7,6 +7,7 @@ import { clearSession, getToken, getUser, saveSession, updateUser } from './sess
 import { track } from './analytics.js';
 import { fillSettings, initSettings } from './account-settings.js';
 import { reviewActions } from './my-review-actions.js';
+import { checkTripTitle, tripTitleField } from './trip-title.js';
 import { lang } from './i18n.js';
 import { DIFFICULTY_LABELS, daysLabel, el, loadData, peopleLabel } from './data.js';
 import { STAY_LABELS, formatUAH } from './planner-calc.js';
@@ -75,7 +76,9 @@ function tripItem(trip, regionNames) {
   const { input } = trip;
   const region = input.region === 'any' ? 'Будь-який регіон' : regionNames[input.region] || input.region;
   const item = el('li', 'rounded-2xl border border-line p-4');
-  item.append(el('p', 'font-semibold text-heading', trip.title || [region, daysLabel(input.days), peopleLabel(input.people)].join(' · ')));
+  const heading = el('p', 'font-semibold text-heading', trip.title || [region, daysLabel(input.days), peopleLabel(input.people)].join(' · '));
+  if (trip.title) heading.setAttribute('translate', 'no'); // назву дала людина — не перекладаємо
+  item.append(heading);
 
   const details = [DIFFICULTY_LABELS[input.difficulty], STAY_LABELS[input.stay], ...input.extras.map((extra) => EXTRA_LABELS[extra])];
   if (trip.title) details.unshift(region, daysLabel(input.days), peopleLabel(input.people));
@@ -120,9 +123,75 @@ function tripItem(trip, regionNames) {
     }
   });
 
-  actions.append(open, remove, date);
+  const rename = el('button', 'btn-ghost btn-sm', 'Перейменувати');
+  rename.type = 'button';
+  rename.dataset.rename = '';
+  rename.addEventListener('click', () => {
+    const form = renameForm(trip, {
+      onSaved: (updated) => {
+        const fresh = tripItem(updated, regionNames);
+        const saved = el('p', 'mt-2 text-sm text-muted', 'Назву збережено.');
+        saved.setAttribute('role', 'status');
+        fresh.append(saved);
+        item.replaceWith(fresh);
+        fresh.querySelector('[data-rename]').focus();
+      },
+      onCancel: () => {
+        form.remove();
+        actions.hidden = false;
+        rename.focus();
+      },
+    });
+    actions.hidden = true;
+    item.append(form);
+    form.querySelector('input').focus();
+  });
+
+  actions.append(open, rename, remove, date);
   item.append(actions);
   return item;
+}
+
+/** Перейменування просто в картці походу: Enter — зберегти, Escape — скасувати; порожня назва прибирає її */
+function renameForm(trip, { onSaved, onCancel }) {
+  const form = el('form', 'mt-3');
+  form.noValidate = true;
+  const title = tripTitleField({ label: 'Назва походу', value: trip.title ?? '', hint: 'Залиш поле порожнім, щоб прибрати назву.' });
+  const buttons = el('div', 'flex flex-wrap gap-2');
+  const save = el('button', 'btn-primary btn-sm', 'Зберегти');
+  save.type = 'submit';
+  const cancel = el('button', 'btn-ghost btn-sm', 'Скасувати');
+  cancel.type = 'button';
+  cancel.addEventListener('click', onCancel);
+  buttons.append(save, cancel);
+  form.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    onCancel();
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (save.disabled) return;
+    const problem = checkTripTitle(title.input.value);
+    title.showError(problem);
+    if (problem) return title.input.focus();
+    save.disabled = true;
+    save.textContent = 'Зберігаємо…';
+    try {
+      const updated = await api(`/me/trips/${trip.id}`, { method: 'PATCH', body: { title: title.input.value.trim() || null }, token: getToken() });
+      onSaved(updated);
+    } catch (error) {
+      if (error.status === 401) return signOut(error.message);
+      title.showError(error.fields?.title || error.message);
+      title.input.focus();
+      save.disabled = false;
+      save.textContent = 'Зберегти';
+    }
+  });
+
+  form.append(...title.nodes, buttons);
+  return form;
 }
 
 function renderTrips(items, regionNames) {

@@ -6,6 +6,7 @@ import { track } from './analytics.js';
 import { api, newIdempotencyKey } from './api.js';
 import { clearSession, getToken } from './session.js';
 import { openTripRequest } from './trip-request.js';
+import { checkTripTitle, tripTitleField } from './trip-title.js';
 
 const form = document.getElementById('planner-form');
 const result = document.getElementById('planner-result');
@@ -236,16 +237,30 @@ function accountSaveBlock(values) {
     return wrap;
   }
 
+  const title = tripTitleField({ label: 'Назва походу (за бажанням)' });
   const button = el('button', 'btn-ghost btn-sm w-full', 'Зберегти в акаунт');
   button.type = 'button';
   const status = el('p', 'mt-2 text-center text-sm empty:hidden');
   status.setAttribute('role', 'status');
-  const key = newIdempotencyKey(); // повторне натискання не збереже похід двічі
+  let key = newIdempotencyKey(); // повторне натискання не збереже похід двічі
+  title.input.addEventListener('input', () => {
+    key = newIdempotencyKey(); // інша назва — це вже інше збереження
+  });
+  // Enter у полі назви зберігає похід (а не перераховує конструктор)
+  title.input.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    if (!button.disabled) button.click();
+  });
   button.addEventListener('click', async () => {
+    const problem = checkTripTitle(title.input.value);
+    title.showError(problem);
+    if (problem) return title.input.focus();
     button.disabled = true;
     status.textContent = 'Зберігаємо…';
     try {
-      await api('/me/trips', { method: 'POST', body: values, token: getToken(), idempotencyKey: key });
+      const body = { ...values, title: title.input.value.trim() || undefined };
+      await api('/me/trips', { method: 'POST', body, token: getToken(), idempotencyKey: key });
       const done = el('p', 'text-center text-sm text-muted', 'Збережено в акаунт. ');
       const link = el('a', 'font-semibold text-accent underline-offset-2 hover:underline', 'Мої походи');
       link.href = 'account.html#trips';
@@ -258,11 +273,19 @@ function accountSaveBlock(values) {
         wrap.replaceChildren(el('p', 'text-center text-sm', error.message), loginHint());
         return;
       }
-      status.textContent = error.message;
+      if (error.fields?.title) {
+        status.textContent = '';
+        title.showError(error.fields.title);
+        title.input.focus();
+      } else {
+        status.textContent = error.message;
+      }
       button.disabled = false;
     }
   });
-  wrap.append(button, status);
+  const titleBox = el('div', 'mb-2 text-left');
+  titleBox.append(...title.nodes);
+  wrap.append(titleBox, button, status);
   return wrap;
 }
 

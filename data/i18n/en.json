@@ -732,5 +732,13 @@
   "У демо-режимі зміни вимкнено": "Changes are disabled in demo mode",
   "Такого користувача немає.": "No such user.",
   "Акаунт заблоковано. Напиши нам, якщо це помилка.": "This account is blocked. Write to us if this is a mistake.",
-  "blocked: true або false.": "blocked: true or false."
+  "blocked: true або false.": "blocked: true or false.",
+  "Назва походу (за бажанням)": "Hike name (optional)",
+  "Наприклад: Чорногора з друзями": "For example: Chornohora with friends",
+  "Назва походу": "Hike name",
+  "Перейменувати": "Rename",
+  "Залиш поле порожнім, щоб прибрати назву.": "Leave the field empty to remove the name.",
+  "Назву збережено.": "Name saved.",
+  "Назва містить недопустимі символи.": "The name contains characters that are not allowed.",
+  "Назва має бути текстом.": "The name must be text."
 }
