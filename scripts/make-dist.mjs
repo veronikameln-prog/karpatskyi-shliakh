@@ -1,6 +1,7 @@
 // Складає теку _site — тільки те, що потрібно браузеру (без node_modules, тестів і вихідних сторінок).
 // Запуск: npm run dist (після npm run build).
-import { cpSync, rmSync, mkdirSync, readdirSync } from 'node:fs';
+import { cpSync, rmSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,7 +10,14 @@ const out = join(root, '_site');
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
-for (const file of readdirSync(root).filter((f) => f.endsWith('.html'))) cpSync(join(root, file), join(out, file));
+// Браузер тримає css/main.css 7 днів (netlify.toml), тож адреса містить хеш вмісту: нові стилі — нова адреса.
+const CSS_LINK = 'href="css/main.css"';
+const cssHash = createHash('sha256').update(readFileSync(join(root, 'css/main.css'))).digest('hex').slice(0, 8);
+for (const file of readdirSync(root).filter((f) => f.endsWith('.html'))) {
+  const html = readFileSync(join(root, file), 'utf8');
+  if (!html.includes(CSS_LINK)) throw new Error(`${file}: немає ${CSS_LINK} — стилі лишилися б у кеші`);
+  writeFileSync(join(out, file), html.replace(CSS_LINK, `href="css/main.css?v=${cssHash}"`));
+}
 for (const dir of ['css', 'assets', 'data', 'src/js']) cpSync(join(root, dir), join(out, dir), { recursive: true });
 cpSync(join(root, 'netlify.toml'), join(out, 'netlify.toml'));
 cpSync(join(root, 'favicon.ico'), join(out, 'favicon.ico')); // браузери самі запитують /favicon.ico — без нього в консолі 404
