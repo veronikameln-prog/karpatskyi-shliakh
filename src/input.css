@@ -383,6 +383,178 @@
   @apply rounded-full border border-white/30 bg-white/15 px-4 py-1.5 text-sm font-medium text-white backdrop-blur-sm;
 }
 
+/* ===== Кінематографічні сторінки: великі заголовки, фото на весь екран, переходи ===== */
+.title-xl {
+  font-size: clamp(2.5rem, 6.5vw, 5.5rem);
+  line-height: 1.02;
+}
+.page-hero:not(.page-hero-compact) {
+  display: flex;
+  min-height: 68svh;
+  align-items: flex-end;
+}
+.page-hero:not(.page-hero-compact) h1:not(.hero-title-long) {
+  font-size: clamp(2.5rem, 6.5vw, 5.5rem);
+  line-height: 1.02;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Сторінки плавно змінюють одна одну; шапка при цьому стоїть на місці */
+  @view-transition { navigation: auto; }
+  body > header { view-transition-name: site-header; }
+  #route-hero { view-transition-name: route-photo; }
+  ::view-transition-group(route-photo) { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+  /* Фото рухається повільніше за текст. Де браузер цього не вміє, воно просто стоїть */
+  @supports (animation-timeline: view()) {
+    .page-hero-photo,
+    .photo-drift { animation: hero-drift linear both; animation-timeline: scroll(); animation-range: 0 100svh; }
+    .chapter-photo { animation: chapter-drift linear both; animation-timeline: view(); }
+  }
+}
+@keyframes hero-drift {
+  to { transform: translateY(14%) scale(1.08); }
+}
+@keyframes chapter-drift {
+  from { transform: translateY(-9%) scale(1.2); }
+  to { transform: translateY(9%) scale(1.2); }
+}
+
+/* Регіон = розділ на весь екран */
+.chapter {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 100svh;
+  align-items: flex-end;
+  overflow: hidden;
+  padding-block: 7rem 4rem;
+  background: #10231c;
+  color: #fff;
+}
+.chapter-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.chapter::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgb(8 24 20 / 0.8), rgb(8 24 20 / 0.45) 45%, rgb(8 24 20 / 0) 75%),
+    linear-gradient(0deg, rgb(8 24 20 / 0.7), rgb(8 24 20 / 0) 60%);
+}
+.chapter-body { max-width: 40rem; }
+.chapter .title-xl { font-size: clamp(2.5rem, 5.5vw, 4.75rem); }
+@media (min-width: 1024px) {
+  .chapter.is-right .chapter-body { margin-left: auto; }
+  .chapter.is-right::before {
+    background:
+      linear-gradient(270deg, rgb(8 24 20 / 0.8), rgb(8 24 20 / 0.45) 45%, rgb(8 24 20 / 0) 75%),
+      linear-gradient(0deg, rgb(8 24 20 / 0.7), rgb(8 24 20 / 0) 60%);
+  }
+}
+.chapter-link {
+  @apply mt-6 inline-flex items-center gap-2 rounded-full border border-white/60 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/15;
+}
+.chapter > div > div > :focus-visible,
+.relief :focus-visible { outline-color: #fff; }
+
+/* Картка маршруту: фото на всю картку */
+.route-tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  height: 100%;
+  min-height: 15rem;
+  aspect-ratio: 4 / 5;
+  width: 100%;
+  align-items: flex-end;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: #10231c;
+  color: #fff;
+}
+.route-tile img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.route-tile:hover img { transform: scale(1.06); }
+.route-tile .badge { position: absolute; left: 1rem; top: 1rem; }
+.dark .route-tile .badge { background: #17231e; }
+.route-tile-body {
+  width: 100%;
+  padding: 6rem 1.25rem 1.25rem;
+  background: linear-gradient(0deg, rgb(8 24 20 / 0.92), rgb(8 24 20 / 0.62) 55%, transparent);
+}
+.route-tile-title { color: #fff; font-size: 1.6rem; line-height: 1.15; }
+.route-tile-title a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.route-tile-title a:focus-visible { outline: none; }
+.route-tile:has(a:focus-visible) { outline: 3px solid rgb(var(--accent)); outline-offset: 3px; }
+.route-tile-region { margin-top: 0.3rem; font-size: 0.875rem; }
+.route-tile-stats { display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; margin-top: 0.8rem; font-size: 0.875rem; font-weight: 500; }
+
+/* Справжній рельєф маршруту */
+.relief {
+  position: relative;
+  margin-top: 4rem;
+  height: max(38rem, 92svh);
+  overflow: hidden;
+  background: radial-gradient(90% 70% at 60% 45%, #2f5a52, #10231c 75%);
+  color: #fff;
+}
+.relief-stage,
+.relief-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.relief-stage canvas { cursor: grab; opacity: 0; transition: opacity 1s ease; touch-action: pan-y; }
+.relief-stage canvas:active { cursor: grabbing; }
+.relief-stage.is-ready canvas { opacity: 1; }
+.relief-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: #fff;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #163428;
+}
+.relief-label.is-peak { background: #ffb84d; }
+.relief-head { position: relative; pointer-events: none; padding-top: 3.5rem; }
+.relief-foot {
+  position: absolute;
+  inset: auto 0 1.5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  pointer-events: none;
+}
+.relief-foot a,
+.relief-foot button { pointer-events: auto; }
+.relief-turn {
+  display: grid;
+  height: 3rem;
+  width: 3rem;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: 999px;
+  font-size: 1.25rem;
+  transition: background-color 0.2s ease;
+}
+.relief-turn:hover { background: rgb(255 255 255 / 0.15); }
+
 /* ===== Карти (Leaflet) ===== */
 .map-box {
   width: 100%;
@@ -463,7 +635,7 @@
   @apply text-sm text-muted;
 }
 
-/* Анімація появи: клас .js ставиться в <head>, .is-in додає GSAP / IntersectionObserver */
+/* Анімація появи: клас .js ставиться в <head>, .is-in додає IntersectionObserver */
 .js [data-reveal] {
   opacity: 0;
   transform: translateY(24px);
@@ -474,150 +646,230 @@
   transform: none;
 }
 
-/* ===== «Від долини до вершини»: шкала ліворуч і чотири шари-пояси праворуч ===== */
-.alt-list {
-  display: grid;
-  gap: 0.25rem;
-  padding-left: 2.75rem;
-}
-.alt-rail {
-  position: absolute;
-  left: 0.7rem;
-  top: 1.75rem;
-  bottom: 1.75rem;
-  width: 2px;
-  background: rgb(var(--line));
-}
-.alt-rail span {
-  display: block;
-  height: 100%;
-  background: rgb(var(--primary));
-  transform-origin: top;
-  transform: scaleY(var(--alt-progress, 1));
-  transition: transform 0.5s ease;
-}
-.alt-step {
+/* ===== Головна: підйом на Говерлу =====
+   Основа — звичайна секція: фото, заголовок і чотири пояси. Клас .is-live (ascent.js) перетворює її на закріплену сцену. */
+.ascent {
   position: relative;
-  display: block;
-  width: 100%;
-  border-radius: 1rem;
-  padding: 0.85rem 1rem;
-  text-align: left;
-  transition: background-color 0.4s ease, opacity 0.4s ease, box-shadow 0.4s ease;
+  margin-top: -5rem; /* під плаваючу шапку */
+  background: #10231c;
+  color: #fff;
 }
-.alt-dot {
+.ascent-backdrop {
   position: absolute;
-  left: calc(-2.05rem - 9px);
-  top: 1.25rem;
-  width: 20px;
-  height: 20px;
-  border-radius: 999px;
-  border: 2px solid rgb(var(--primary));
-  background: rgb(var(--bg));
-  transition: transform 0.4s ease, background-color 0.4s ease, box-shadow 0.4s ease;
-}
-.alt-head {
-  display: flex;
-  align-items: baseline;
-  gap: 0.9rem;
-}
-.alt-height {
-  @apply font-serif text-2xl font-bold text-heading;
-  min-width: 6.2rem;
-  transform-origin: left center;
-  transition: transform 0.4s ease, color 0.4s ease;
-}
-.alt-name {
-  @apply text-ink;
-  transition: color 0.4s ease;
-}
-.alt-text {
-  display: grid;
-  grid-template-rows: 1fr;
-  transition: grid-template-rows 0.45s ease, opacity 0.45s ease;
-}
-.alt-text > span {
-  @apply overflow-hidden text-sm text-muted;
-  padding-top: 0.35rem;
-}
-.alt-scene {
-  position: relative;
-  isolation: isolate;
+  inset: 0 0 auto;
+  height: 100svh;
   overflow: hidden;
-  height: clamp(21rem, 62vh, 35rem);
-  border-radius: 1.5rem;
-  background: rgb(var(--surface-2));
-  box-shadow: 0 24px 50px -26px rgb(22 52 40 / 0.5);
 }
-.alt-layer {
-  position: absolute;
-  inset-inline: 0;
-  filter: drop-shadow(0 -4px 7px rgb(10 28 20 / 0.35));
-}
-.alt-clip {
+.ascent-photo,
+.ascent-canvas {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-}
-.alt-clip img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 1.4s ease, filter 0.6s ease;
 }
-.alt-clip::after {
+.ascent-photo { filter: brightness(0.62); }
+.ascent-canvas { opacity: 0; transition: opacity 1.2s ease; }
+.has-scene .ascent-canvas { opacity: 1; }
+/* Тінь під текстом: білі літери читаються і над туманом, і над полониною */
+.ascent-backdrop::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgb(var(--bg) / 0);
-  transition: background-color 0.6s ease;
-  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(8 24 20 / 0.72) 0%, rgb(8 24 20 / 0.38) 34%, rgb(8 24 20 / 0) 62%, rgb(8 24 20 / 0) 82%, rgb(8 24 20 / 0.6) 100%),
+    linear-gradient(0deg, rgb(8 24 20 / 0.5) 0%, rgb(8 24 20 / 0) 30%);
 }
-/* Пояси перекривають один одного; верхній край кожного — силует хребта, смерек чи пагорбів */
-.alt-layer-summit { top: 0; height: 34%; filter: none; }
-.alt-layer-summit img { object-position: 50% 24%; }
-.alt-layer-polonyna { top: 25%; height: 32%; }
-.alt-layer-polonyna img { object-position: 50% 60%; }
-.alt-layer-polonyna .alt-clip { clip-path: polygon(0 20%, 9% 12%, 20% 17%, 33% 5%, 44% 13%, 57% 3%, 69% 12%, 82% 6%, 100% 18%, 100% 100%, 0 100%); }
-.alt-layer-forest { top: 49%; height: 32%; }
-.alt-layer-forest img { object-position: 50% 45%; }
-.alt-layer-forest .alt-clip { clip-path: polygon(0 16%, 3% 6%, 6% 15%, 9% 3%, 12.5% 14%, 16% 5%, 19% 15%, 23% 2%, 27% 14%, 30% 7%, 33.5% 16%, 37% 4%, 41% 15%, 44% 6%, 48% 16%, 52% 1%, 56% 14%, 59% 7%, 62.5% 16%, 66% 4%, 70% 15%, 73% 6%, 77% 16%, 81% 2%, 85% 14%, 88% 7%, 91.5% 16%, 95% 5%, 100% 15%, 100% 100%, 0 100%); }
-.alt-layer-valley { top: 73%; height: 27%; }
-.alt-layer-valley img { object-position: 50% 70%; }
-.alt-layer-valley .alt-clip { clip-path: polygon(0 14%, 14% 5%, 30% 13%, 48% 3%, 64% 12%, 80% 4%, 100% 12%, 100% 100%, 0 100%); }
-.alt-tag {
-  position: absolute;
-  left: 1rem;
-  top: 42%;
-  z-index: 1;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.92);
-  padding: 0.3rem 0.85rem;
-  font-size: 0.8rem;
+.ascent-panels {
+  position: relative;
+  margin-inline: auto;
+  max-width: 80rem;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+.ascent-panel { padding-block: 2.5rem; }
+.ascent-intro {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: center;
+}
+.ascent-kicker {
   font-weight: 600;
-  color: #163428;
+  font-variant-numeric: tabular-nums;
+  color: #ffd28a;
+}
+.ascent-title {
+  color: #fff;
+  font-size: clamp(3rem, min(8vw, 14vh), 6.5rem);
+  line-height: 1;
+}
+.ascent-text {
+  margin-top: 1.25rem;
+  max-width: 27rem;
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  color: rgb(255 255 255 / 0.92);
+}
+.ascent-hint,
+.ascent-meter,
+.ascent-rail { display: none; }
+.ascent :focus-visible { outline-color: #fff; }
+
+@media (min-width: 768px) {
+  .ascent:not(.is-live) .ascent-panels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 2rem; }
+  .ascent:not(.is-live) .ascent-intro { grid-column: 1 / -1; }
+}
+.ascent:not(.is-live) .ascent-title { margin-top: 0.25rem; font-size: 2.25rem; }
+
+.ascent.is-live { height: 620svh; }
+.is-live .ascent-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.is-live .ascent-panels { height: 100%; }
+.is-live .ascent-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: 5rem clamp(1rem, 4vw, 3rem) 2rem;
   opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.45s ease, transform 0.45s ease;
+  visibility: hidden;
+  transform: translateY(2.5rem);
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s 0.35s;
 }
-.alt-layer-summit .alt-tag { top: 1rem; }
-/* З JS (.alt-live): яскравий лише поточний пояс, решта вицвітає в туман */
-.alt-live .alt-step:not(.is-active) { opacity: 0.75; } /* 0.75 — щоб підписи лишались контрастними (Lighthouse) */
-.alt-live .alt-step:not(.is-active):hover { opacity: 0.9; }
-.alt-live .alt-step:not(.is-active) .alt-text { grid-template-rows: 0fr; opacity: 0; }
-.alt-live .alt-step.is-active { background: rgb(var(--surface)); box-shadow: 0 10px 30px -18px rgb(22 52 40 / 0.45); }
-.alt-live .alt-step.is-active .alt-dot {
-  transform: scale(1.45);
-  background: rgb(var(--primary));
-  box-shadow: 0 0 0 5px rgb(var(--primary) / 0.18);
+.is-live .ascent-panel.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.7s ease 0.2s, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s, visibility 0s;
 }
-.alt-live .alt-step.is-active .alt-height { transform: scale(1.18); color: rgb(var(--accent)); }
-.alt-live .alt-step.is-active .alt-name { color: rgb(var(--heading)); font-weight: 600; }
-.alt-live .alt-clip img { filter: grayscale(0.85) brightness(1.04) contrast(0.88); }
-.alt-live .alt-clip::after { background: rgb(var(--bg) / 0.5); }
-.alt-live .alt-layer.is-active .alt-clip img { filter: none; transform: scale(1.06); }
-.alt-live .alt-layer.is-active .alt-clip::after { background: rgb(var(--bg) / 0); }
-.alt-live .alt-layer.is-active .alt-tag { opacity: 1; transform: none; }
+.is-live .ascent-kicker { display: none; } /* висоту показує висотомір */
+.is-live .ascent-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+  font-weight: 600;
+}
+.ascent-hint::before {
+  content: '';
+  width: 2px;
+  height: 2.75rem;
+  background: linear-gradient(#ffd28a 50%, rgb(255 255 255 / 0.25) 50%) 0 0 / 100% 200%;
+  animation: ascent-hint 2s ease-in-out infinite;
+}
+@keyframes ascent-hint {
+  from { background-position: 0 100%; }
+  to { background-position: 0 -100%; }
+}
+.is-live .ascent-meter {
+  position: absolute;
+  left: max(clamp(1rem, 4vw, 3rem), calc((100vw - 80rem) / 2 + 3rem));
+  bottom: 1.75rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.ascent-meter small { font-size: 0.4em; letter-spacing: 0; color: #ffd28a; }
+.ascent-note { display: none; }
+/* Підпис до 3D-моделі: видно лише разом із нею */
+.has-scene .ascent-note {
+  position: absolute;
+  right: clamp(1rem, 4vw, 3rem);
+  bottom: 1.5rem;
+  display: block;
+  max-width: 27rem;
+  text-align: right;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: rgb(255 255 255 / 0.85);
+  text-shadow: 0 1px 6px rgb(8 24 20 / 0.9);
+}
+.ascent-note a { text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 767px) {
+  .has-scene .ascent-note { left: 9.5rem; font-size: 0.62rem; line-height: 1.35; }
+}
+/* Шкала праворуч: заповнюється знизу вгору разом із підйомом */
+.is-live .ascent-rail {
+  position: absolute;
+  right: clamp(0.75rem, 3vw, 2.5rem);
+  top: 24%;
+  bottom: 18%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 2px solid rgb(255 255 255 / 0.3);
+}
+.ascent-rail::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  bottom: 0;
+  width: 2px;
+  height: 100%;
+  background: #ffb84d;
+  transform: scaleY(var(--climb, 0));
+  transform-origin: bottom;
+}
+.ascent-rail button {
+  padding: 0.4rem 0.9rem;
+  text-align: right;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-shadow: 0 1px 8px rgb(8 24 20 / 0.8);
+  transition: color 0.3s ease;
+}
+.ascent-rail button:hover,
+.ascent-rail button[aria-current] { color: #ffd28a; }
+@media (max-width: 1023.98px) {
+  .is-live .ascent-panel { justify-content: flex-end; padding-bottom: 7rem; }
+  .ascent-backdrop::after { background: linear-gradient(0deg, rgb(8 24 20 / 0.88) 0%, rgb(8 24 20 / 0.55) 38%, rgb(8 24 20 / 0) 68%), linear-gradient(270deg, rgb(8 24 20 / 0.65) 0%, rgb(8 24 20 / 0) 45%); }
+  .is-live .ascent-rail { top: 16%; bottom: 56%; }
+}
+
+/* ===== Регіони: високі фото, що розсуваються під курсором або фокусом ===== */
+.peak {
+  position: relative;
+  height: 24rem;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  color: #fff;
+}
+.peak img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.peak:hover img { transform: scale(1.05); }
+.peak-body {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 6rem 1.25rem 1.25rem;
+  background: linear-gradient(0deg, rgb(8 24 20 / 0.9), rgb(8 24 20 / 0.6) 55%, transparent);
+}
+.peak h3 { color: #fff; font-size: 1.5rem; }
+.peak a::after { content: ''; position: absolute; inset: 0; }
+.peak-note { margin-top: 0.35rem; font-size: 0.9rem; }
+.peak-top { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.6rem; font-size: 0.85rem; font-weight: 600; color: #ffd28a; }
+@media (min-width: 768px) {
+  .peaks { display: flex; gap: 0.75rem; }
+  .peaks > li { min-width: 0; flex: 1 1 0; transition: flex-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.7s ease, transform 0.7s ease; }
+  .peaks > li:hover,
+  .peaks > li:focus-within { flex-grow: 2.2; }
+  .peak { height: clamp(24rem, 62vh, 34rem); }
+}
 
 /* ===== «Як це працює»: три зупинки на стежці ===== */
 .how-num {
@@ -737,32 +989,12 @@
     display: none;
   }
 }
-/* Дві колонки карток до 640 px: менші відступи й шрифт, без кнопки «Детальніше» — уся картка й так посилання */
+/* Дві колонки карток до 640 px: менші відступи й шрифт */
 @media (max-width: 639.98px) {
-  .rc-compact .rc-photo {
-    aspect-ratio: 4 / 3;
-  }
-  .rc-compact .badge {
-    @apply left-2 top-2 px-2 py-0.5 text-[0.7rem];
-  }
-  .rc-compact .rc-body {
-    @apply p-3;
-  }
-  .rc-compact .rc-title {
-    @apply text-[0.95rem] leading-snug;
-  }
-  .rc-compact .rc-region {
-    @apply mt-0.5 text-xs;
-  }
-  .rc-compact .rc-stats {
-    @apply mt-2 gap-x-2.5 gap-y-0.5 text-xs;
-  }
-  .rc-compact .rc-stats .inline-block {
-    @apply h-3.5 w-3.5;
-  }
-  .rc-compact .rc-more {
-    display: none;
-  }
+  .rc-compact .route-tile-body { padding: 4rem 0.75rem 0.75rem; }
+  .rc-compact .route-tile-title { font-size: 1.05rem; }
+  .rc-compact .route-tile-stats { gap: 0.1rem 0.6rem; font-size: 0.75rem; }
+  .rc-compact .badge { left: 0.5rem; top: 0.5rem; }
 }
 
 /* Відгуки: безперервна стрічка, як на PrompterMind. Список повторено двічі, тож зсув на -50% замикає коло без стрибка */
@@ -849,13 +1081,6 @@
 .dark .card {
   box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.7);
 }
-/* Герой головної: те саме фото в сутінках */
-.dark .hero-photo {
-  filter: brightness(0.5) saturate(0.85) contrast(1.05);
-}
-.dark .hero-mist {
-  background: linear-gradient(to bottom, rgb(15 24 20 / 0.75), rgb(15 24 20 / 0.2) 60%, transparent);
-}
 /* Футер уночі: темні смереки на тлі світлішого туману */
 .dark .site-footer {
   background-color: #0f1814;
@@ -870,19 +1095,6 @@
 }
 .dark .footer-note {
   text-shadow: 0 0 6px #14251e, 0 0 14px #14251e;
-}
-/* Висотна шкала: неактивні пояси тонуть у темряві, а не в тумані */
-.dark .alt-live .alt-clip img {
-  filter: grayscale(0.7) brightness(0.55);
-}
-.dark .alt-live .alt-clip::after {
-  background: rgb(var(--bg) / 0.35);
-}
-.dark .alt-live .alt-layer.is-active .alt-clip img {
-  filter: none;
-}
-.dark .alt-scene {
-  box-shadow: 0 24px 50px -26px rgb(0 0 0 / 0.9);
 }
 .dark .how-num {
   box-shadow: 0 0 0 6px rgb(var(--bg));
@@ -938,9 +1150,6 @@
 }
 .dark .map-route {
   stroke: #cdeed6;
-}
-.dark .hero-photo {
-  filter: brightness(0.6) saturate(0.85) contrast(1.05);
 }
 
 /* Іконки складності в пошуку героя: PNG-маска, колір задає background */

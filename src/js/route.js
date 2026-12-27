@@ -4,6 +4,7 @@ import { revealOnScroll } from './site.js';
 import { createMap, addPin } from './map.js';
 import { t, tf } from './i18n.js';
 import { initReviews } from './reviews.js';
+import { initRelief } from './relief.js';
 
 const MONTHS = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
 const MONTHS_FROM = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
@@ -187,6 +188,7 @@ async function init() {
     }
     render(route, data);
     initReviews(route.id);
+    initRelief(route);
   } catch (error) {
     console.warn('Не вдалося завантажити маршрут:', error);
     $('route-title').textContent = 'Не вдалося завантажити маршрут';
