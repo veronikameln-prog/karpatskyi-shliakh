@@ -29,3 +29,27 @@ test('неіснуюча сторінка — 404', async ({ page }) => {
   const response = await page.goto('no-such-page.html');
   expect(response.status()).toBe(404);
 });
+
+test('головна: висотомір іде за прокруткою, переживає оновлення сторінки й зміну розміру', async ({ page }) => {
+  await page.setViewportSize({ width: 1450, height: 680 });
+  await page.goto('index.html');
+  const meter = page.locator('[data-ascent-height]');
+  await expect(meter).toHaveText('1263');
+
+  await page.getByRole('button', { name: 'Вершина' }).click();
+  await expect(meter).toHaveText('2061');
+  await expect(page.getByRole('heading', { name: 'Вершина' })).toBeVisible();
+  await page.reload();
+  await expect(meter).toHaveText('2061');
+
+  await page.setViewportSize({ width: 1208, height: 680 });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(meter).toHaveText('1263');
+  await expect(page.locator('h1')).toBeVisible();
+});
+
+test('головна без руху: усі чотири пояси видно звичайним списком', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('index.html');
+  for (const name of ['Заросляк', 'Ліс', 'Полонина', 'Вершина']) await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+});

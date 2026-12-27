@@ -4,6 +4,7 @@ import { revealOnScroll } from './site.js';
 import { createMap, addPin } from './map.js';
 import { t, tf } from './i18n.js';
 import { initReviews } from './reviews.js';
+import { initRelief } from './relief.js';
 
 const MONTHS = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
 const MONTHS_FROM = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
@@ -90,7 +91,7 @@ function render(route, data) {
 
   $('route-stats').replaceChildren(
     statItem('clock', 'Тривалість', daysLabel(route.days)),
-    statItem('pin', 'Відстань', `${route.distanceKm} км`),
+    statItem('pin', 'Уся відстань', `${route.distanceKm} км`),
     statItem('peak', 'Набір висоти', `${route.gainM} м`),
     statItem('peak', 'Найвища точка', `${route.peakM} м`),
     statItem('pin', 'Старт', route.start),
@@ -187,6 +188,7 @@ async function init() {
     }
     render(route, data);
     initReviews(route.id);
+    initRelief(route);
   } catch (error) {
     console.warn('Не вдалося завантажити маршрут:', error);
     $('route-title').textContent = 'Не вдалося завантажити маршрут';

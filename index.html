@@ -143,29 +143,65 @@
   </header>
 
 <main id="main">
-  <!-- ===== Герой ===== -->
-  <!-- Удень текст лежить на світлому туманному небі; у нічній темі те саме фото притемнене (.dark .hero-photo), а текст світлий -->
-  <section class="relative isolate -mt-20 overflow-hidden pt-20" aria-labelledby="hero-title">
-    <img src="assets/img/photos/hero-karpaty.webp" srcset="assets/img/photos/hero-karpaty-sm.webp 720w, assets/img/photos/hero-karpaty-md.webp 1080w, assets/img/photos/hero-karpaty.webp 1600w" sizes="100vw" alt="Карпатська долина: смерекові схили, туман і річка між горами" width="1672" height="941" fetchpriority="high"
-      class="hero-photo absolute inset-0 -z-10 h-full w-full object-cover object-[50%_40%]">
-    <!-- Легкий туман угорі під заголовок і тінь унизу під підписи — саме фото лишається чистим -->
-    <div class="hero-mist absolute inset-x-0 top-0 -z-10 h-2/3 bg-gradient-to-b from-[#F3F5F1]/50 via-[#F3F5F1]/20 to-transparent"></div>
-    <div class="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-[#0F2419]/70 to-transparent"></div>
+  <!-- ===== Підйом: від долини до вершини ===== -->
+  <!-- Прокрутка веде стежкою на Говерлу (ascent.js + ascent-scene.js). Без 3D — фото й чотири пояси списком -->
+  <section class="ascent" aria-labelledby="hero-title" data-ascent>
+    <div class="ascent-stage">
+      <div class="ascent-backdrop">
+        <img src="assets/img/photos/hero-karpaty.webp" srcset="assets/img/photos/hero-karpaty-sm.webp 720w, assets/img/photos/hero-karpaty-md.webp 1080w, assets/img/photos/hero-karpaty.webp 1600w" sizes="100vw" alt="" width="1672" height="941" fetchpriority="high" class="ascent-photo">
+        <canvas class="ascent-canvas" data-ascent-canvas aria-hidden="true"></canvas>
+      </div>
+      <ol class="ascent-panels">
+        <li class="ascent-panel ascent-intro" data-ascent-panel>
+          <h1 id="hero-title" class="text-white">
+            <span class="block font-sans text-[clamp(2.75rem,min(7vw,13vh),6rem)] font-semibold leading-[0.95] tracking-tight">Карпатський</span>
+            <span class="block font-serif text-[clamp(3rem,min(7.6vw,14vh),6.5rem)] font-semibold italic leading-[1] text-[#FFD28A]">Шлях</span>
+          </h1>
+          <p class="ascent-text">Плануй свій перший похід Карпатами — просто, без зайвого клопоту.</p>
+          <p class="ascent-hint">Гортай, щоб піднятися на Говерлу</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel>
+          <p class="ascent-kicker">1263 м</p>
+          <h2 class="ascent-title">Заросляк</h2>
+          <p class="ascent-text">Спортивна база під Говерлою. Звідси зелена стежка веде на вершину: 3,8 км в один бік.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel>
+          <p class="ascent-kicker">1400 м</p>
+          <h2 class="ascent-title">Ліс</h2>
+          <p class="ascent-text">Смереки, тінь і маркована стежка вгору. Вище 1500 м дерева рідшають.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel>
+          <p class="ascent-kicker">1600 м</p>
+          <h2 class="ascent-title">Полонина</h2>
+          <p class="ascent-text">Відкриті луки над лісом, де влітку випасають овець і варять бринзу.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel>
+          <p class="ascent-kicker">2061 м</p>
+          <h2 class="ascent-title">Вершина</h2>
+          <p class="ascent-text">Каміння, вітер і краєвид на всі боки. Навіть улітку тут буває +5 °C.</p>
+          <p class="mt-7 flex flex-wrap gap-3">
+            <a href="planner.html" class="btn-cta">Склади свій маршрут</a>
+            <a href="routes.html" class="btn-outline-light">Готові маршрути</a>
+          </p>
+        </li>
+      </ol>
+      <p class="ascent-meter" aria-hidden="true"><span data-ascent-height>1263</span><small>м</small></p>
+      <p class="ascent-note">Справжній рельєф і зелена стежка Заросляк — Говерла. Висоту збільшено в 1,4 раза, ліс і будинки умовні. Не для навігації. Дані: <a href="https://www.openstreetmap.org/relation/10330801" target="_blank" rel="noopener">© OpenStreetMap</a>, <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a></p>
+      <nav class="ascent-rail" aria-label="Від Заросляка до вершини">
+        <button type="button" data-ascent-go="4">Вершина</button>
+        <button type="button" data-ascent-go="3">Полонина</button>
+        <button type="button" data-ascent-go="2">Ліс</button>
+        <button type="button" data-ascent-go="1">Заросляк</button>
+      </nav>
+    </div>
+  </section>
 
-    <div class="container-site flex min-h-[calc(100svh-5rem)] flex-col items-center justify-center py-[clamp(1rem,3vh,3.5rem)] text-center text-[#1E2A24] dark:text-[#E2EAE4] md:py-16">
-      <p class="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-sm font-medium shadow-sm backdrop-blur-sm dark:bg-[#17231E]/80" data-hero-in>
-        <svg class="h-4 w-4 text-[#2F6A48] dark:text-[#8FC7A0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-        Відкрий для себе Українські Карпати
-      </p>
-      <h1 id="hero-title" class="mt-[clamp(0.75rem,2.5vh,1.5rem)] text-[#1E2A24] dark:text-white" data-hero-in>
-        <span class="block font-sans text-[clamp(2.75rem,min(9vw,10vh),6.5rem)] font-semibold leading-[0.95] tracking-tight">Карпатський</span>
-        <span class="block font-serif text-[clamp(3rem,min(10vw,11vh),7rem)] font-semibold italic leading-[1] text-[#2F6A48] dark:text-[#A9DDB8]">Шлях</span>
-      </h1>
-      <p class="mt-[clamp(0.75rem,2vh,1.25rem)] max-w-md text-lg text-[#1E2A24]/80 dark:text-white/85 md:max-w-2xl md:text-xl" data-hero-in>Плануй свій перший похід Карпатами — просто, без зайвого клопоту.</p>
-
-      <!-- Швидкий пошук: веде в каталог із вибраними фільтрами (routes.html?difficulty=…&days=…&budget=…) -->
+  <!-- ===== Швидкий пошук: веде в каталог із вибраними фільтрами (routes.html?difficulty=…&days=…&budget=…) ===== -->
+  <section class="section pb-4" aria-labelledby="search-title">
+    <div class="container-site">
+      <h2 id="search-title" class="section-title mb-8">Знайти маршрут</h2>
       <form action="routes.html" method="get" role="search" aria-label="Швидкий пошук маршруту"
-        class="mt-[clamp(1rem,3.2vh,2.5rem)] grid w-full max-w-5xl gap-5 rounded-[2rem] border border-white/70 bg-white/85 p-5 text-left dark:border-white/10 dark:bg-[#17231E]/85 shadow-[0_20px_50px_-20px_rgb(15_36_25/0.45)] backdrop-blur-md md:grid-cols-2 lg:grid-cols-[auto_1fr_1fr_auto] md:items-end md:p-[clamp(1rem,2.5vh,1.5rem)]" data-hero-in>
+        class="mx-auto grid w-full max-w-5xl gap-5 rounded-[2rem] border border-line bg-white/85 p-5 text-left dark:border-white/10 dark:bg-[#17231E]/85 shadow-[0_20px_50px_-20px_rgb(15_36_25/0.45)] backdrop-blur-md md:grid-cols-2 lg:grid-cols-[auto_1fr_1fr_auto] md:items-end md:p-[clamp(1rem,2.5vh,1.5rem)]">
         <fieldset>
           <legend class="mb-2 text-sm font-semibold">Складність маршруту</legend>
           <div class="flex flex-wrap gap-2 lg:flex-nowrap">
@@ -205,83 +241,6 @@
           Знайти маршрут
         </button>
       </form>
-
-      <ul class="mt-[clamp(1rem,3.2vh,2.5rem)] grid gap-4 text-left text-sm text-white [text-shadow:0_1px_10px_rgb(10_28_20/0.6)] sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-white/40" data-hero-in>
-        <li class="flex items-center gap-3 sm:px-8">
-          <svg class="h-8 w-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>
-          <span>Готові маршрути<br>для новачків</span>
-        </li>
-        <li class="flex items-center gap-3 sm:px-8">
-          <svg class="h-8 w-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-          <span>Корисні поради<br>та безпека</span>
-        </li>
-        <li class="flex items-center gap-3 sm:px-8">
-          <svg class="h-8 w-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6.5h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg>
-          <span>Розрахунок<br>бюджету походу</span>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- ===== Від долини до вершини ===== -->
-  <!-- Чотири висотні пояси: під час прокрутки по черзі підсвічуються рядок шкали й відповідний шар зображення (home.js) -->
-  <section id="altitude" class="section relative" aria-labelledby="altitude-title" data-altitude>
-    <div class="container-site">
-      <h2 id="altitude-title" class="section-title">Від долини до вершини</h2>
-      <div class="mt-8 grid items-center gap-8 lg:mt-10 lg:grid-cols-[minmax(0,21rem)_1fr] lg:gap-12">
-        <ol class="alt-list relative">
-          <li class="alt-rail" aria-hidden="true"><span data-altitude-line></span></li>
-          <li>
-            <button type="button" class="alt-step" data-alt-step="0" aria-controls="alt-layer-summit">
-              <span class="alt-dot" aria-hidden="true"></span>
-              <span class="alt-head"><strong class="alt-height">2061 м</strong><span class="alt-name">Вершина</span></span>
-              <span class="alt-text"><span>Каміння, вітер і краєвид на всі боки. Навіть улітку тут буває +5 °C.</span></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="alt-step" data-alt-step="1" aria-controls="alt-layer-polonyna">
-              <span class="alt-dot" aria-hidden="true"></span>
-              <span class="alt-head"><strong class="alt-height">1400 м</strong><span class="alt-name">Полонина</span></span>
-              <span class="alt-text"><span>Відкриті луки над лісом, де влітку випасають овець і варять бринзу.</span></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="alt-step" data-alt-step="2" aria-controls="alt-layer-forest">
-              <span class="alt-dot" aria-hidden="true"></span>
-              <span class="alt-head"><strong class="alt-height">900 м</strong><span class="alt-name">Ліс</span></span>
-              <span class="alt-text"><span>Смереки й буки: тінь, джерела та маркована стежка вгору.</span></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="alt-step" data-alt-step="3" aria-controls="alt-layer-valley">
-              <span class="alt-dot" aria-hidden="true"></span>
-              <span class="alt-head"><strong class="alt-height">400 м</strong><span class="alt-name">Долина</span></span>
-              <span class="alt-text"><span>Села, річка й залізниця — звідси починається більшість маршрутів.</span></span>
-            </button>
-          </li>
-        </ol>
-        <figure>
-          <div class="alt-scene">
-            <div id="alt-layer-summit" class="alt-layer alt-layer-summit" data-alt-layer="0"><div class="alt-clip">
-              <img src="assets/img/photos/alt-summit.webp" srcset="assets/img/photos/alt-summit-sm.webp 720w, assets/img/photos/alt-summit-md.webp 1080w, assets/img/photos/alt-summit.webp 1600w" sizes="100vw" alt="Кам'яниста вершина Говерли над трав'янистим схилом" width="1400" height="933" loading="lazy">
-              <span class="alt-tag">Вершина · 2061 м</span></div>
-            </div>
-            <div id="alt-layer-polonyna" class="alt-layer alt-layer-polonyna" data-alt-layer="1"><div class="alt-clip">
-              <img src="assets/img/photos/alt-polonyna.webp" srcset="assets/img/photos/alt-polonyna-sm.webp 720w, assets/img/photos/alt-polonyna-md.webp 1080w, assets/img/photos/alt-polonyna.webp 1600w" sizes="100vw" alt="Полонина з поодинокими смереками, вдалині гірський хребет" width="1400" height="512" loading="lazy">
-              <span class="alt-tag">Полонина · 1400 м</span></div>
-            </div>
-            <div id="alt-layer-forest" class="alt-layer alt-layer-forest" data-alt-layer="2"><div class="alt-clip">
-              <img src="assets/img/photos/alt-forest.webp" srcset="assets/img/photos/alt-forest-sm.webp 720w, assets/img/photos/alt-forest-md.webp 1080w, assets/img/photos/alt-forest.webp 1600w" sizes="100vw" alt="Смерековий ліс у тумані" width="1400" height="933" loading="lazy">
-              <span class="alt-tag">Ліс · 900 м</span></div>
-            </div>
-            <div id="alt-layer-valley" class="alt-layer alt-layer-valley" data-alt-layer="3"><div class="alt-clip">
-              <img src="assets/img/photos/alt-valley.webp" srcset="assets/img/photos/alt-valley-sm.webp 720w, assets/img/photos/alt-valley-md.webp 1080w, assets/img/photos/alt-valley.webp 1600w" sizes="100vw" alt="Гірське село в долині: хати, сінокоси й огорожі" width="1400" height="721" loading="lazy">
-              <span class="alt-tag">Долина · 400 м</span></div>
-            </div>
-          </div>
-          <figcaption class="mt-3 text-sm text-muted">Кожні 100 м підйому — приблизно на 0,6 °C холодніше, тож одяг для долини на вершині вже не рятує.</figcaption>
-        </figure>
-      </div>
     </div>
   </section>
 
@@ -289,54 +248,54 @@
   <section class="section pt-4" aria-labelledby="regions-title">
     <div class="container-site">
       <h2 id="regions-title" class="section-title">Регіони</h2>
-      <ul id="home-regions" class="m-rail mt-6 grid gap-5 sm:grid-cols-2 md:mt-8 lg:grid-cols-5">
+      <ul id="home-regions" class="peaks m-rail mt-6 md:mt-8">
         <li data-reveal>
-          <article class="card card-hover group relative h-full overflow-hidden">
-            <img src="assets/img/photos/region-chornohora.jpg" srcset="assets/img/photos/region-chornohora-sm.jpg 720w, assets/img/photos/region-chornohora-md.jpg 1080w, assets/img/photos/region-chornohora.jpg 1600w" sizes="100vw" alt="" width="1200" height="900" loading="lazy" class="aspect-[4/3] w-full object-cover">
-            <div class="p-4">
-              <h3 class="font-sans text-lg"><a href="regions.html#chornohora" class="after:absolute after:inset-0">Чорногора</a></h3>
-              <p class="mt-1 text-sm text-muted">Найвищий хребет і високогірні озера.</p>
-              <p class="mt-3 flex items-center gap-1.5 text-xs font-medium"><svg class="h-4 w-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m2 20 7-12 4 6 3-4 6 10H2Z"/></svg>Говерла — 2061 м</p>
+          <article class="peak">
+            <img src="assets/img/photos/region-chornohora.jpg" srcset="assets/img/photos/region-chornohora-sm.jpg 720w, assets/img/photos/region-chornohora-md.jpg 1080w, assets/img/photos/region-chornohora.jpg 1600w" sizes="100vw" alt="" width="1200" height="900" loading="lazy">
+            <div class="peak-body">
+              <h3><a href="regions.html#chornohora" class="after:absolute after:inset-0">Чорногора</a></h3>
+              <p class="peak-note">Найвищий хребет і високогірні озера.</p>
+              <p class="peak-top"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m2 20 7-12 4 6 3-4 6 10H2Z"/></svg>Говерла — 2061 м</p>
             </div>
           </article>
         </li>
         <li data-reveal>
-          <article class="card card-hover group relative h-full overflow-hidden">
-            <img src="assets/img/photos/region-gorgany.jpg" srcset="assets/img/photos/region-gorgany-sm.jpg 720w, assets/img/photos/region-gorgany-md.jpg 1080w, assets/img/photos/region-gorgany.jpg 1600w" sizes="100vw" alt="" width="1200" height="900" loading="lazy" class="aspect-[4/3] w-full object-cover">
-            <div class="p-4">
-              <h3 class="font-sans text-lg"><a href="regions.html#gorgany" class="after:absolute after:inset-0">Горгани</a></h3>
-              <p class="mt-1 text-sm text-muted">Скелясті хребти та густі ліси.</p>
-              <p class="mt-3 flex items-center gap-1.5 text-xs font-medium"><svg class="h-4 w-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m2 20 7-12 4 6 3-4 6 10H2Z"/></svg>Сивуля — 1836 м</p>
+          <article class="peak">
+            <img src="assets/img/photos/region-gorgany.jpg" srcset="assets/img/photos/region-gorgany-sm.jpg 720w, assets/img/photos/region-gorgany-md.jpg 1080w, assets/img/photos/region-gorgany.jpg 1600w" sizes="100vw" alt="" width="1200" height="900" loading="lazy">
+            <div class="peak-body">
+              <h3><a href="regions.html#gorgany" class="after:absolute after:inset-0">Горгани</a></h3>
+              <p class="peak-note">Скелясті хребти та густі ліси.</p>
+              <p class="peak-top"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m2 20 7-12 4 6 3-4 6 10H2Z"/></svg>Сивуля — 1836 м</p>
             </div>
           </article>
         </li>
         <li data-reveal>
-          <article class="card card-hover group relative h-full overflow-hidden">
-            <img src="assets/img/photos/region-svydovets.jpg" srcset="assets/img/photos/region-svydovets-sm.jpg 720w, assets/img/photos/region-svydovets-md.jpg 1080w, assets/img/photos/region-svydovets.jpg 1600w" sizes="100vw" alt="" width="1200" height="900" loading="lazy" class="aspect-[4/3] w-full object-cover">
-            <div class="p-4">
-              <h3 class="font-sans text-lg"><a href="regions.html#svydovets" class="after:absolute after:inset-0">Свидовець</a></h3>
-              <p class="mt-1 text-sm text-muted">Дикий край і полонини.</p>
-              <p class="mt-3 flex items-center gap-1.5 text-xs font-medium"><svg class="h-4 w-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m2 20 7-12 4 6 3-4 6 10H2Z"/></svg>Близниця — 1881 м</p>
+          <article class="peak">
+            <img src="assets/img/photos/region-svydovets.jpg" srcset="assets/img/photos/region-svydovets-sm.jpg 720w, assets/img/photos/region-svydovets-md.jpg 1080w, assets/img/photos/region-svydovets.jpg 1600w" sizes="100vw" alt="" width="1200" height="900" loading="lazy">
+            <div class="peak-body">
+              <h3><a href="regions.html#svydovets" class="after:absolute after:inset-0">Свидовець</a></h3>
+              <p class="peak-note">Дикий край і полонини.</p>
+              <p class="peak-top"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m2 20 7-12 4 6 3-4 6 10H2Z"/></svg>Близниця — 1881 м</p>
             </div>
           </article>
         </li>
         <li data-reveal>
-          <article class="card card-hover group relative h-full overflow-hidden">
-            <img src="assets/img/photos/region-borzhava.jpg" srcset="assets/img/photos/region-borzhava-sm.jpg 720w, assets/img/photos/region-borzhava-md.jpg 1080w, assets/img/photos/region-borzhava.jpg 1600w" sizes="100vw" alt="" width="1200" height="900" loading="lazy" class="aspect-[4/3] w-full object-cover">
-            <div class="p-4">
-              <h3 class="font-sans text-lg"><a href="regions.html#borzhava" class="after:absolute after:inset-0">Боржава</a></h3>
-              <p class="mt-1 text-sm text-muted">М'які хребти та простори полонин.</p>
-              <p class="mt-3 flex items-center gap-1.5 text-xs font-medium"><svg class="h-4 w-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m2 20 7-12 4 6 3-4 6 10H2Z"/></svg>Стій — 1681 м</p>
+          <article class="peak">
+            <img src="assets/img/photos/region-borzhava.jpg" srcset="assets/img/photos/region-borzhava-sm.jpg 720w, assets/img/photos/region-borzhava-md.jpg 1080w, assets/img/photos/region-borzhava.jpg 1600w" sizes="100vw" alt="" width="1200" height="900" loading="lazy">
+            <div class="peak-body">
+              <h3><a href="regions.html#borzhava" class="after:absolute after:inset-0">Боржава</a></h3>
+              <p class="peak-note">М'які хребти та простори полонин.</p>
+              <p class="peak-top"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m2 20 7-12 4 6 3-4 6 10H2Z"/></svg>Стій — 1681 м</p>
             </div>
           </article>
         </li>
-        <li data-reveal class="sm:col-span-2 lg:col-span-1">
-          <article class="card card-hover group relative h-full overflow-hidden">
-            <img src="assets/img/photos/region-beskydy.jpg" srcset="assets/img/photos/region-beskydy-sm.jpg 720w, assets/img/photos/region-beskydy-md.jpg 1080w, assets/img/photos/region-beskydy.jpg 1600w" sizes="100vw" alt="" width="1200" height="900" loading="lazy" class="aspect-[4/3] w-full object-cover">
-            <div class="p-4">
-              <h3 class="font-sans text-lg"><a href="regions.html#beskydy" class="after:absolute after:inset-0">Бескиди</a></h3>
-              <p class="mt-1 text-sm text-muted">Спокійні маршрути та мальовничі ліси.</p>
-              <p class="mt-3 flex items-center gap-1.5 text-xs font-medium"><svg class="h-4 w-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m2 20 7-12 4 6 3-4 6 10H2Z"/></svg>Парашка — 1268 м</p>
+        <li data-reveal>
+          <article class="peak">
+            <img src="assets/img/photos/region-beskydy.jpg" srcset="assets/img/photos/region-beskydy-sm.jpg 720w, assets/img/photos/region-beskydy-md.jpg 1080w, assets/img/photos/region-beskydy.jpg 1600w" sizes="100vw" alt="" width="1200" height="900" loading="lazy">
+            <div class="peak-body">
+              <h3><a href="regions.html#beskydy" class="after:absolute after:inset-0">Бескиди</a></h3>
+              <p class="peak-note">Спокійні маршрути та мальовничі ліси.</p>
+              <p class="peak-top"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m2 20 7-12 4 6 3-4 6 10H2Z"/></svg>Парашка — 1268 м</p>
             </div>
           </article>
         </li>
@@ -353,9 +312,9 @@
       </div>
       <p id="popular-status" class="sr-only" role="status"></p>
       <ul id="popular-routes" class="m-rail mt-6 grid gap-6 md:mt-8 md:grid-cols-3" aria-busy="true">
-        <li class="card h-80 animate-pulse bg-surface-2"></li>
-        <li class="card h-80 animate-pulse bg-surface-2"></li>
-        <li class="card h-80 animate-pulse bg-surface-2"></li>
+        <li class="card aspect-[4/5] animate-pulse bg-surface-2"></li>
+        <li class="card aspect-[4/5] animate-pulse bg-surface-2"></li>
+        <li class="card aspect-[4/5] animate-pulse bg-surface-2"></li>
       </ul>
     </div>
   </section>
@@ -478,8 +437,6 @@
     </div>
   </footer>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script type="module" src="src/js/site.js"></script>
   <script type="module" src="src/js/home.js"></script>
 </body>

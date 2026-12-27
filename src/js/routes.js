@@ -206,7 +206,8 @@ async function init() {
   }
 }
 
-form.addEventListener('change', update);
+// Пошук оновлюється через input нижче; його change (втрата фокусу) перемалював би картки посеред кліку по них
+form.addEventListener('change', (event) => event.target !== form.elements.q && update());
 let typing;
 form.elements.q.addEventListener('input', () => {
   clearTimeout(typing);

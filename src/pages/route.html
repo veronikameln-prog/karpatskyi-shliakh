@@ -7,8 +7,8 @@ script: route.js
 -->
 <main id="main" aria-busy="true">
   <!-- Герой: заповнюється з data.json за параметром ?id= -->
-  <section class="relative isolate -mt-20 flex min-h-[28rem] items-end overflow-hidden bg-[#163428] md:min-h-[36rem]" aria-labelledby="route-title">
-    <img id="route-hero" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="1920" height="1280" fetchpriority="high" class="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_35%]">
+  <section class="relative isolate -mt-20 flex min-h-[82svh] items-end overflow-hidden bg-[#163428]" aria-labelledby="route-title">
+    <img id="route-hero" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="1920" height="1280" fetchpriority="high" class="photo-drift absolute inset-0 -z-10 h-full w-full object-cover object-[50%_35%]">
     <!-- Фото героя починає вантажитись одразу, не чекаючи JS і data.json (список фото підставляє збірка) -->
     <script>{{routeHeroes}}</script>
     <div class="photo-shade absolute inset-0 -z-10"></div>
@@ -23,7 +23,7 @@ script: route.js
         </ol>
       </nav>
       <p class="mt-4"><span id="route-badge" class="badge badge-medium">…</span></p>
-      <h1 id="route-title" class="mt-3 text-page text-white">Завантажуємо маршрут…</h1>
+      <h1 id="route-title" class="title-xl mt-3 text-white">Завантажуємо маршрут…</h1>
       <p id="route-subtitle" class="mt-3 min-h-[1.75rem] max-w-2xl text-lg text-white/90"></p>
     </div>
   </section>
@@ -34,11 +34,30 @@ script: route.js
       <!-- Заготовка тієї ж висоти, що й готові цифри: поки вантажиться data.json, сторінка не «стрибає» -->
       <dl id="route-stats" class="card grid grid-cols-2 gap-4 p-5 sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-line">
         <div class="relative flex min-h-9 flex-col justify-center pl-10 lg:pl-14 lg:pr-4 lg:first:pl-10"><dt class="text-xs text-muted">Тривалість</dt><dd class="font-semibold text-heading">…</dd></div>
-        <div class="relative flex min-h-9 flex-col justify-center pl-10 lg:pl-14 lg:pr-4 lg:first:pl-10"><dt class="text-xs text-muted">Відстань</dt><dd class="font-semibold text-heading">…</dd></div>
+        <div class="relative flex min-h-9 flex-col justify-center pl-10 lg:pl-14 lg:pr-4 lg:first:pl-10"><dt class="text-xs text-muted">Уся відстань</dt><dd class="font-semibold text-heading">…</dd></div>
         <div class="relative flex min-h-9 flex-col justify-center pl-10 lg:pl-14 lg:pr-4 lg:first:pl-10"><dt class="text-xs text-muted">Набір висоти</dt><dd class="font-semibold text-heading">…</dd></div>
         <div class="relative flex min-h-9 flex-col justify-center pl-10 lg:pl-14 lg:pr-4 lg:first:pl-10"><dt class="text-xs text-muted">Найвища точка</dt><dd class="font-semibold text-heading">…</dd></div>
         <div class="relative flex min-h-9 flex-col justify-center pl-10 lg:pl-14 lg:pr-4 lg:first:pl-10"><dt class="text-xs text-muted">Старт</dt><dd class="font-semibold text-heading">…</dd></div>
       </dl>
+    </section>
+
+    <!-- Справжній рельєф у 3D (relief.js); без відеокарти або даних секція лишається прихованою -->
+    <section id="relief" class="relief" aria-labelledby="relief-title" hidden>
+      <div class="relief-stage" data-relief-stage>
+        <canvas aria-hidden="true"></canvas>
+      </div>
+      <div class="container-site relief-head">
+        <h2 id="relief-title" class="text-3xl text-white md:text-5xl">Рельєф маршруту</h2>
+        <p class="mt-3 max-w-md text-white/85">Модель за справжніми даними висот. Крути її, щоб побачити схили з усіх боків.</p>
+        <div class="relief-trail" data-relief-trail></div>
+      </div>
+      <div class="container-site relief-foot">
+        <p class="max-w-xl text-xs text-white/80">Висоту збільшено в 1,4 раза, кольори рельєфу умовні. Лінію складено за картою OpenStreetMap: перед походом звір її зі свіжою картою. Не для навігації. Дані: <a class="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a class="underline underline-offset-2" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a></p>
+        <div class="flex gap-2">
+          <button type="button" class="relief-turn" data-relief-turn="-1" aria-label="Повернути модель ліворуч"><span aria-hidden="true">←</span></button>
+          <button type="button" class="relief-turn" data-relief-turn="1" aria-label="Повернути модель праворуч"><span aria-hidden="true">→</span></button>
+        </div>
+      </div>
     </section>
 
     <!-- Як дістатися + карта -->

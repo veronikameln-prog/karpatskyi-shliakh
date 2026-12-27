@@ -1,4 +1,4 @@
-// Сторінка «Регіони»: секції-«зигзаг» для кожного масиву з data.json і по два маршрути регіону.
+// Сторінка «Регіони»: розділ на весь екран для кожного масиву з data.json і по два маршрути регіону.
 import { loadData, el, icon, routeUrl, daysLabel, DIFFICULTY_LABELS, loadError, setPhoto } from './data.js';
 import { revealOnScroll } from './site.js';
 import { createMap, addPin } from './map.js';
@@ -16,9 +16,9 @@ const FACT_ICONS = {
 // У <dl> пара «назва — значення» має бути саме dt + dd, тому іконка лежить усередині dt
 function fact(iconName, label, value) {
   const item = el('div', 'relative pl-7');
-  const term = el('dt', 'text-xs text-muted', label);
-  term.prepend(icon(iconName, 'absolute left-0 top-0.5 h-5 w-5 text-accent'));
-  item.append(term, el('dd', 'text-sm font-semibold text-heading', value));
+  const term = el('dt', 'text-xs text-white/80', label);
+  term.prepend(icon(iconName, 'absolute left-0 top-0.5 h-5 w-5 text-[#FFD28A]'));
+  item.append(term, el('dd', 'text-sm font-semibold', value));
   return item;
 }
 
@@ -42,24 +42,24 @@ function miniRoute(route) {
 }
 
 function regionSection(region, routes, index) {
-  const section = el('section', 'scroll-mt-28 grid items-center gap-8 lg:grid-cols-2 lg:gap-12');
+  const section = el('section', `chapter${index % 2 ? ' is-right' : ''}`);
   section.id = region.id;
   section.setAttribute('aria-labelledby', `${region.id}-title`);
 
-  const photo = el('img', `aspect-[16/10] w-full rounded-3xl object-cover shadow-lg ${index % 2 ? 'lg:order-2' : ''}`);
-  setPhoto(photo, region.image, '(min-width: 1024px) 50vw, 100vw');
-  photo.alt = `${region.name}: ${region.tagline}`;
-  photo.width = 620;
-  photo.height = 390;
-  photo.loading = index ? 'lazy' : 'eager';
-  photo.dataset.reveal = '';
+  const photo = el('img', 'chapter-photo');
+  setPhoto(photo, region.image);
+  photo.alt = '';
+  photo.width = 1200;
+  photo.height = 900;
+  photo.loading = 'lazy';
 
-  const body = el('div');
+  const wrap = el('div', 'container-site');
+  const body = el('div', 'chapter-body');
   body.dataset.reveal = '';
-  const title = el('h2', 'text-3xl md:text-4xl', region.longName || region.name);
+  const title = el('h2', 'title-xl text-white', region.longName || region.name);
   title.id = `${region.id}-title`;
 
-  const facts = el('dl', 'mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4');
+  const facts = el('dl', 'mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4');
   facts.append(
     fact(FACT_ICONS.peak, 'Вершина', region.peak),
     fact('peak', 'Складність', region.difficulty),
@@ -67,17 +67,18 @@ function regionSection(region, routes, index) {
     fact(FACT_ICONS.start, 'Старт', region.start),
   );
 
-  const routesTitle = el('h3', 'mt-6 font-sans text-sm font-bold', 'Популярні маршрути:');
+  const routesTitle = el('h3', 'mt-8 font-sans text-sm font-bold text-white', 'Популярні маршрути:');
   const routesList = el('ul', 'mt-3 grid gap-3 sm:grid-cols-2');
   routesList.append(...routes.slice(0, 2).map(miniRoute));
 
-  const all = el('a', 'btn-ghost btn-sm mt-6');
+  const all = el('a', 'chapter-link');
   all.href = `routes.html?region=${region.id}`;
   all.append(document.createTextNode('Маршрути регіону'), icon('arrow'));
   all.setAttribute('aria-label', tf('Усі маршрути регіону {name}', { name: region.name }));
 
-  body.append(title, el('p', 'mt-2 text-lg', region.tagline), facts, routesTitle, routesList, all);
-  section.append(photo, body);
+  body.append(title, el('p', 'mt-3 text-xl text-white/90', region.tagline), facts, routesTitle, routesList, all);
+  wrap.append(body);
+  section.append(photo, wrap);
   return section;
 }
 

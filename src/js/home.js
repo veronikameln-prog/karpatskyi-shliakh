@@ -1,8 +1,9 @@
-// Головна: популярні маршрути з data.json, відгуки з API (запасний варіант — data.json), безперервна стрічка відгуків, анімації на GSAP.
+// Головна: популярні маршрути з data.json, відгуки з API (запасний варіант — data.json), безперервна стрічка відгуків, підйом на вершину (ascent.js).
 import { loadData, el, routeCard, routeUrl, loadError } from './data.js';
 import { revealOnScroll } from './site.js';
 import { t } from './i18n.js';
 import { api } from './api.js';
+import { initAscent } from './ascent.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -23,7 +24,6 @@ async function renderPopular() {
       }),
     );
     revealOnScroll(popular);
-    window.ScrollTrigger?.refresh(); // картки змінили висоту сторінки
   } catch (error) {
     console.warn('Не вдалося завантажити маршрути:', error);
     popular.replaceChildren(loadError(renderPopular));
@@ -103,68 +103,6 @@ async function renderReviews() {
   }
 }
 
-// ---------- «Від долини до вершини»: прокрутка по черзі підсвічує вершину → полонину → ліс → долину ----------
-function altitudeScene() {
-  const section = document.querySelector('[data-altitude]');
-  if (!section) return;
-  const steps = [...section.querySelectorAll('[data-alt-step]')];
-  const layers = [...section.querySelectorAll('[data-alt-layer]')];
-  const line = section.querySelector('[data-altitude-line]');
-  let current = -1;
-
-  const setActive = (index) => {
-    if (index === current) return;
-    current = index;
-    steps.forEach((step, k) => {
-      step.classList.toggle('is-active', k === index);
-      step.setAttribute('aria-pressed', String(k === index));
-    });
-    layers.forEach((layer, k) => layer.classList.toggle('is-active', k === index));
-    // Лінія шкали заповнюється зверху вниз — до поточного пояса
-    line?.style.setProperty('--alt-progress', String(index / (steps.length - 1)));
-  };
-
-  section.classList.add('alt-live');
-  setActive(0);
-  // Пояс можна вибрати й самому: кліком, фокусом або наведенням на шар
-  steps.forEach((step, k) => step.addEventListener('click', () => setActive(k)));
-  layers.forEach((layer, k) => layer.addEventListener('pointerenter', () => setActive(k)));
-
-  const { gsap, ScrollTrigger } = window;
-  if (!gsap || !ScrollTrigger || reduceMotion) return;
-  gsap.registerPlugin(ScrollTrigger);
-  const byProgress = (self) => setActive(Math.min(steps.length - 1, Math.floor(self.progress * steps.length)));
-
-  const mm = gsap.matchMedia();
-  // Широкий екран: секція «зупиняється», поки прокрутка не пройде всі чотири пояси
-  mm.add('(min-width: 1024px)', () => {
-    ScrollTrigger.create({
-      trigger: section,
-      start: 'center 53%', // трохи нижче центру — заголовок не ховається під плаваючу шапку
-      end: () => `+=${window.innerHeight * 1.5}`,
-      pin: true,
-      onUpdate: byProgress,
-    });
-  });
-  // Телефон і планшет: без закріплення — пояси змінюються, поки зображення проходить екран
-  mm.add('(max-width: 1023px)', () => {
-    ScrollTrigger.create({
-      trigger: section.querySelector('.alt-scene'),
-      start: 'top 75%',
-      end: 'bottom 35%',
-      onUpdate: byProgress,
-    });
-  });
-}
-
+initAscent();
 renderPopular();
-// ---------- Поява героя: напис, заголовок, форма пошуку — по черзі ----------
-function heroIntro() {
-  const { gsap } = window;
-  const items = document.querySelectorAll('[data-hero-in]');
-  if (!gsap || reduceMotion || !items.length) return;
-  gsap.from(items, { y: 24, opacity: 0, duration: 0.8, stagger: 0.12, ease: 'power2.out' });
-}
-heroIntro();
 renderReviews();
-altitudeScene();
