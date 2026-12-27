@@ -795,7 +795,7 @@
 .has-scene .ascent-note {
   position: absolute;
   right: clamp(1rem, 4vw, 3rem);
-  bottom: 1.5rem;
+  bottom: 4.25rem; /* над значком Netlify (64px), який інакше закриває посилання на джерела */
   display: block;
   max-width: 27rem;
   text-align: right;
@@ -841,7 +841,7 @@
 .ascent-rail button:hover,
 .ascent-rail button[aria-current] { color: #ffd28a; }
 @media (max-width: 1023.98px) {
-  .is-live .ascent-panel { justify-content: flex-end; padding-bottom: 7rem; }
+  .is-live .ascent-panel { justify-content: flex-end; padding-bottom: 9.5rem; }
   .ascent-backdrop::after { background: linear-gradient(0deg, rgb(8 24 20 / 0.88) 0%, rgb(8 24 20 / 0.55) 38%, rgb(8 24 20 / 0) 68%), linear-gradient(270deg, rgb(8 24 20 / 0.65) 0%, rgb(8 24 20 / 0) 45%); }
   .is-live .ascent-rail { top: 16%; bottom: 56%; }
 }
