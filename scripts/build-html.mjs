@@ -48,7 +48,8 @@ function analyticsTag() {
 const CDN = {
   leaflet: {
     css: ['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'],
-    js: ['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'],
+    // integrity: якщо файл на CDN підмінять, браузер його не виконає
+    js: [{ src: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js', integrity: 'sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==' }],
   },
 };
 
@@ -115,7 +116,7 @@ for (const file of pages) {
   const libsCss = libs.flatMap((l) => CDN[l].css || [])
     .map((href) => `  <link rel="preload" as="style" href="${href}" onload="this.onload=null;this.rel='stylesheet'">\n  <noscript><link rel="stylesheet" href="${href}"></noscript>\n`)
     .join('');
-  const libsJs = libs.flatMap((l) => CDN[l].js || []).map((src) => `  <script src="${src}" defer></script>\n`).join('');
+  const libsJs = libs.flatMap((l) => CDN[l].js || []).map(({ src, integrity }) => `  <script src="${src}" integrity="${integrity}" crossorigin="anonymous" defer></script>\n`).join('');
   const pageScript = meta.script ? `  <script type="module" src="src/js/${meta.script}"></script>\n` : '';
 
   const head = partials.head

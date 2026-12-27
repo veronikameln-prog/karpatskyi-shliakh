@@ -31,3 +31,5 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "SAMEORIGIN"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    # Content-Security-Policy додає scripts/make-dist.mjs (файл _headers): у ній хеші вбудованих скриптів
