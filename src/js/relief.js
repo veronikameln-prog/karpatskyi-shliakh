@@ -1,4 +1,4 @@
-// Сторінка маршруту: справжній рельєф довкола маршруту в 3D.
+// Сторінка маршруту: справжній рельєф довкола маршруту в 3D і стежка в кольорах її маркування.
 // Висоти лежать у data/relief (їх готує scripts/make-relief.mjs). Модель крутиться мишкою, пальцем або кнопками.
 import { hasFastWebGL } from './webgl.js';
 import { el } from './data.js';
@@ -6,6 +6,18 @@ import { el } from './data.js';
 const LIFT = 1.4; // у стільки разів збільшено висоту — про це сказано в підписі
 const WORLD = 100; // сторона моделі в одиницях сцени
 const KM_LAT = 111.32;
+// Колір маркування (з OpenStreetMap) → колір лінії й підпис у легенді
+const MARKS = {
+  red: ['#ff4b3e', 'Червоне маркування'],
+  blue: ['#3d8bff', 'Синє маркування'],
+  green: ['#35d46a', 'Зелене маркування'],
+  yellow: ['#ffd21f', 'Жовте маркування'],
+  orange: ['#ff9130', 'Помаранчеве маркування'],
+  purple: ['#b46bff', 'Фіолетове маркування'],
+  black: ['#111111', 'Чорне маркування'],
+};
+const UNMARKED = ['#ffffff', 'Дорога або стежка без маркування'];
+const kmText = (km) => `${km.toLocaleString('uk', { maximumFractionDigits: 1 })} км`;
 
 /** Точка на місцевості → частка моделі (0…1) із заходу на схід і з півночі на південь. */
 export function placeOnModel({ lat, lng, half }, [pointLat, pointLng]) {
@@ -22,6 +34,25 @@ export function heightOnModel(heights, size, [u, v]) {
   const [fx, fy] = [x - col, y - row];
   const at = (c, r) => heights[r * size + c];
   return (at(col, row) * (1 - fx) + at(col + 1, row) * fx) * (1 - fy) + (at(col, row + 1) * (1 - fx) + at(col + 1, row + 1) * fx) * fy;
+}
+
+/** Скільки кілометрів під яким маркуванням, у порядку появи на маршруті; клаптики до 100 м не рахуємо. */
+export function markTotals(parts) {
+  const totals = new Map();
+  parts.forEach(({ mark, km }) => totals.set(mark, (totals.get(mark) || 0) + km));
+  return [...totals].filter(([, km]) => km >= 0.1);
+}
+
+function showLegend(box, trail) {
+  box.append(
+    el('p', 'font-semibold', `Довжина лінії: ${kmText(trail.km)}${trail.oneWay ? ' в один бік' : ''}`),
+    ...markTotals(trail.parts).map(([mark, km]) => {
+      const [color, name] = MARKS[mark] || UNMARKED;
+      const row = el('p', 'relief-mark', `${name}: ${kmText(km)}`);
+      row.style.setProperty('--mark', color);
+      return row;
+    }),
+  );
 }
 
 /** Показує секцію, лише якщо для маршруту є рельєф, а пристрій тягне 3D. */
@@ -49,8 +80,12 @@ export async function initRelief(route) {
 }
 
 async function build(section, route, model) {
-  const [THREE, buffer] = await Promise.all([
+  const [THREE, trail, buffer] = await Promise.all([
     import('https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js'),
+    fetch(`data/relief/${encodeURIComponent(route.id)}.json`).then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }),
     fetch(`data/relief/${encodeURIComponent(route.id)}.bin`).then((res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.arrayBuffer();
@@ -101,6 +136,29 @@ async function build(section, route, model) {
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geometry.computeVertexNormals();
   scene.add(new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true })));
+
+  // ---------- Стежка: кольорова лінія з білою облямівкою, як знак на дереві ----------
+  const onGround = (point, lift) => {
+    const uv = placeOnModel(model, point);
+    return new THREE.Vector3((uv[0] - 0.5) * WORLD, (heightOnModel(heights, size, uv) - low) * scale + lift, (uv[1] - 0.5) * WORLD);
+  };
+  function ribbon(line, radius, lift, tint) {
+    // Точки через кожні пів одиниці, щоб лінія лягала на схил, а не різала його
+    const points = line.flatMap((point, i) => {
+      if (!i) return [onGround(point, lift)];
+      const before = line[i - 1];
+      const count = Math.max(1, Math.ceil(onGround(before, 0).distanceTo(onGround(point, 0)) / 0.5));
+      return Array.from({ length: count }, (_, k) => onGround(before.map((value, axis) => value + ((point[axis] - value) * (k + 1)) / count), lift));
+    });
+    if (points.length < 2) return;
+    const curve = new THREE.CatmullRomCurve3(points);
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, points.length * 2, radius, 5), new THREE.MeshBasicMaterial({ color: tint })));
+  }
+  trail.parts.forEach(({ mark, line }) => {
+    ribbon(line, mark ? 0.3 : 0.2, 0.25, '#ffffff');
+    if (mark) ribbon(line, 0.24, 0.42, MARKS[mark][0]);
+  });
+  showLegend(section.querySelector('[data-relief-trail]'), trail);
 
   // ---------- Мітки: старт, вершина, фініш ----------
   const start = route.start.replace(/\s*\(.*\)/, '');

@@ -33,7 +33,7 @@
 - **Tailwind CSS 3** — збирається через CLI; тема «день / ніч» через `dark:` і CSS-змінні.
 - **JavaScript** — ES-модулі, без фреймворків.
 - **three.js** (CDN) — 3D-Говерла на головній (рельєф `data/relief/home.*` — Terrain Tiles, стежка — © учасники OpenStreetMap, ODbL): `ascent.js` (прокрутка й тексти), `ascent-scene.js` (сцена, вантажиться окремо), `ascent-path.js` (математика підйому). Без відеокарти підйом іде на фото, а з «менше руху» секція — фото й список. Поява блоків під час прокрутки на всіх сторінках — вбудований IntersectionObserver, без бібліотек.
-- **3D-рельєф маршруту** — `relief.js` показує справжні висоти з `data/relief` (Terrain Tiles, AWS Open Data). Після зміни координат маршруту: `node scripts/make-relief.mjs`.
+- **3D-рельєф маршруту** — `relief.js` показує справжні висоти з `data/relief` (Terrain Tiles, AWS Open Data) і стежку в кольорах маркування (© учасники OpenStreetMap, ODbL; шлях шукає `scripts/osm-trails.mjs`). Після зміни координат маршруту: `node scripts/make-relief.mjs`.
 - **Leaflet** (CDN) — топографічні карти на сторінках регіонів і маршруту (OpenTopoMap).
 - **data.json + fetch / async-await** — регіони, маршрути й відгуки.
 - **Бекенд** — окремий репозиторій `karpatskyi-shliakh-api` (Node.js, Express, PostgreSQL, Prisma): каталог,

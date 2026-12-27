@@ -1,4 +1,4 @@
-// Готує справжній рельєф для 3D-моделей: сторінки маршрутів (data/relief/<id>.bin + index.json)
+// Готує справжній рельєф для 3D-моделей: сторінки маршрутів (data/relief/<id>.bin, <id>.json зі стежкою, index.json)
 // і Говерла на головній (home.bin + home.json).
 // Запуск вручну, лише коли додано маршрут або змінено його координати: node scripts/make-relief.mjs
 // Висоти — Terrain Tiles (Mapzen / AWS Open Data, https://registry.opendata.aws/terrain-tiles/), формат Terrarium.
@@ -6,6 +6,7 @@ import { inflateSync } from 'node:zlib';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { findTrail, overpass } from './osm-trails.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SIZE = 200; // точок уздовж сторони
@@ -73,13 +74,7 @@ async function elevation(z, lat, lng) {
 
 /** Головна: Говерла з околицями й зелена стежка із Заросляка (OpenStreetMap, відношення 10330801, © учасники OSM, ODbL). */
 async function makeHome() {
-  const res = await fetch('https://overpass-api.de/api/interpreter', {
-    method: 'POST',
-    headers: { 'User-Agent': 'make-relief/1.0', 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: `data=${encodeURIComponent('[out:json][timeout:40];relation(10330801);out geom;')}`,
-  });
-  if (!res.ok) throw new Error(`Overpass: HTTP ${res.status}`);
-  const { elements: [relation] } = await res.json();
+  const [relation] = await overpass('[out:json][timeout:40];relation(10330801);out geom;');
   const line = relation.members.filter((m) => m.type === 'way').flatMap((m) => m.geometry.map((p) => [p.lat, p.lon]));
   const [a, b] = [line[0], line.at(-1)];
   const [lat, lng] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -123,12 +118,13 @@ mkdirSync(join(root, 'data/relief'), { recursive: true });
 await makeHome();
 const index = {};
 for (const route of routes.filter((r) => r.coords)) {
-  const points = [route.coords.start, route.coords.peak, route.coords.end].filter(Boolean);
+  const trail = await findTrail(route);
+  const points = [route.coords.start, route.coords.peak, ...trail.parts.flatMap((part) => part.line)];
   const middle = (axis) => (Math.min(...points.map((p) => p[axis])) + Math.max(...points.map((p) => p[axis]))) / 2;
   const [lat, lng] = [middle(0), middle(1)];
   const kmLng = KM_LAT * Math.cos((lat * Math.PI) / 180);
   const reach = Math.max(...points.map((p) => Math.max(Math.abs(p[0] - lat) * KM_LAT, Math.abs(p[1] - lng) * kmLng)));
-  const half = Math.max(3, reach * 1.3 + 0.8); // км від центра до краю
+  const half = Math.max(3, reach * 1.1 + 0.8); // км від центра до краю
   const zoom = half > 7 ? 12 : 13;
   const heights = new Int16Array(SIZE * SIZE);
   for (let row = 0; row < SIZE; row += 1) {
@@ -139,8 +135,9 @@ for (const route of routes.filter((r) => r.coords)) {
     }
   }
   writeFileSync(join(root, `data/relief/${route.id}.bin`), Buffer.from(heights.buffer));
+  writeFileSync(join(root, `data/relief/${route.id}.json`), `${JSON.stringify(trail)}\n`);
   index[route.id] = { size: SIZE, half: Number(half.toFixed(3)), lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)), coords: route.coords };
   const near = await elevation(zoom, ...route.coords.peak);
-  console.log(`✓ ${route.id}: ${(half * 2).toFixed(1)} км, у точці «${route.coords.peakName}» ${Math.round(near)} м (у каталозі ${route.peakM}), найвище на моделі ${Math.max(...heights)} м`);
+  console.log(`✓ ${route.id}: ${(half * 2).toFixed(1)} км, у точці «${route.coords.peakName}» ${Math.round(near)} м (у каталозі ${route.peakM}), найвище на моделі ${heights.reduce((a, b) => Math.max(a, b))} м, стежка ${trail.km} км (у каталозі ${route.distanceKm})`);
 }
 writeFileSync(join(root, 'data/relief/index.json'), `${JSON.stringify(index, null, 2)}\n`);

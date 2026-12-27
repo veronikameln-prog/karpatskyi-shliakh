@@ -532,6 +532,16 @@
 }
 .relief-label.is-peak { background: #ffb84d; }
 .relief-head { position: relative; pointer-events: none; padding-top: 3.5rem; }
+.relief-trail { margin-top: 1.25rem; display: grid; gap: 0.35rem; font-size: 0.85rem; text-shadow: 0 1px 6px rgb(8 24 20 / 0.9); }
+.relief-mark { display: flex; align-items: center; gap: 0.6rem; }
+.relief-mark::before {
+  content: '';
+  width: 1.75rem;
+  height: 0.7rem;
+  flex: none;
+  border-block: 0.18rem solid #fff;
+  background: var(--mark);
+}
 .relief-foot {
   position: absolute;
   inset: auto 0 1.5rem;

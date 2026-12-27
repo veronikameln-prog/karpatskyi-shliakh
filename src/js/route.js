@@ -91,7 +91,7 @@ function render(route, data) {
 
   $('route-stats').replaceChildren(
     statItem('clock', 'Тривалість', daysLabel(route.days)),
-    statItem('pin', 'Відстань', `${route.distanceKm} км`),
+    statItem('pin', 'Уся відстань', `${route.distanceKm} км`),
     statItem('peak', 'Набір висоти', `${route.gainM} м`),
     statItem('peak', 'Найвища точка', `${route.peakM} м`),
     statItem('pin', 'Старт', route.start),
