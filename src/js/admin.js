@@ -200,6 +200,8 @@ async function change(path, body, li, method = 'PATCH') {
     return true;
   } catch (error) {
     li.querySelectorAll('button, select').forEach((control) => (control.disabled = false));
+    // Автор змінив відгук, поки його читали, — показуємо нову версію, а вже тоді пояснення
+    if (error.code === 'REVIEW_CHANGED') await load(true);
     handleError(error);
     return false;
   }
@@ -214,8 +216,9 @@ function reviewItem(review) {
 
   const actions = el('div', 'mt-4 flex flex-wrap gap-2');
   const path = `/admin/reviews/${review.id}`;
-  if (review.status !== 'published') actions.append(actionButton('Опублікувати', 'btn-primary', () => change(path, { status: 'published' }, li)));
-  if (review.status !== 'rejected') actions.append(actionButton('Відхилити', 'btn-ghost', () => change(path, { status: 'rejected' }, li)));
+  const seen = { rating: review.rating, text: review.text };
+  if (review.status !== 'published') actions.append(actionButton('Опублікувати', 'btn-primary', () => change(path, { status: 'published', seen }, li)));
+  if (review.status !== 'rejected') actions.append(actionButton('Відхилити', 'btn-ghost', () => change(path, { status: 'rejected', seen }, li)));
   actions.append(
     actionButton('Видалити', 'btn-ghost', () => {
       if (confirm('Видалити відгук назавжди?')) change(path, undefined, li, 'DELETE');

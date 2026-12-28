@@ -97,3 +97,27 @@ test('адмінка: «Показати ще» не губить записів
   await page.waitForTimeout(1000); // запізніла відповідь «Відгуків» уже прийшла
   await expect(items).toHaveCount(0);
 });
+
+test('адмінка: автор змінив відгук під час перевірки — з’являється нова версія й пояснення', async ({ page }) => {
+  const review = { id: 1, name: 'Олена', rating: 5, route: 'hoverla', routeName: 'Говерла', text: 'Перша версія', status: 'pending', createdAt: '2026-12-20T10:00:00Z' };
+  let sent;
+  await page.addInitScript(() => sessionStorage.setItem('ks-admin-token', 'test'));
+  await page.route('**/api/admin/**', async (route) => {
+    const request = route.request();
+    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    if (request.url().endsWith('/summary')) return route.fulfill({ headers, json: { role: 'admin', pendingReviews: 1, newRequests: 0, newMessages: 0, users: 0 } });
+    if (request.method() === 'PATCH') {
+      sent = request.postDataJSON();
+      review.text = 'Друга версія';
+      return route.fulfill({ status: 409, headers, json: { error: { code: 'REVIEW_CHANGED', message: 'Автор щойно змінив цей відгук. Прочитай нову версію.' } } });
+    }
+    return route.fulfill({ headers, json: { items: [review], total: 1, totalPages: 1, counts: { pending: 1 } } });
+  });
+
+  await page.goto('admin.html');
+  await page.getByRole('button', { name: 'Опублікувати' }).click();
+  await expect(page.locator('#admin-list')).toContainText('Друга версія');
+  await expect(page.locator('#admin-status')).toHaveText('Автор щойно змінив цей відгук. Прочитай нову версію.');
+  expect(sent).toEqual({ status: 'published', seen: { rating: 5, text: 'Перша версія' } });
+});
