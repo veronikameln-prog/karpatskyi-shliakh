@@ -761,12 +761,14 @@
   padding: 5rem clamp(1rem, 4vw, 3rem) 2rem;
   opacity: 0;
   visibility: hidden;
+  pointer-events: none; /* поки панель згасає, вона не перехоплює кліки */
   transform: translateY(2.5rem);
   transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s 0.35s;
 }
 .is-live .ascent-panel.is-active {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
   transform: none;
   transition: opacity 0.7s ease 0.2s, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s, visibility 0s;
 }

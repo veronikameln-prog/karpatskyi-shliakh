@@ -99,6 +99,7 @@ test('маршрут: шкала веде до зупинок, висотомі�
   await expect(meter).toHaveText(/^(98|99|100)\d?$/);
 
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(meter).toHaveText('836');
   await page.getByRole('link', { name: 'Одразу до деталей' }).click();
   await expect(page.locator('#route-stats')).toBeInViewport();
 });
