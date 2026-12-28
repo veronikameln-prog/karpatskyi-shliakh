@@ -54,3 +54,21 @@ test('у каталозі повна відстань (туди й назад а
     assert.ok(hours / route.days <= 8, `${route.id}: ${hours.toFixed(1)} год на ${route.days} дн.`);
   }
 });
+
+test('набір висоти в каталозі відповідає профілю стежки', () => {
+  // Коливання до 20 м — похибка даних висот, а не підйом
+  const climb = (heights) => {
+    let up = 0;
+    let low = heights[0];
+    for (const h of heights) {
+      if (h < low) low = h;
+      else if (h - low >= 20) [up, low] = [up + h - low, h];
+    }
+    return up;
+  };
+  for (const route of routes.filter(({ id }) => id !== 'gereshaska')) { // звідти назад — коротшою дорогою повз Близницю
+    const { profile, oneWay } = JSON.parse(read(`relief/climb-${route.id}.json`));
+    const gain = climb(oneWay ? [...profile, ...[...profile].reverse()] : profile);
+    assert.ok(Math.abs(route.gainM - gain) <= 50, `${route.id}: ${route.gainM} м, а за профілем ${gain}`);
+  }
+});
