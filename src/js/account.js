@@ -11,7 +11,7 @@ import { reviewActions } from './my-review-actions.js';
 import { checkTripTitle, tripTitleField } from './trip-title.js';
 import { LOCALE } from './i18n.js';
 import { DIFFICULTY_LABELS, daysLabel, el, loadData, peopleLabel, routeUrl } from './data.js';
-import { STAY_LABELS, formatUAH } from './planner-calc.js';
+import { STAY_LABELS, formatUAH, plannerUrl } from './planner-calc.js';
 
 const $ = (id) => document.getElementById(id);
 const DATE = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -66,13 +66,6 @@ function showUser(user) {
 const EXTRA_LABELS = { guide: 'Гід', rent: 'Оренда спорядження', transfer: 'Трансфер до старту' };
 let tripsLoaded = false;
 
-/** Посилання, що відкриває похід у конструкторі з тими самими параметрами */
-function plannerLink({ region, days, people, difficulty, stay, extras }) {
-  const params = new URLSearchParams({ region, days: String(days), people: String(people), difficulty, stay });
-  if (extras.length) params.set('extras', extras.join(','));
-  return `planner.html?${params}`;
-}
-
 function tripItem(trip, regionNames) {
   const { input } = trip;
   const region = input.region === 'any' ? 'Будь-який регіон' : regionNames[input.region] || input.region;
@@ -89,7 +82,7 @@ function tripItem(trip, regionNames) {
 
   const actions = el('div', 'mt-3 flex flex-wrap items-center gap-2');
   const open = el('a', 'btn-ghost btn-sm', 'Відкрити в конструкторі');
-  open.href = plannerLink(input);
+  open.href = plannerUrl(input);
   const remove = el('button', 'btn-ghost btn-sm', 'Видалити');
   remove.type = 'button';
   const date = el('span', 'ml-auto text-xs text-muted', DATE.format(new Date(trip.createdAt)));

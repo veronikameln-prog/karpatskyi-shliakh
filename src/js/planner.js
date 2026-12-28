@@ -1,6 +1,6 @@
 // Інтерфейс конструктора походу: читає форму, показує помилки й результат.
 // Уся математика — у planner-calc.js (покрита автотестами).
-import { validateTrip, calculateTrip, matchRoutes, formatUAH, LIMITS } from './planner-calc.js';
+import { validateTrip, calculateTrip, matchRoutes, formatUAH, plannerUrl, LIMITS } from './planner-calc.js';
 import { loadData, el, icon, routeUrl, DIFFICULTY_LABELS, daysLabel, peopleLabel } from './data.js';
 import { track } from './analytics.js';
 import { api, newIdempotencyKey } from './api.js';
@@ -312,6 +312,9 @@ async function loadSavedPlan(id) {
   }
 }
 
+// Параметри — в адресі: розрахунок переживає оновлення сторінки й зміну мови, а посилання веде саме на нього
+const keepInUrl = (values) => history.replaceState(null, '', plannerUrl(values));
+
 // ---------- Події ----------
 function calculate({ scroll } = { scroll: false }) {
   const { ok, errors, values } = validateTrip(readForm());
@@ -323,6 +326,7 @@ function calculate({ scroll } = { scroll: false }) {
     return false;
   }
   renderTrip(values, calculateTrip(values));
+  if (scroll) keepInUrl(values);
 
   // На телефоні результат під формою — прокручуємо до нього
   if (scroll && window.matchMedia('(max-width: 1023px)').matches) {
@@ -347,10 +351,17 @@ const onChange = (event) => {
   if (event.target.name in { days: 1, people: 1 }) setFieldError(event.target.name, '');
   if (!calculatedOnce) return;
   clearTimeout(timer);
-  timer = setTimeout(() => {
-    const { ok, values } = validateTrip(readForm());
-    if (ok) renderTrip(values, calculateTrip(values));
-  }, 250);
+  const { ok, errors, values } = validateTrip(readForm());
+  if (ok) {
+    timer = setTimeout(() => {
+      renderTrip(values, calculateTrip(values));
+      keepInUrl(values);
+    }, 250);
+  } else if (event.type === 'change') {
+    // Поле вже полишили з помилкою — не лишаємо поруч стару ціну
+    showErrors(errors);
+    renderInvalid();
+  }
 };
 form.addEventListener('input', onChange);
 form.addEventListener('change', onChange);
@@ -360,6 +371,7 @@ form.addEventListener('reset', () => {
   clearTimeout(timer);
   showErrors({});
   renderEmpty();
+  history.replaceState(null, '', location.pathname);
 });
 
 // Перехід зі сторінки маршруту: planner.html?region=chornohora&days=1&people=2&stay=hut&difficulty=medium
