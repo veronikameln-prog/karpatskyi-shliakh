@@ -75,7 +75,11 @@ function showEmpty() {
   const empty = el('li', 'card col-span-full p-10 text-center');
   const reset = el('button', 'btn-ghost btn-sm mt-4', 'Скинути фільтри');
   reset.type = 'button';
-  reset.addEventListener('click', () => form.reset());
+  reset.addEventListener('click', () => {
+    form.reset();
+    status.tabIndex = -1; // кнопка зникає разом із карткою — фокус переходить на «Знайдено …»
+    status.focus();
+  });
   empty.append(el('p', '', 'Спробуй іншу складність, тривалість чи бюджет — або подивись усі маршрути.'), reset);
   grid.replaceChildren(empty);
   more.hidden = true;

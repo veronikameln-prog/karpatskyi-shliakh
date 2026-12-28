@@ -15,7 +15,7 @@ const submit = form.querySelector('[type="submit"]');
 const FIELDS = ['name', 'email', 'phone', 'comment', 'consent'];
 
 let trip = null; // параметри походу, для якого відкрито діалог
-let key = null; // одна заявка — один ключ: подвійне натискання не створить дубль
+let key = null; // незмінена заявка — один ключ: подвійне натискання не створить дубль
 
 function check(name) {
   const input = form.elements[name];
@@ -59,6 +59,7 @@ initPhoneMask(form.elements.phone);
 
 // Помилку поля прибираємо, щойно людина її виправила
 form.addEventListener('input', (event) => {
+  key = newIdempotencyKey(); // виправлена заявка — інший запит: зі старим ключем сервер її відхилить
   const { name } = event.target;
   if (FIELDS.includes(name) && document.getElementById(`q-${name}-error`).textContent) showError(name, check(name));
 });
