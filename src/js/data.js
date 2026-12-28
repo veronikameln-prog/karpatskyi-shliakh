@@ -105,7 +105,8 @@ function stat(iconName, text, label) {
 export function routeCard(route, regionNames = {}, { headingLevel = 'h3' } = {}) {
   const article = el('article', 'route-tile');
   const img = el('img');
-  setPhoto(img, route.image, '(min-width: 768px) 33vw, 100vw');
+  // 90vw, а не 100: телефони з екраном 2x беруть копію 720 px, 3x — 1080 px замість повного фото
+  setPhoto(img, route.image, '(min-width: 768px) 33vw, 90vw');
   img.alt = '';
   img.width = 480;
   img.height = 600;
