@@ -1,5 +1,5 @@
 // Сторінка одного маршруту: route-hoverla.html (збирає scripts/build-html.mjs). Усі дані — з data.json.
-import { loadData, el, icon, routeCard, daysLabel, DIFFICULTY_LABELS, loadError, setPhoto } from './data.js';
+import { loadData, el, icon, routeCard, daysLabel, DIFFICULTY_LABELS, loadError, peakLabel, setPhoto } from './data.js';
 import { revealOnScroll } from './site.js';
 import { createMap, addPin } from './map.js';
 import { t, tf } from './i18n.js';
@@ -92,7 +92,7 @@ function render(route, data) {
     statItem('clock', 'Тривалість', daysLabel(route.days)),
     statItem('pin', 'Уся відстань', `${route.distanceKm} км`),
     statItem('peak', 'Набір висоти', `${route.gainM} м`),
-    statItem('peak', 'Найвища точка', `${route.peakM} м`),
+    statItem('peak', peakLabel(route), `${route.peakM} м`),
     statItem('pin', 'Старт', route.start.replace(/\s*\(.*\)/, '')), // висоту старту показує 3D-підйом
   );
 

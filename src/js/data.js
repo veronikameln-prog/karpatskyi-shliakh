@@ -107,6 +107,9 @@ function stat(iconName, text, label) {
   return item;
 }
 
+/** peakM — висота мети. До озера й водоспаду стежка місцями піднімається вище, тож «Найвища точка» була б неправдою. */
+export const peakLabel = ({ coords }) => (/^(Озеро|Водоспад) /.test(coords?.peakName) ? 'Висота мети' : 'Найвища точка');
+
 /** Картка маршруту (Головна, Маршрути, «Схожі маршрути»). */
 export function routeCard(route, regionNames = {}, { headingLevel = 'h3' } = {}) {
   const article = el('article', 'route-tile');
@@ -129,7 +132,7 @@ export function routeCard(route, regionNames = {}, { headingLevel = 'h3' } = {})
   stats.append(
     stat('clock', daysLabel(route.days), 'Тривалість'),
     stat('pin', `${route.distanceKm} км`, 'Відстань'),
-    stat('peak', `${route.peakM} м`, 'Найвища точка'),
+    stat('peak', `${route.peakM} м`, peakLabel(route)),
   );
 
   body.append(title, el('p', 'route-tile-region', regionNames[route.region] || ''), stats);

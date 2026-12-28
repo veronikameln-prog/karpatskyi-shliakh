@@ -179,3 +179,10 @@ test('англійською сторінка маршруту переклад�
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^The most popular way up/);
   await expect(page.getByTitle('5 out of 5')).toHaveCount(1);
 });
+
+test('«Як дістатися» веде до старту саме цього маршруту', async ({ page }) => {
+  await page.goto('route-synevyr.html');
+  await expect(page.locator('#route-access')).toContainText('Синевирської Поляни');
+  await expect(page.locator('#route-access')).not.toContainText('Яремча');
+  await expect(page.locator('#route-stats')).toContainText('Висота мети');
+});
