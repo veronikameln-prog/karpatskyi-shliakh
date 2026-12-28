@@ -13,7 +13,13 @@ const TYPES = {
 };
 
 createServer(async (req, res) => {
-  const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  } catch {
+    res.writeHead(400).end('Bad request'); // «/%» та інші зіпсовані адреси не мають зупиняти сервер
+    return;
+  }
   let file = resolve(join(root, pathname));
   // не віддаємо нічого поза текою сайту
   if (file !== root && !file.startsWith(root + sep)) {
