@@ -8,27 +8,38 @@ robots: noindex
 -->
 <main id="main" data-route="{{routeId}}" aria-busy="true">
   <!-- Шаблон: збірка робить із нього route-<id>.html для кожного маршруту; решту даних малює route.js -->
-  <section class="relative isolate -mt-20 flex min-h-[82svh] items-end overflow-hidden bg-[#163428]" aria-labelledby="route-title">
-    <img id="route-hero" src="{{routeHero}}" alt="" width="1920" height="1280" fetchpriority="high" class="photo-drift absolute inset-0 -z-10 h-full w-full object-cover object-[50%_35%]">
-    {{routeRedirect}}
-    <div class="photo-shade absolute inset-0 -z-10"></div>
-    <div class="container-site pb-10 pt-32 text-white">
-      <nav aria-label="Хлібні крихти">
-        <ol class="flex flex-wrap items-center gap-2 text-sm text-white/85">
-          <li><a href="routes.html" class="hover:underline">Маршрути</a></li>
-          <li aria-hidden="true">—</li>
-          <li><a id="crumb-region" href="regions.html#{{routeRegionId}}" class="hover:underline">{{routeRegion}}</a></li>
-          <li aria-hidden="true">—</li>
-          <li id="crumb-route" aria-current="page">{{routeName}}</li>
-        </ol>
-      </nav>
-      <p class="mt-4"><span id="route-badge" class="badge badge-medium">…</span></p>
-      <h1 id="route-title" class="title-xl mt-3 text-white">{{routeName}}</h1>
-      <p id="route-subtitle" class="mt-3 min-h-[1.75rem] max-w-2xl text-lg text-white/90">{{routeSubtitle}}</p>
+  <!-- Прокрутка веде стежкою маршруту (ascent.js + ascent-scene.js). Без 3D — фото й зупинки списком -->
+  <section class="ascent ascent-route" aria-labelledby="route-title" data-ascent="{{routeId}}" data-ascent-profile="{{routeProfile}}">
+    <div class="ascent-stage">
+      <div class="ascent-backdrop">
+        {{routePosters}}
+        <canvas class="ascent-canvas" data-ascent-canvas aria-hidden="true"></canvas>
+      </div>
+      {{routeRedirect}}
+      <ol class="ascent-panels">
+        <li class="ascent-panel ascent-intro" data-ascent-panel data-from="-1">
+          <nav aria-label="Хлібні крихти">
+            <ol class="flex flex-wrap items-center gap-2 text-sm text-white/85">
+              <li><a href="routes.html" class="hover:underline">Маршрути</a></li>
+              <li aria-hidden="true">—</li>
+              <li><a id="crumb-region" href="regions.html#{{routeRegionId}}" class="hover:underline">{{routeRegion}}</a></li>
+              <li aria-hidden="true">—</li>
+              <li id="crumb-route" aria-current="page">{{routeName}}</li>
+            </ol>
+          </nav>
+          <p class="mt-4"><span id="route-badge" class="badge badge-medium">…</span></p>
+          <h1 id="route-title" class="title-xl mt-3 max-w-3xl text-white">{{routeName}}</h1>
+          <p id="route-subtitle" class="ascent-text min-h-[1.75rem]">{{routeSubtitle}}</p>
+          <p class="ascent-hint">Гортай, щоб пройти маршрут</p>
+          <p class="ascent-skip"><a href="#route-content" class="btn-outline-light">Одразу до деталей</a></p>
+        </li>
+        {{routePanels}}
+      </ol>
+      {{routeRail}}
     </div>
   </section>
 
-  <div id="route-content">
+  <div id="route-content" class="scroll-mt-24">
     <!-- Ключові цифри -->
     <section class="container-site -mt-0 pt-8" aria-label="Коротко про маршрут">
       <!-- Заготовка тієї ж висоти, що й готові цифри: поки вантажиться data.json, сторінка не «стрибає» -->

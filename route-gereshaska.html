@@ -150,27 +150,66 @@
 
 <main id="main" data-route="gereshaska" aria-busy="true">
   <!-- Шаблон: збірка робить із нього route-<id>.html для кожного маршруту; решту даних малює route.js -->
-  <section class="relative isolate -mt-20 flex min-h-[82svh] items-end overflow-hidden bg-[#163428]" aria-labelledby="route-title">
-    <img id="route-hero" src="assets/img/photos/route-gereshaska-hero.webp" srcset="assets/img/photos/route-gereshaska-hero-sm.webp 720w, assets/img/photos/route-gereshaska-hero-md.webp 1080w, assets/img/photos/route-gereshaska-hero.webp 1600w" sizes="100vw" alt="" width="1920" height="1280" fetchpriority="high" class="photo-drift absolute inset-0 -z-10 h-full w-full object-cover object-[50%_35%]">
-    
-    <div class="photo-shade absolute inset-0 -z-10"></div>
-    <div class="container-site pb-10 pt-32 text-white">
-      <nav aria-label="Хлібні крихти">
-        <ol class="flex flex-wrap items-center gap-2 text-sm text-white/85">
-          <li><a href="routes.html" class="hover:underline">Маршрути</a></li>
-          <li aria-hidden="true">—</li>
-          <li><a id="crumb-region" href="regions.html#svydovets" class="hover:underline">Свидовець</a></li>
-          <li aria-hidden="true">—</li>
-          <li id="crumb-route" aria-current="page">Озеро Герешаска</li>
-        </ol>
+  <!-- Прокрутка веде стежкою маршруту (ascent.js + ascent-scene.js). Без 3D — фото й зупинки списком -->
+  <section class="ascent ascent-route" aria-labelledby="route-title" data-ascent="gereshaska" data-ascent-profile="1272 1276 1277 1283 1291 1296 1303 1311 1316 1317 1322 1326 1331 1342 1350 1360 1365 1369 1370 1379 1385 1386 1390 1393 1396 1406 1419 1431 1440 1448 1455 1459 1467 1472 1479 1487 1493 1502 1515 1533 1542 1544 1545 1542 1545 1548 1562 1575 1589 1603 1614 1623 1636 1649 1656 1666 1676 1686 1692 1703 1713 1724 1734 1744 1751 1753 1749 1746 1741 1742 1740 1737 1736 1741 1750 1765 1765 1776 1778 1775 1766 1757 1755 1760 1775 1784 1794 1807 1827 1852 1863 1881 1888 1885 1881 1866 1871 1875 1878 1873 1858 1847 1829 1811 1798 1786 1778 1764 1757 1756 1763 1772 1778 1777 1767 1768 1755 1743 1737 1737 1739 1742 1741 1744 1748 1753 1752 1746 1738 1727 1716 1707 1695 1688 1679 1669 1658 1651 1641 1627 1616 1607 1592 1579 1565 1551 1546 1542 1544 1547 1547 1551 1551 1553 1553 1551 1551 1548 1547 1545 1549 1559 1567 1577 1581 1596 1608 1616 1626 1635 1642 1651 1662 1671 1686 1692 1691 1681 1666 1647 1634 1626 1620 1617 1619 1622 1618 1612 1605 1600 1595 1588 1587 1592 1594 1599 1607 1613 1619 1627 1635 1649 1661 1665 1667 1666 1658 1649 1644 1640 1636 1632 1629 1629 1632 1634 1639 1642 1645 1650 1653 1654 1650 1651 1649 1646 1641 1635 1636 1639 1646 1648 1650 1654 1653 1655 1652 1653 1653 1652 1650 1645 1646 1643 1643 1645 1649 1651 1655 1659 1657 1658 1656 1656 1655 1654 1653 1657 1660 1667 1673 1674 1677 1685 1686 1685 1680 1680 1678 1677 1682 1683 1681 1683 1684 1684 1683 1682 1682 1679 1678 1678 1674 1669 1664 1659 1656 1649 1639 1631 1625 1619 1614 1607 1601 1594 1588 1585 1580 1573 1575 1579 1576 1569 1572 1582 1588 1591 1590 1586 1583 1581 1580 1580 1578 1582 1590 1586 1586 1591">
+    <div class="ascent-stage">
+      <div class="ascent-backdrop">
+        <img src="assets/img/posters/gereshaska-wide-day.webp?v=7cdf0e66" alt="" loading="lazy" class="ascent-poster is-wide-day">
+        <img src="assets/img/posters/gereshaska-wide-night.webp?v=c6b4066e" alt="" loading="lazy" class="ascent-poster is-wide-night">
+        <img src="assets/img/posters/gereshaska-tall-day.webp?v=709cfac2" alt="" loading="lazy" class="ascent-poster is-tall-day">
+        <img src="assets/img/posters/gereshaska-tall-night.webp?v=f327566b" alt="" loading="lazy" class="ascent-poster is-tall-night">
+        <canvas class="ascent-canvas" data-ascent-canvas aria-hidden="true"></canvas>
+      </div>
+      
+      <ol class="ascent-panels">
+        <li class="ascent-panel ascent-intro" data-ascent-panel data-from="-1">
+          <nav aria-label="Хлібні крихти">
+            <ol class="flex flex-wrap items-center gap-2 text-sm text-white/85">
+              <li><a href="routes.html" class="hover:underline">Маршрути</a></li>
+              <li aria-hidden="true">—</li>
+              <li><a id="crumb-region" href="regions.html#svydovets" class="hover:underline">Свидовець</a></li>
+              <li aria-hidden="true">—</li>
+              <li id="crumb-route" aria-current="page">Озеро Герешаска</li>
+            </ol>
+          </nav>
+          <p class="mt-4"><span id="route-badge" class="badge badge-medium">…</span></p>
+          <h1 id="route-title" class="title-xl mt-3 max-w-3xl text-white">Озеро Герешаска</h1>
+          <p id="route-subtitle" class="ascent-text min-h-[1.75rem]">Свидовець · льодовикове озеро</p>
+          <p class="ascent-hint">Гортай, щоб пройти маршрут</p>
+          <p class="ascent-skip"><a href="#route-content" class="btn-outline-light">Одразу до деталей</a></p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.02">
+          <p class="ascent-kicker">1272 м</p>
+          <h2 class="ascent-title">Драгобрат</h2>
+          <p class="ascent-text">Старт маршруту. До мети й назад — 23 км.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.085">
+          <p class="ascent-kicker">1420 м</p>
+          <h2 class="ascent-title">Полонина</h2>
+          <p class="ascent-text">Ліс закінчується, далі — відкриті гірські луки.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.25" data-at="0.295" data-to="0.345">
+          <p class="ascent-kicker">1881 м</p>
+          <h2 class="ascent-title">Близниця</h2>
+          <p class="ascent-text">Найвища вершина Свидовця. Навколо — широкі полонини.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.91" data-at="1">
+          <p class="ascent-kicker">1591 м</p>
+          <h2 class="ascent-title">Озеро Герешаска</h2>
+          <p class="ascent-text">Льодовикове озеро під горою Догяска.</p>
+        </li>
+      </ol>
+      <p class="ascent-meter" aria-hidden="true"><span data-ascent-height>1272</span><small>м</small></p>
+      <nav class="ascent-rail" aria-label="Зупинки маршруту">
+        <button type="button" data-ascent-go="4">Озеро Герешаска</button>
+        <button type="button" data-ascent-go="3">Близниця</button>
+        <button type="button" data-ascent-go="2">Полонина</button>
+        <button type="button" data-ascent-go="1">Драгобрат</button>
       </nav>
-      <p class="mt-4"><span id="route-badge" class="badge badge-medium">…</span></p>
-      <h1 id="route-title" class="title-xl mt-3 text-white">Озеро Герешаска</h1>
-      <p id="route-subtitle" class="mt-3 min-h-[1.75rem] max-w-2xl text-lg text-white/90">Свидовець · льодовикове озеро</p>
     </div>
   </section>
 
-  <div id="route-content">
+  <div id="route-content" class="scroll-mt-24">
     <!-- Ключові цифри -->
     <section class="container-site -mt-0 pt-8" aria-label="Коротко про маршрут">
       <!-- Заготовка тієї ж висоти, що й готові цифри: поки вантажиться data.json, сторінка не «стрибає» -->
@@ -381,6 +420,7 @@
       </div>
       <div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-sm text-heading sm:flex-row sm:justify-between">
         <p class="footer-note">© <span data-year>2026</span> Карпатський шлях. Всі права захищено.</p>
+        <p class="footer-note">Дані 3D-карт: <a class="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a class="underline underline-offset-2" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>, <a class="underline underline-offset-2" href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover</a></p>
         <p class="footer-note">Навчальний проєкт · ціни в конструкторі орієнтовні</p>
       </div>
     </div>

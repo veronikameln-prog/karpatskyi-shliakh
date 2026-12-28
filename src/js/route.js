@@ -5,6 +5,7 @@ import { createMap, addPin } from './map.js';
 import { t, tf } from './i18n.js';
 import { initReviews } from './reviews.js';
 import { initRelief } from './relief.js';
+import { initAscent } from './ascent.js';
 
 const MONTHS = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
 const MONTHS_FROM = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
@@ -78,8 +79,6 @@ function render(route, data) {
   document.title = `${route.name} — маршрут | Карпатський шлях`;
   document.querySelector('meta[name="description"]')?.setAttribute('content', route.description);
 
-  const hero = $('route-hero');
-  setPhoto(hero, route.hero || route.image || region.image);
   $('crumb-region').textContent = region.name || '';
   $('crumb-region').href = `regions.html#${route.region}`;
   $('crumb-route').textContent = route.name;
@@ -198,4 +197,5 @@ async function init() {
   }
 }
 
+initAscent();
 init();

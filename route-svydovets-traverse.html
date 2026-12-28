@@ -150,27 +150,66 @@
 
 <main id="main" data-route="svydovets-traverse" aria-busy="true">
   <!-- Шаблон: збірка робить із нього route-<id>.html для кожного маршруту; решту даних малює route.js -->
-  <section class="relative isolate -mt-20 flex min-h-[82svh] items-end overflow-hidden bg-[#163428]" aria-labelledby="route-title">
-    <img id="route-hero" src="assets/img/photos/route-svydovets-traverse-hero.webp" srcset="assets/img/photos/route-svydovets-traverse-hero-sm.webp 720w, assets/img/photos/route-svydovets-traverse-hero-md.webp 1080w, assets/img/photos/route-svydovets-traverse-hero.webp 1600w" sizes="100vw" alt="" width="1920" height="1280" fetchpriority="high" class="photo-drift absolute inset-0 -z-10 h-full w-full object-cover object-[50%_35%]">
-    
-    <div class="photo-shade absolute inset-0 -z-10"></div>
-    <div class="container-site pb-10 pt-32 text-white">
-      <nav aria-label="Хлібні крихти">
-        <ol class="flex flex-wrap items-center gap-2 text-sm text-white/85">
-          <li><a href="routes.html" class="hover:underline">Маршрути</a></li>
-          <li aria-hidden="true">—</li>
-          <li><a id="crumb-region" href="regions.html#svydovets" class="hover:underline">Свидовець</a></li>
-          <li aria-hidden="true">—</li>
-          <li id="crumb-route" aria-current="page">Траверс Свидовця</li>
-        </ol>
+  <!-- Прокрутка веде стежкою маршруту (ascent.js + ascent-scene.js). Без 3D — фото й зупинки списком -->
+  <section class="ascent ascent-route" aria-labelledby="route-title" data-ascent="svydovets-traverse" data-ascent-profile="662 656 652 653 652 648 649 646 650 648 647 644 645 643 640 640 644 672 696 705 695 704 712 733 755 784 820 864 897 923 960 1000 1021 1038 1037 1053 1054 1049 1048 1040 1051 1063 1061 1056 1052 1040 1036 1036 1042 1049 1054 1077 1074 1079 1074 1072 1085 1077 1078 1080 1090 1094 1100 1101 1091 1094 1124 1141 1172 1190 1212 1223 1239 1262 1282 1308 1323 1350 1369 1387 1405 1445 1468 1491 1539 1541 1575 1620 1660 1694 1732 1752 1741 1744 1782 1780 1793 1844 1896 1881 1898 1854 1800 1775 1789 1750 1741 1750 1738 1699 1665 1626 1584 1543 1546 1554 1547 1560 1593 1630 1664 1692 1638 1617 1612 1589 1597 1619 1658 1663 1640 1628 1640 1653 1649 1636 1648 1654 1651 1645 1648 1657 1657 1656 1674 1683 1678 1680 1683 1677 1667 1676 1691 1699 1701 1708 1715 1718 1734 1751 1705 1677 1645 1629 1650 1632 1629 1637 1639 1627 1618 1604 1600 1608 1616 1623 1629 1631 1642 1658 1664 1667 1660 1661 1655 1641 1630 1615 1594 1573 1567 1571 1568 1569 1565 1553 1545 1573 1584 1588 1595 1608 1611 1589 1595 1585 1572 1568 1561 1583 1598 1603 1607 1606 1584 1563 1555 1533 1530 1534 1546 1535 1552 1566 1617 1629 1598 1539 1509 1487 1462 1439 1436 1439 1450 1421 1398 1368 1327 1320 1318 1327 1333 1322 1314 1316 1320 1306 1304 1304 1252 1237 1226 1273 1282 1271 1289 1282 1273 1275 1295 1300 1299 1295 1284 1289 1285 1292 1287 1298 1286 1269 1280 1277 1261 1254 1255 1238 1203 1179 1162 1163 1145 1109 1103 1084 1055 1027 1002 951 929 892 861 829 804 785 751 718 677 638 592 558 543 540 533 530 537 532 525 523 526 531 527 524 527 543 575 595 629 663">
+    <div class="ascent-stage">
+      <div class="ascent-backdrop">
+        <img src="assets/img/posters/svydovets-traverse-wide-day.webp?v=57a3435f" alt="" loading="lazy" class="ascent-poster is-wide-day">
+        <img src="assets/img/posters/svydovets-traverse-wide-night.webp?v=369e9f77" alt="" loading="lazy" class="ascent-poster is-wide-night">
+        <img src="assets/img/posters/svydovets-traverse-tall-day.webp?v=d9cc0f47" alt="" loading="lazy" class="ascent-poster is-tall-day">
+        <img src="assets/img/posters/svydovets-traverse-tall-night.webp?v=e4900ca4" alt="" loading="lazy" class="ascent-poster is-tall-night">
+        <canvas class="ascent-canvas" data-ascent-canvas aria-hidden="true"></canvas>
+      </div>
+      
+      <ol class="ascent-panels">
+        <li class="ascent-panel ascent-intro" data-ascent-panel data-from="-1">
+          <nav aria-label="Хлібні крихти">
+            <ol class="flex flex-wrap items-center gap-2 text-sm text-white/85">
+              <li><a href="routes.html" class="hover:underline">Маршрути</a></li>
+              <li aria-hidden="true">—</li>
+              <li><a id="crumb-region" href="regions.html#svydovets" class="hover:underline">Свидовець</a></li>
+              <li aria-hidden="true">—</li>
+              <li id="crumb-route" aria-current="page">Траверс Свидовця</li>
+            </ol>
+          </nav>
+          <p class="mt-4"><span id="route-badge" class="badge badge-medium">…</span></p>
+          <h1 id="route-title" class="title-xl mt-3 max-w-3xl text-white">Траверс Свидовця</h1>
+          <p id="route-subtitle" class="ascent-text min-h-[1.75rem]">Свидовець · кілька льодовикових озер</p>
+          <p class="ascent-hint">Гортай, щоб пройти маршрут</p>
+          <p class="ascent-skip"><a href="#route-content" class="btn-outline-light">Одразу до деталей</a></p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.02">
+          <p class="ascent-kicker">662 м</p>
+          <h2 class="ascent-title">Ясіня</h2>
+          <p class="ascent-text">Старт маршруту. Увесь перехід — 54 км.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.102">
+          <p class="ascent-kicker">1021 м</p>
+          <h2 class="ascent-title">Ліс</h2>
+          <p class="ascent-text">Майже весь підйом стежка веде лісом.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.265" data-at="0.31" data-to="0.36">
+          <p class="ascent-kicker">1881 м</p>
+          <h2 class="ascent-title">Близниця</h2>
+          <p class="ascent-text">Найвища вершина Свидовця. Навколо — широкі полонини.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.91" data-at="1">
+          <p class="ascent-kicker">663 м</p>
+          <h2 class="ascent-title">Усть-Чорна</h2>
+          <p class="ascent-text">Тут маршрут закінчується.</p>
+        </li>
+      </ol>
+      <p class="ascent-meter" aria-hidden="true"><span data-ascent-height>662</span><small>м</small></p>
+      <nav class="ascent-rail" aria-label="Зупинки маршруту">
+        <button type="button" data-ascent-go="4">Усть-Чорна</button>
+        <button type="button" data-ascent-go="3">Близниця</button>
+        <button type="button" data-ascent-go="2">Ліс</button>
+        <button type="button" data-ascent-go="1">Ясіня</button>
       </nav>
-      <p class="mt-4"><span id="route-badge" class="badge badge-medium">…</span></p>
-      <h1 id="route-title" class="title-xl mt-3 text-white">Траверс Свидовця</h1>
-      <p id="route-subtitle" class="mt-3 min-h-[1.75rem] max-w-2xl text-lg text-white/90">Свидовець · кілька льодовикових озер</p>
     </div>
   </section>
 
-  <div id="route-content">
+  <div id="route-content" class="scroll-mt-24">
     <!-- Ключові цифри -->
     <section class="container-site -mt-0 pt-8" aria-label="Коротко про маршрут">
       <!-- Заготовка тієї ж висоти, що й готові цифри: поки вантажиться data.json, сторінка не «стрибає» -->
@@ -381,6 +420,7 @@
       </div>
       <div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-sm text-heading sm:flex-row sm:justify-between">
         <p class="footer-note">© <span data-year>2026</span> Карпатський шлях. Всі права захищено.</p>
+        <p class="footer-note">Дані 3D-карт: <a class="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a class="underline underline-offset-2" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>, <a class="underline underline-offset-2" href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover</a></p>
         <p class="footer-note">Навчальний проєкт · ціни в конструкторі орієнтовні</p>
       </div>
     </div>

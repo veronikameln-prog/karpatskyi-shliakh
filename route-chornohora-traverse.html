@@ -150,27 +150,84 @@
 
 <main id="main" data-route="chornohora-traverse" aria-busy="true">
   <!-- Шаблон: збірка робить із нього route-<id>.html для кожного маршруту; решту даних малює route.js -->
-  <section class="relative isolate -mt-20 flex min-h-[82svh] items-end overflow-hidden bg-[#163428]" aria-labelledby="route-title">
-    <img id="route-hero" src="assets/img/photos/route-chornohora-traverse-hero.webp" srcset="assets/img/photos/route-chornohora-traverse-hero-sm.webp 720w, assets/img/photos/route-chornohora-traverse-hero-md.webp 1080w, assets/img/photos/route-chornohora-traverse-hero.webp 1600w" sizes="100vw" alt="" width="1920" height="1280" fetchpriority="high" class="photo-drift absolute inset-0 -z-10 h-full w-full object-cover object-[50%_35%]">
-    
-    <div class="photo-shade absolute inset-0 -z-10"></div>
-    <div class="container-site pb-10 pt-32 text-white">
-      <nav aria-label="Хлібні крихти">
-        <ol class="flex flex-wrap items-center gap-2 text-sm text-white/85">
-          <li><a href="routes.html" class="hover:underline">Маршрути</a></li>
-          <li aria-hidden="true">—</li>
-          <li><a id="crumb-region" href="regions.html#chornohora" class="hover:underline">Чорногора</a></li>
-          <li aria-hidden="true">—</li>
-          <li id="crumb-route" aria-current="page">Траверс Чорногори</li>
-        </ol>
+  <!-- Прокрутка веде стежкою маршруту (ascent.js + ascent-scene.js). Без 3D — фото й зупинки списком -->
+  <section class="ascent ascent-route" aria-labelledby="route-title" data-ascent="chornohora-traverse" data-ascent-profile="762 782 798 808 796 783 767 754 723 720 722 721 720 726 726 729 730 734 736 738 734 735 735 734 733 738 741 744 741 743 747 748 750 756 759 764 771 775 772 782 783 786 783 791 794 799 807 817 820 822 831 824 826 822 827 838 838 852 852 860 866 860 863 868 868 884 892 889 892 904 913 909 920 923 934 945 967 980 999 1015 1026 1041 1049 1059 1064 1080 1112 1147 1202 1240 1279 1296 1310 1314 1326 1368 1408 1445 1478 1513 1529 1538 1552 1576 1626 1713 1792 1858 1928 1995 2020 1956 1884 1813 1746 1651 1590 1560 1547 1535 1534 1537 1537 1537 1539 1539 1536 1533 1523 1514 1512 1527 1547 1562 1568 1565 1557 1535 1540 1567 1589 1605 1627 1654 1681 1708 1733 1755 1775 1813 1850 1901 1977 2033 2061 2034 1969 1900 1845 1833 1823 1831 1864 1895 1870 1822 1775 1756 1763 1780 1803 1761 1724 1723 1719 1736 1773 1822 1815 1809 1833 1838 1843 1854 1892 1933 1900 1825 1784 1790 1793 1819 1853 1885 1885 1883 1895 1899 1893 1914 1930 1933 1951 1955 1949 1951 1940 1913 1920 1929 1942 1938 1946 1955 1954 1967 1967 1938 1920 1908 1908 1908 1901 1901 1906 1896 1895 1888 1869 1873 1865 1853 1816 1800 1814 1831 1849 1868 1859 1849 1835 1815 1799 1819 1822 1840 1822 1802 1804 1811 1812 1824 1840 1839 1860 1864 1885 1905 1931 1963 2028 2012 1948 1918 1893 1877 1856 1853 1847 1830 1822 1823 1839 1825 1797 1770 1756 1763 1797 1821 1846 1848 1860 1870 1873 1821 1757 1706 1662 1635 1631 1623 1572 1489 1433 1374 1334 1290 1232 1189 1163 1144 1112 1083 1063 1024 1002 987 958 955 927 908 888 847 821 816 835 853 865 872">
+    <div class="ascent-stage">
+      <div class="ascent-backdrop">
+        <img src="assets/img/posters/chornohora-traverse-wide-day.webp?v=f1ebdd12" alt="" loading="lazy" class="ascent-poster is-wide-day">
+        <img src="assets/img/posters/chornohora-traverse-wide-night.webp?v=ebf6a097" alt="" loading="lazy" class="ascent-poster is-wide-night">
+        <img src="assets/img/posters/chornohora-traverse-tall-day.webp?v=5882254a" alt="" loading="lazy" class="ascent-poster is-tall-day">
+        <img src="assets/img/posters/chornohora-traverse-tall-night.webp?v=3c82835d" alt="" loading="lazy" class="ascent-poster is-tall-night">
+        <canvas class="ascent-canvas" data-ascent-canvas aria-hidden="true"></canvas>
+      </div>
+      
+      <ol class="ascent-panels">
+        <li class="ascent-panel ascent-intro" data-ascent-panel data-from="-1">
+          <nav aria-label="Хлібні крихти">
+            <ol class="flex flex-wrap items-center gap-2 text-sm text-white/85">
+              <li><a href="routes.html" class="hover:underline">Маршрути</a></li>
+              <li aria-hidden="true">—</li>
+              <li><a id="crumb-region" href="regions.html#chornohora" class="hover:underline">Чорногора</a></li>
+              <li aria-hidden="true">—</li>
+              <li id="crumb-route" aria-current="page">Траверс Чорногори</li>
+            </ol>
+          </nav>
+          <p class="mt-4"><span id="route-badge" class="badge badge-medium">…</span></p>
+          <h1 id="route-title" class="title-xl mt-3 max-w-3xl text-white">Траверс Чорногори</h1>
+          <p id="route-subtitle" class="ascent-text min-h-[1.75rem]">Чорногора · шість двотисячників</p>
+          <p class="ascent-hint">Гортай, щоб пройти маршрут</p>
+          <p class="ascent-skip"><a href="#route-content" class="btn-outline-light">Одразу до деталей</a></p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.02">
+          <p class="ascent-kicker">762 м</p>
+          <h2 class="ascent-title">Лазещина</h2>
+          <p class="ascent-text">Старт маршруту. Увесь перехід — 54 км.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.124">
+          <p class="ascent-kicker">783 м</p>
+          <h2 class="ascent-title">Ліс</h2>
+          <p class="ascent-text">Майже весь підйом стежка веде лісом.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.3" data-at="0.345" data-to="0.395">
+          <p class="ascent-kicker">2020 м</p>
+          <h2 class="ascent-title">Петрос</h2>
+          <p class="ascent-text">Окремий крутий масив на захід від Говерли. Між ними — глибоке сідло.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.438" data-at="0.483">
+          <p class="ascent-kicker">2061 м</p>
+          <h2 class="ascent-title">Говерла</h2>
+          <p class="ascent-text">Найвища точка України. У ясну погоду видно весь Чорногірський хребет.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.535" data-at="0.58" data-to="0.63">
+          <p class="ascent-kicker">1933 м</p>
+          <h2 class="ascent-title">Туркул</h2>
+          <p class="ascent-text">Під вершиною лежить озеро Несамовите, одне з найвищих у Карпатах.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.77" data-at="0.815" data-to="0.865">
+          <p class="ascent-kicker">2028 м</p>
+          <h2 class="ascent-title">Піп Іван</h2>
+          <p class="ascent-text">На вершині стоять кам'яні стіни обсерваторії «Білий слон», збудованої 1938 року.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.91" data-at="1">
+          <p class="ascent-kicker">872 м</p>
+          <h2 class="ascent-title">Дземброня</h2>
+          <p class="ascent-text">Тут маршрут закінчується.</p>
+        </li>
+      </ol>
+      <p class="ascent-meter" aria-hidden="true"><span data-ascent-height>762</span><small>м</small></p>
+      <nav class="ascent-rail" aria-label="Зупинки маршруту">
+        <button type="button" data-ascent-go="7">Дземброня</button>
+        <button type="button" data-ascent-go="6">Піп Іван</button>
+        <button type="button" data-ascent-go="5">Туркул</button>
+        <button type="button" data-ascent-go="4">Говерла</button>
+        <button type="button" data-ascent-go="3">Петрос</button>
+        <button type="button" data-ascent-go="2">Ліс</button>
+        <button type="button" data-ascent-go="1">Лазещина</button>
       </nav>
-      <p class="mt-4"><span id="route-badge" class="badge badge-medium">…</span></p>
-      <h1 id="route-title" class="title-xl mt-3 text-white">Траверс Чорногори</h1>
-      <p id="route-subtitle" class="mt-3 min-h-[1.75rem] max-w-2xl text-lg text-white/90">Чорногора · шість двотисячників</p>
     </div>
   </section>
 
-  <div id="route-content">
+  <div id="route-content" class="scroll-mt-24">
     <!-- Ключові цифри -->
     <section class="container-site -mt-0 pt-8" aria-label="Коротко про маршрут">
       <!-- Заготовка тієї ж висоти, що й готові цифри: поки вантажиться data.json, сторінка не «стрибає» -->
@@ -381,6 +438,7 @@
       </div>
       <div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-sm text-heading sm:flex-row sm:justify-between">
         <p class="footer-note">© <span data-year>2026</span> Карпатський шлях. Всі права захищено.</p>
+        <p class="footer-note">Дані 3D-карт: <a class="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a class="underline underline-offset-2" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>, <a class="underline underline-offset-2" href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover</a></p>
         <p class="footer-note">Навчальний проєкт · ціни в конструкторі орієнтовні</p>
       </div>
     </div>
