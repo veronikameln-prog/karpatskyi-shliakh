@@ -20,13 +20,14 @@ const TABS = {
 };
 const DIFFICULTY = { easy: 'легкий', medium: 'середній', hard: 'складний' };
 const STAY = { tent: 'намет', hut: 'колиба', hotel: 'готель' };
+const PAGE_SIZE = 20;
 const EXTRAS = { guide: 'гід', rent: 'прокат', transfer: 'трансфер' };
 
 let token = null;
 let role = null;
 let tab = 'reviews';
 let status = TABS.reviews.initial;
-let page = 1;
+let loadId = 0; // номер останнього запиту списку: відповідь на попередній ігноруємо
 let query = ''; // пошук у вкладці «Користувачі»
 
 function readToken() {
@@ -53,7 +54,8 @@ function handleError(error) {
     logout(error.message);
     return;
   }
-  $('admin-status').textContent = error.message;
+  // Поки панель закрита, її рядок стану не видно — пишемо біля форми входу
+  $($('admin-panel').hidden ? 'login-error' : 'admin-status').textContent = error.message;
 }
 
 // ---------- Вхід і вихід ----------
@@ -140,30 +142,38 @@ function renderFilter(counts = {}) {
 // ---------- Список ----------
 
 async function load(reset = false) {
-  if (reset) page = 1;
+  const id = ++loadId;
   const list = $('admin-list');
+  // Оброблені записи зникають зі списку й зсувають сторінки, тож рахуємо від того, що є на екрані
+  const shown = reset ? 0 : list.children.length;
+  const page = Math.floor(shown / PAGE_SIZE) + 1;
   const more = $('admin-more');
   more.disabled = true;
   $('admin-status').textContent = reset ? 'Завантажуємо…' : '';
   try {
     const filter = TABS[tab].statuses ? `status=${status}&` : query ? `q=${encodeURIComponent(query)}&` : '';
-    const result = await call(`${TABS[tab].path}?${filter}page=${page}&pageSize=20`);
+    const result = await call(`${TABS[tab].path}?${filter}page=${page}&pageSize=${PAGE_SIZE}`);
+    if (id !== loadId) return;
     const render = { reviews: reviewItem, requests: requestItem, messages: messageItem, users: userItem }[tab];
     if (reset) list.replaceChildren();
-    list.append(...result.items.map(render));
+    list.append(...result.items.slice(shown % PAGE_SIZE).map(render));
     renderFilter(result.counts);
     $('admin-status').textContent = result.total ? '' : TABS[tab].empty;
     more.hidden = page >= result.totalPages;
-    page += 1;
   } catch (error) {
+    if (id !== loadId) return;
+    if (reset) {
+      list.replaceChildren(); // не лишаємо під новою вкладкою записи попередньої
+      more.hidden = true;
+    }
     handleError(error);
   } finally {
-    more.disabled = false;
+    if (id === loadId) more.disabled = false;
   }
 }
 
 function itemShell(title, meta) {
-  const li = el('li', 'card p-5');
+  const li = el('li', 'card p-5 [overflow-wrap:anywhere]');
   const head = el('div', 'flex flex-wrap items-baseline justify-between gap-2');
   head.append(el('p', 'font-semibold text-heading', title), el('p', 'text-xs text-muted', meta));
   li.append(head);
@@ -187,9 +197,11 @@ async function change(path, body, li, method = 'PATCH') {
     li.remove();
     refreshBadges();
     if (!$('admin-list').children.length) load(true);
+    return true;
   } catch (error) {
     li.querySelectorAll('button, select').forEach((control) => (control.disabled = false));
     handleError(error);
+    return false;
   }
 }
 
@@ -236,7 +248,9 @@ function statusSelect(item, path, li) {
     select.append(option);
   }
   select.disabled = role === 'demo';
-  select.addEventListener('change', () => change(path, { status: select.value }, li));
+  select.addEventListener('change', async () => {
+    if (!(await change(path, { status: select.value }, li))) select.value = item.status;
+  });
   label.append(select);
   return label;
 }

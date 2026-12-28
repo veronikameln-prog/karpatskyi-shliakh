@@ -54,3 +54,46 @@ test('демо-вхід: у картці користувача кнопки «�
     await request.delete(`${API}/api/me`, { data: { password: user.password }, headers: { Authorization: `Bearer ${token}` } });
   }
 });
+
+test('адмінка: «Показати ще» не губить записів після модерації, пізня відповідь не лягає в чужу вкладку', async ({ page }) => {
+  let reviews = Array.from({ length: 30 }, (_, i) => ({ id: i + 1, name: `Відгук${i + 1}`, rating: 5, route: 'hoverla', routeName: 'Говерла', text: 'Текст', status: 'pending', createdAt: '2026-12-20T10:00:00Z' }));
+  let delay = 0;
+  await page.addInitScript(() => sessionStorage.setItem('ks-admin-token', 'test'));
+  await page.route('**/api/admin/**', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    if (url.pathname.endsWith('/summary')) return route.fulfill({ headers, json: { role: 'admin', pendingReviews: reviews.length, newRequests: 0, newMessages: 0, users: 0 } });
+    if (request.method() === 'PATCH') {
+      reviews = reviews.filter((review) => !url.pathname.endsWith(`/${review.id}`));
+      return route.fulfill({ headers, json: {} });
+    }
+    const all = url.pathname.endsWith('/reviews') ? reviews : [];
+    const start = (Number(url.searchParams.get('page')) - 1) * 20;
+    if (all.length && delay) await new Promise((resolve) => setTimeout(resolve, delay));
+    return route.fulfill({ headers, json: { items: all.slice(start, start + 20), total: all.length, totalPages: Math.ceil(all.length / 20), counts: {} } });
+  });
+
+  await page.goto('admin.html');
+  const items = page.locator('#admin-list > li');
+  await expect(items).toHaveCount(20);
+  for (const left of [19, 18, 17]) {
+    await items.first().getByRole('button', { name: 'Опублікувати' }).click();
+    await expect(items).toHaveCount(left);
+  }
+  const more = page.getByRole('button', { name: 'Показати ще' });
+  await more.click();
+  await expect(items).toHaveCount(20);
+  await more.click();
+  await expect(items).toHaveCount(27);
+  await expect(more).toBeHidden();
+  expect(new Set(await items.allTextContents()).size).toBe(27);
+
+  delay = 700;
+  await page.getByRole('tab', { name: 'Відгуки' }).click();
+  await page.getByRole('tab', { name: 'Повідомлення' }).click();
+  await expect(page.getByText('Повідомлень тут немає.')).toBeVisible();
+  await page.waitForTimeout(1000); // запізніла відповідь «Відгуків» уже прийшла
+  await expect(items).toHaveCount(0);
+});
