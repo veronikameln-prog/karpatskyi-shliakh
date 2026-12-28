@@ -156,3 +156,18 @@ test('посилання #reviews веде до відгуків, порожня
   await page.locator('#review-form [type="submit"]').click();
   await expect(page.locator('#review-form [name="rating"]').first()).toBeFocused();
 });
+
+test('скрипти не завантажились: форми не кладуть пароль і контакти в адресу сторінки', async ({ page }) => {
+  await page.route('**/src/js/**', (route) => route.abort());
+  for (const [url, id] of [['account.html', 'login-form'], ['admin.html', 'login-form'], ['about.html', 'contact-form'], ['route-hoverla.html', 'review-form']]) {
+    await page.goto(url);
+    const before = page.url();
+    await page.locator(`#${id}`).evaluate((form) => {
+      form.querySelector('input:not([type="radio"], [type="checkbox"])').value = 'secret';
+      form.requestSubmit();
+    });
+    await page.waitForTimeout(300);
+    expect(page.url(), url).toBe(before);
+    expect(await page.locator(`#${id} input:not([type="radio"], [type="checkbox"])`).first().inputValue()).toBe('secret');
+  }
+});

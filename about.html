@@ -80,6 +80,8 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти до змісту</a>
+  <!-- Дані сторінок підставляють скрипти: без них «Завантажуємо…» висіло б без пояснення -->
+  <noscript><p class="fixed inset-x-0 bottom-0 z-50 bg-[#14261d] px-4 py-3 text-center text-sm font-semibold text-white">Щоб працювали пошук, карти, форми й конструктор, увімкни JavaScript у браузері.</p></noscript>
 
   <!-- Шапка-«капсула»: плаває над сторінкою, на головній — поверх фото героя -->
   <header class="sticky top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
@@ -221,7 +223,7 @@
       </p>
     </div>
 
-    <form id="contact-form" class="card relative p-6 md:p-8" novalidate aria-labelledby="contact-title">
+    <form id="contact-form" method="dialog" class="card relative p-6 md:p-8" novalidate aria-labelledby="contact-title">
       <h2 id="contact-title" class="text-3xl">Напиши нам</h2>
       <div class="mt-6 grid gap-x-5 sm:grid-cols-2">
         <div>
@@ -242,7 +244,7 @@
       </div>
       <div>
         <label for="c-message" class="field-label">Повідомлення</label>
-        <textarea id="c-message" name="message" rows="4" class="field resize-y" placeholder="Ваше повідомлення…" maxlength="1000" aria-describedby="c-message-count c-message-error" required></textarea>
+        <textarea id="c-message" name="message" rows="4" class="field resize-y" placeholder="Твоє повідомлення…" maxlength="1000" aria-describedby="c-message-count c-message-error" required></textarea>
         <div class="flex justify-between gap-4">
           <p id="c-message-error" class="field-error" aria-live="polite"></p>
           <p id="c-message-count" class="mt-1.5 shrink-0 text-xs text-muted">0 / 1000</p>

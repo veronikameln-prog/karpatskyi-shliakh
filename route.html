@@ -83,6 +83,8 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти до змісту</a>
+  <!-- Дані сторінок підставляють скрипти: без них «Завантажуємо…» висіло б без пояснення -->
+  <noscript><p class="fixed inset-x-0 bottom-0 z-50 bg-[#14261d] px-4 py-3 text-center text-sm font-semibold text-white">Щоб працювали пошук, карти, форми й конструктор, увімкни JavaScript у браузері.</p></noscript>
 
   <!-- Шапка-«капсула»: плаває над сторінкою, на головній — поверх фото героя -->
   <header class="sticky top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
@@ -303,7 +305,7 @@
           <button id="reviews-more" type="button" class="btn-ghost btn-sm mt-4" hidden>Показати ще</button>
         </div>
 
-        <form id="review-form" class="no-print card relative h-fit p-6" novalidate aria-labelledby="review-form-title">
+        <form id="review-form" method="dialog" class="no-print card relative h-fit p-6" novalidate aria-labelledby="review-form-title">
           <h3 id="review-form-title" class="font-sans text-xl font-bold text-heading">Поділися враженнями від маршруту</h3>
           <p class="mt-1 text-sm text-muted">Відгук з'явиться після перевірки модератором.</p>
           <fieldset class="mt-5">

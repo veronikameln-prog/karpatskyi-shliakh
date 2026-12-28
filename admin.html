@@ -81,6 +81,8 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти до змісту</a>
+  <!-- Дані сторінок підставляють скрипти: без них «Завантажуємо…» висіло б без пояснення -->
+  <noscript><p class="fixed inset-x-0 bottom-0 z-50 bg-[#14261d] px-4 py-3 text-center text-sm font-semibold text-white">Щоб працювали пошук, карти, форми й конструктор, увімкни JavaScript у браузері.</p></noscript>
 
   <!-- Шапка-«капсула»: плаває над сторінкою, на головній — поверх фото героя -->
   <header class="sticky top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
@@ -167,7 +169,7 @@
 
     <!-- Вхід -->
     <div id="admin-login" class="mt-8 max-w-md">
-      <form id="login-form" class="card p-6 md:p-8" novalidate>
+      <form id="login-form" method="dialog" class="card p-6 md:p-8" novalidate>
         <label for="a-password" class="field-label">Пароль адміністратора</label>
         <input id="a-password" name="password" type="password" class="field" autocomplete="current-password" required>
         <p id="login-error" class="field-error" aria-live="polite"></p>

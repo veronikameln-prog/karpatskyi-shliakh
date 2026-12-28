@@ -67,7 +67,7 @@ script: form.js
       </p>
     </div>
 
-    <form id="contact-form" class="card relative p-6 md:p-8" novalidate aria-labelledby="contact-title">
+    <form id="contact-form" method="dialog" class="card relative p-6 md:p-8" novalidate aria-labelledby="contact-title">
       <h2 id="contact-title" class="text-3xl">Напиши нам</h2>
       <div class="mt-6 grid gap-x-5 sm:grid-cols-2">
         <div>
@@ -88,7 +88,7 @@ script: form.js
       </div>
       <div>
         <label for="c-message" class="field-label">Повідомлення</label>
-        <textarea id="c-message" name="message" rows="4" class="field resize-y" placeholder="Ваше повідомлення…" maxlength="1000" aria-describedby="c-message-count c-message-error" required></textarea>
+        <textarea id="c-message" name="message" rows="4" class="field resize-y" placeholder="Твоє повідомлення…" maxlength="1000" aria-describedby="c-message-count c-message-error" required></textarea>
         <div class="flex justify-between gap-4">
           <p id="c-message-error" class="field-error" aria-live="polite"></p>
           <p id="c-message-count" class="mt-1.5 shrink-0 text-xs text-muted">0 / 1000</p>
