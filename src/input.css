@@ -700,8 +700,11 @@
   html:not(.dark) .ascent-poster.is-tall-day,
   .dark .ascent-poster.is-tall-night { display: block; }
 }
+/* Розмиття без світлої облямівки по краях */
+.ascent-poster.is-tiny { filter: blur(18px); transform: scale(1.08); }
 .ascent-canvas { opacity: 0; transition: opacity 0.5s ease; }
 .has-scene .ascent-canvas { opacity: 1; }
+.has-scene .ascent-poster { visibility: hidden; transition: visibility 0s 0.6s; } /* під сценою їх уже не видно */
 /* Тінь під текстом: білі літери читаються і над туманом, і над полониною */
 .ascent-backdrop::after {
   content: '';
@@ -771,15 +774,15 @@
   visibility: hidden;
   pointer-events: none; /* поки панель згасає, вона не перехоплює кліки */
   transform: translateY(2.5rem);
-  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s 0.35s;
 }
+.is-ready .ascent-panel { transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s 0.35s; }
 .is-live .ascent-panel.is-active {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
   transform: none;
-  transition: opacity 0.7s ease 0.2s, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s, visibility 0s;
 }
+.is-ready .ascent-panel.is-active { transition: opacity 0.7s ease 0.2s, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s, visibility 0s; }
 .is-live .ascent-kicker { display: none; } /* висоту показує висотомір */
 .is-live .ascent-hint {
   display: flex;

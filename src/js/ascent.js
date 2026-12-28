@@ -48,6 +48,9 @@ export function initAscent() {
   window.addEventListener('scroll', () => showText(progress()), { passive: true });
   window.addEventListener('resize', () => showText(progress()));
   showText(progress());
+  // Плавні переходи вмикаємо після першої розкладки, інакше зайві написи згасали б просто поверх заголовка
+  section.getBoundingClientRect();
+  section.classList.add('is-ready');
 
   if (hasFastWebGL()) startScene(section, canvas, progress, id);
 }
@@ -68,16 +71,25 @@ async function startScene(section, canvas, progress, route) {
   new ResizeObserver(() => scene.resize()).observe(canvas);
   scene.resize();
 
-  let eased = progress();
+  // Читати розмітку в кожному кадрі дорого, тому місце прокрутки запам'ятовуємо
+  let goal = progress();
+  const update = () => { goal = progress(); };
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  let eased = goal;
   let frame = 0;
   let last = 0;
-  let slow = 0; // кадрів поспіль, повільніших за 30 на секунду
+  let pace = 1 / 60; // згладжений час кадру
+  let settled = 0; // коли востаннє міняли чіткість або сцена знову з'явилася на екрані
   function draw(now) {
     const step = Math.min(0.1, (now - last) / 1000);
-    slow = step > 0.036 ? slow + 1 : 0;
-    if (slow === 30) scene.lighten();
+    pace += (step - pace) * 0.05;
+    if (pace > 1 / 45 && now - settled > 700) {
+      scene.lighten();
+      settled = now;
+    }
     last = now;
-    eased += (progress() - eased) * (1 - Math.exp(-step * 6)); // камера плавно наздоганяє прокрутку
+    eased += (goal - eased) * (1 - Math.exp(-step * 4.5)); // камера плавно наздоганяє прокрутку
     scene.render(climbAt(eased), Math.min(1, eased / 0.1), now / 1000);
     section.classList.add('has-scene');
     frame = requestAnimationFrame(draw);
@@ -87,6 +99,7 @@ async function startScene(section, canvas, progress, route) {
     cancelAnimationFrame(frame);
     if (!entry.isIntersecting) return;
     last = performance.now();
+    settled = last;
     frame = requestAnimationFrame(draw);
   }).observe(section);
   canvas.addEventListener('webglcontextlost', () => section.classList.remove('has-scene'));
