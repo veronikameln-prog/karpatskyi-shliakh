@@ -2,21 +2,11 @@
 // Висоти лежать у data/relief (їх готує scripts/make-relief.mjs). Модель крутиться мишкою, пальцем або кнопками.
 import { hasFastWebGL } from './webgl.js';
 import { el } from './data.js';
+import { MARKS, UNMARKED } from './marks.js';
 
 const LIFT = 1.4; // у стільки разів збільшено висоту — про це сказано в підписі
 const WORLD = 100; // сторона моделі в одиницях сцени
 const KM_LAT = 111.32;
-// Колір маркування (з OpenStreetMap) → колір лінії й підпис у легенді
-const MARKS = {
-  red: ['#ff4b3e', 'Червоне маркування'],
-  blue: ['#3d8bff', 'Синє маркування'],
-  green: ['#35d46a', 'Зелене маркування'],
-  yellow: ['#ffd21f', 'Жовте маркування'],
-  orange: ['#ff9130', 'Помаранчеве маркування'],
-  purple: ['#b46bff', 'Фіолетове маркування'],
-  black: ['#111111', 'Чорне маркування'],
-};
-const UNMARKED = ['#ffffff', 'Дорога або стежка без маркування'];
 const kmText = (km) => `${km.toLocaleString('uk', { maximumFractionDigits: 1 })} км`;
 
 /** Точка на місцевості → частка моделі (0…1) із заходу на схід і з півночі на південь. */

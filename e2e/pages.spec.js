@@ -88,3 +88,23 @@ test('головна без руху: усі чотири пояси видно 
   await page.goto('index.html');
   for (const name of ['Заросляк', 'Ліс', 'Полонина', 'Вершина']) await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
 });
+
+test('маршрут: шкала веде до зупинок, висотомір іде за стежкою, а до деталей можна перейти одразу', async ({ page }) => {
+  await page.setViewportSize({ width: 1450, height: 800 });
+  await page.goto('route-synevyr.html');
+  const meter = page.locator('[data-ascent-height]');
+  await expect(meter).toHaveText('836');
+  await page.getByRole('navigation', { name: 'Зупинки маршруту' }).getByRole('button', { name: 'Озеро Синевир' }).click();
+  await expect(page.getByRole('heading', { name: 'Озеро Синевир', exact: true })).toBeVisible();
+  await expect(meter).toHaveText(/^(98|99|100)\d?$/);
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.getByRole('link', { name: 'Одразу до деталей' }).click();
+  await expect(page.locator('#route-stats')).toBeInViewport();
+});
+
+test('маршрут без руху: зупинки видно звичайним списком', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('route-pip-ivan.html');
+  for (const name of ['Дземброня', 'Ліс', 'Полонина', 'Піп Іван']) await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+});

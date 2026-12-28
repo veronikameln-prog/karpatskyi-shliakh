@@ -669,7 +669,7 @@
   transform: none;
 }
 
-/* ===== Головна: підйом на Говерлу =====
+/* ===== Підйом стежкою: Говерла на головній і кожна сторінка маршруту =====
    Основа — звичайна секція: фото, заголовок і чотири пояси. Клас .is-live (ascent.js) перетворює її на закріплену сцену. */
 .ascent {
   position: relative;
@@ -743,7 +743,7 @@
 }
 .ascent:not(.is-live) .ascent-title { margin-top: 0.25rem; font-size: 2.25rem; }
 
-.ascent.is-live { height: 620svh; }
+.ascent.is-live { height: var(--ascent-length, 620svh); }
 .is-live .ascent-stage {
   position: sticky;
   top: 0;
@@ -857,7 +857,15 @@
   .is-live .ascent-panel { justify-content: flex-end; padding-bottom: 7rem; }
   .ascent-backdrop::after { background: linear-gradient(0deg, rgb(8 24 20 / 0.88) 0%, rgb(8 24 20 / 0.55) 38%, rgb(8 24 20 / 0) 68%), linear-gradient(270deg, rgb(8 24 20 / 0.65) 0%, rgb(8 24 20 / 0) 45%); }
   .is-live .ascent-rail { top: 16%; bottom: 56%; }
+  .ascent-route .ascent-rail { bottom: 50%; }
+  .ascent-route:has(.ascent-intro.is-active) .ascent-rail { visibility: hidden; } /* там хлібні крихти й довга назва */
+  .ascent-route .ascent-rail button { padding-block: 0.15rem; }
 }
+/* Сторінка маршруту: назви вершин довші за «Полонина», а посилання «до деталей» потрібне лише там, де є що гортати */
+.ascent-route .ascent-panel:not(.ascent-intro) .ascent-title { max-width: 52rem; font-size: clamp(2.5rem, min(6.5vw, 12vh), 5.5rem); }
+.ascent-route:not(.is-live) .ascent-panel:not(.ascent-intro) .ascent-title { font-size: 1.9rem; }
+.ascent-skip { display: none; }
+.is-live .ascent-skip { display: block; margin-top: 1.5rem; }
 
 /* ===== Регіони: високі фото, що розсуваються під курсором або фокусом ===== */
 .peak {

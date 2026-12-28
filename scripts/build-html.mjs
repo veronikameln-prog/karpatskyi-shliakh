@@ -13,6 +13,7 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { climbPanels } from './climb-panels.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_URL = 'https://karpatskyi-shliakh.pages.dev';
@@ -101,7 +102,29 @@ function withSrcset(html) {
 const catalog = JSON.parse(read('data/data.json'));
 const escapeText = (s) => escapeAttr(s).replaceAll('<', '&lt;');
 
+/** Панелі й шкала 3D-підйому: зупинки маршруту — звичайний HTML, видно й без JS. */
+function climbHtml(route) {
+  const climb = JSON.parse(read(`data/relief/climb-${route.id}.json`));
+  const panels = climbPanels(route, climb);
+  const items = panels.map(({ from, at, to, altitude, title, text }) => `<li class="ascent-panel" data-ascent-panel data-from="${from}"${at === undefined ? '' : ` data-at="${at}"`}${to ? ` data-to="${to}"` : ''}>
+          <p class="ascent-kicker">${altitude} м</p>
+          <h2 class="ascent-title">${escapeText(title)}</h2>
+          <p class="ascent-text">${escapeText(text)}</p>
+        </li>`);
+  const buttons = panels.map(({ title }, i) => `<button type="button" data-ascent-go="${i + 1}">${escapeText(title)}</button>`).reverse();
+  return {
+    profile: climb.profile.join(' '),
+    panels: items.join('\n        '),
+    rail: `<p class="ascent-meter" aria-hidden="true"><span data-ascent-height>${climb.profile[0]}</span><small>м</small></p>
+      <p class="ascent-note">Справжній рельєф і стежка маршруту. Висоту збільшено в 1,4 раза, ліс, будинки й позначки умовні. Не для навігації. Дані: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a></p>
+      <nav class="ascent-rail" aria-label="Зупинки маршруту">
+        ${buttons.join('\n        ')}
+      </nav>`,
+  };
+}
+
 function routePage(template, route) {
+  const climb = climbHtml(route);
   const region = catalog.regions.find((r) => r.id === route.region);
   const hero = route.hero || route.image;
   return {
@@ -116,7 +139,8 @@ function routePage(template, route) {
       routeSubtitle: route.subtitle || `${region.name} · ${route.highlights[0]}`,
       routeDescription: route.description,
       routeRedirect: '',
-    }),
+      routeProfile: climb.profile,
+    }).replace('{{routePanels}}', () => climb.panels).replace('{{routeRail}}', () => climb.rail),
   };
 }
 
@@ -133,6 +157,9 @@ function oldRoutePage(template) {
       routeName: 'Маршрут',
       routeSubtitle: '',
       routeDescription: '',
+      routeProfile: '',
+      routePanels: '',
+      routeRail: '',
     }).replace('{{routeRedirect}}', `<style>@view-transition { navigation: none; }</style><!-- перехід без анімації: сторінку ще не намальовано -->
     <script>
       (function () {

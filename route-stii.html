@@ -150,27 +150,64 @@
 
 <main id="main" data-route="stii" aria-busy="true">
   <!-- Шаблон: збірка робить із нього route-<id>.html для кожного маршруту; решту даних малює route.js -->
-  <section class="relative isolate -mt-20 flex min-h-[82svh] items-end overflow-hidden bg-[#163428]" aria-labelledby="route-title">
-    <img id="route-hero" src="assets/img/photos/route-stii-hero.webp" srcset="assets/img/photos/route-stii-hero-sm.webp 720w, assets/img/photos/route-stii-hero-md.webp 1080w, assets/img/photos/route-stii-hero.webp 1600w" sizes="100vw" alt="" width="1920" height="1280" fetchpriority="high" class="photo-drift absolute inset-0 -z-10 h-full w-full object-cover object-[50%_35%]">
-    
-    <div class="photo-shade absolute inset-0 -z-10"></div>
-    <div class="container-site pb-10 pt-32 text-white">
-      <nav aria-label="Хлібні крихти">
-        <ol class="flex flex-wrap items-center gap-2 text-sm text-white/85">
-          <li><a href="routes.html" class="hover:underline">Маршрути</a></li>
-          <li aria-hidden="true">—</li>
-          <li><a id="crumb-region" href="regions.html#borzhava" class="hover:underline">Боржава</a></li>
-          <li aria-hidden="true">—</li>
-          <li id="crumb-route" aria-current="page">Гора Стій</li>
-        </ol>
+  <!-- Прокрутка веде стежкою маршруту (ascent.js + ascent-scene.js). Без 3D — фото й зупинки списком -->
+  <section class="ascent ascent-route" aria-labelledby="route-title" data-ascent="stii" data-ascent-profile="613 618 622 628 633 638 642 647 652 656 660 664 668 671 672 674 677 681 683 686 688 691 694 696 697 700 703 706 709 711 714 717 719 722 725 728 730 729 731 731 730 729 731 734 734 737 739 740 739 736 730 724 720 717 716 716 718 720 723 726 728 727 725 722 723 729 735 737 739 740 738 736 733 729 723 718 712 706 701 698 700 701 700 703 708 711 712 710 710 710 711 712 714 717 719 723 730 737 742 747 751 756 759 764 769 775 784 793 802 812 826 835 842 850 858 872 884 898 913 926 933 938 947 957 970 978 988 994 1002 1009 1018 1025 1031 1037 1045 1052 1057 1064 1072 1081 1087 1094 1101 1108 1116 1126 1139 1152 1166 1177 1185 1191 1199 1205 1207 1206 1205 1205 1206 1208 1212 1214 1214 1214 1215 1214 1215 1219 1222 1227 1232 1239 1248 1257 1268 1280 1290 1304 1316 1325 1337 1347 1359 1370 1379 1389 1400 1410 1420 1428 1431 1433 1437 1440 1443 1444 1444 1446 1448 1451 1455 1459 1462 1466 1471 1475 1480 1488 1497 1507 1519 1529 1541 1554 1566 1577 1583 1587 1587 1585 1581 1576 1571 1565 1560 1557 1555 1556 1556 1553 1549 1541 1529 1518 1508 1502 1499 1499 1501 1501 1498 1499 1500 1496 1489 1481 1469 1458 1451 1448 1447 1450 1457 1464 1468 1476 1481 1485 1485 1487 1493 1492 1486 1484 1483 1481 1475 1472 1471 1474 1478 1482 1484 1482 1478 1476 1478 1484 1489 1495 1500 1505 1508 1513 1520 1524 1524 1520 1516 1514 1516 1524 1532 1540 1550 1561 1567 1574 1583 1584 1585 1585 1587 1590 1594 1601 1611 1620 1629 1636 1639 1639 1638 1640 1644 1648 1653 1662 1674 1681">
+    <div class="ascent-stage">
+      <div class="ascent-backdrop">
+        <img id="route-hero" src="assets/img/photos/route-stii-hero.webp" srcset="assets/img/photos/route-stii-hero-sm.webp 720w, assets/img/photos/route-stii-hero-md.webp 1080w, assets/img/photos/route-stii-hero.webp 1600w" sizes="100vw" alt="" width="1920" height="1280" fetchpriority="high" class="ascent-photo">
+        <canvas class="ascent-canvas" data-ascent-canvas aria-hidden="true"></canvas>
+      </div>
+      
+      <ol class="ascent-panels">
+        <li class="ascent-panel ascent-intro" data-ascent-panel data-from="-1">
+          <nav aria-label="Хлібні крихти">
+            <ol class="flex flex-wrap items-center gap-2 text-sm text-white/85">
+              <li><a href="routes.html" class="hover:underline">Маршрути</a></li>
+              <li aria-hidden="true">—</li>
+              <li><a id="crumb-region" href="regions.html#borzhava" class="hover:underline">Боржава</a></li>
+              <li aria-hidden="true">—</li>
+              <li id="crumb-route" aria-current="page">Гора Стій</li>
+            </ol>
+          </nav>
+          <p class="mt-4"><span id="route-badge" class="badge badge-medium">…</span></p>
+          <h1 id="route-title" class="title-xl mt-3 max-w-3xl text-white">Гора Стій</h1>
+          <p id="route-subtitle" class="ascent-text min-h-[1.75rem]">Боржава · безкраї полонини</p>
+          <p class="ascent-hint">Гортай, щоб пройти маршрут</p>
+          <p class="ascent-skip"><a href="#route-content" class="btn-outline-light">Одразу до деталей</a></p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.02">
+          <p class="ascent-kicker">613 м</p>
+          <h2 class="ascent-title">Пилипець</h2>
+          <p class="ascent-text">Старт маршруту. До мети й назад — 28 км.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.184">
+          <p class="ascent-kicker">726 м</p>
+          <h2 class="ascent-title">Ліс</h2>
+          <p class="ascent-text">Стежка веде лісом угору. Ближче до верху дерева рідшають.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.461">
+          <p class="ascent-kicker">1150 м</p>
+          <h2 class="ascent-title">Полонина</h2>
+          <p class="ascent-text">Ліс закінчується, далі — відкриті гірські луки.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.91" data-at="1">
+          <p class="ascent-kicker">1681 м</p>
+          <h2 class="ascent-title">Стій</h2>
+          <p class="ascent-text">Найвища вершина Боржави. Довкола — полонини майже без дерев.</p>
+        </li>
+      </ol>
+      <p class="ascent-meter" aria-hidden="true"><span data-ascent-height>613</span><small>м</small></p>
+      <p class="ascent-note">Справжній рельєф і стежка маршруту. Висоту збільшено в 1,4 раза, ліс, будинки й позначки умовні. Не для навігації. Дані: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a></p>
+      <nav class="ascent-rail" aria-label="Зупинки маршруту">
+        <button type="button" data-ascent-go="4">Стій</button>
+        <button type="button" data-ascent-go="3">Полонина</button>
+        <button type="button" data-ascent-go="2">Ліс</button>
+        <button type="button" data-ascent-go="1">Пилипець</button>
       </nav>
-      <p class="mt-4"><span id="route-badge" class="badge badge-medium">…</span></p>
-      <h1 id="route-title" class="title-xl mt-3 text-white">Гора Стій</h1>
-      <p id="route-subtitle" class="mt-3 min-h-[1.75rem] max-w-2xl text-lg text-white/90">Боржава · безкраї полонини</p>
     </div>
   </section>
 
-  <div id="route-content">
+  <div id="route-content" class="scroll-mt-24">
     <!-- Ключові цифри -->
     <section class="container-site -mt-0 pt-8" aria-label="Коротко про маршрут">
       <!-- Заготовка тієї ж висоти, що й готові цифри: поки вантажиться data.json, сторінка не «стрибає» -->

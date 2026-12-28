@@ -150,27 +150,82 @@
 
 <main id="main" data-route="borzhava-traverse" aria-busy="true">
   <!-- Шаблон: збірка робить із нього route-<id>.html для кожного маршруту; решту даних малює route.js -->
-  <section class="relative isolate -mt-20 flex min-h-[82svh] items-end overflow-hidden bg-[#163428]" aria-labelledby="route-title">
-    <img id="route-hero" src="assets/img/photos/route-borzhava-traverse-hero.webp" srcset="assets/img/photos/route-borzhava-traverse-hero-sm.webp 720w, assets/img/photos/route-borzhava-traverse-hero-md.webp 1080w, assets/img/photos/route-borzhava-traverse-hero.webp 1600w" sizes="100vw" alt="" width="1920" height="1280" fetchpriority="high" class="photo-drift absolute inset-0 -z-10 h-full w-full object-cover object-[50%_35%]">
-    
-    <div class="photo-shade absolute inset-0 -z-10"></div>
-    <div class="container-site pb-10 pt-32 text-white">
-      <nav aria-label="Хлібні крихти">
-        <ol class="flex flex-wrap items-center gap-2 text-sm text-white/85">
-          <li><a href="routes.html" class="hover:underline">Маршрути</a></li>
-          <li aria-hidden="true">—</li>
-          <li><a id="crumb-region" href="regions.html#borzhava" class="hover:underline">Боржава</a></li>
-          <li aria-hidden="true">—</li>
-          <li id="crumb-route" aria-current="page">Траверс Боржави</li>
-        </ol>
+  <!-- Прокрутка веде стежкою маршруту (ascent.js + ascent-scene.js). Без 3D — фото й зупинки списком -->
+  <section class="ascent ascent-route" aria-labelledby="route-title" data-ascent="borzhava-traverse" data-ascent-profile="496 496 494 497 500 504 509 526 538 548 561 577 587 599 610 614 612 606 601 604 611 621 635 646 650 655 669 671 663 663 673 688 704 713 727 735 742 757 771 783 795 808 818 830 840 854 848 880 901 892 910 919 937 957 960 966 985 1000 999 1006 1020 1047 1058 1085 1106 1130 1147 1171 1190 1209 1230 1249 1265 1280 1298 1312 1321 1324 1316 1306 1295 1282 1273 1266 1265 1264 1265 1262 1263 1274 1285 1294 1296 1294 1290 1296 1306 1318 1327 1334 1346 1363 1385 1409 1427 1433 1445 1455 1477 1507 1541 1577 1598 1594 1582 1568 1560 1559 1550 1524 1504 1499 1501 1499 1493 1474 1452 1447 1459 1471 1484 1486 1492 1483 1479 1471 1477 1484 1477 1480 1492 1504 1512 1525 1519 1514 1531 1550 1568 1584 1585 1589 1604 1629 1649 1654 1656 1663 1681 1672 1657 1652 1651 1641 1619 1595 1587 1584 1581 1564 1542 1524 1514 1521 1522 1509 1500 1489 1477 1480 1483 1474 1472 1482 1484 1494 1485 1483 1465 1454 1448 1457 1483 1498 1498 1501 1499 1509 1527 1520 1508 1489 1476 1463 1442 1429 1414 1398 1384 1379 1377 1373 1368 1358 1347 1340 1338 1346 1358 1374 1388 1401 1412 1415 1414 1406 1405 1412 1417 1428 1450 1472 1488 1491 1486 1473 1455 1431 1410 1385 1366 1352 1335 1325 1299 1267 1241 1225 1201 1177 1164 1149 1127 1105 1097 1093 1084 1079 1066 1047 1035 1031 1020 1011 1002 997 985 967 955 939 924 921 918 919 914 894 876 847 840 827 805 781 758 740 724 712 701 689 680 671 664 661 659 660 657 649 648 643 638 636 632 628 624 621 619 617 616 617 621 631 651 669 675 671 664 655 645 635 623 613">
+    <div class="ascent-stage">
+      <div class="ascent-backdrop">
+        <img id="route-hero" src="assets/img/photos/route-borzhava-traverse-hero.webp" srcset="assets/img/photos/route-borzhava-traverse-hero-sm.webp 720w, assets/img/photos/route-borzhava-traverse-hero-md.webp 1080w, assets/img/photos/route-borzhava-traverse-hero.webp 1600w" sizes="100vw" alt="" width="1920" height="1280" fetchpriority="high" class="ascent-photo">
+        <canvas class="ascent-canvas" data-ascent-canvas aria-hidden="true"></canvas>
+      </div>
+      
+      <ol class="ascent-panels">
+        <li class="ascent-panel ascent-intro" data-ascent-panel data-from="-1">
+          <nav aria-label="Хлібні крихти">
+            <ol class="flex flex-wrap items-center gap-2 text-sm text-white/85">
+              <li><a href="routes.html" class="hover:underline">Маршрути</a></li>
+              <li aria-hidden="true">—</li>
+              <li><a id="crumb-region" href="regions.html#borzhava" class="hover:underline">Боржава</a></li>
+              <li aria-hidden="true">—</li>
+              <li id="crumb-route" aria-current="page">Траверс Боржави</li>
+            </ol>
+          </nav>
+          <p class="mt-4"><span id="route-badge" class="badge badge-medium">…</span></p>
+          <h1 id="route-title" class="title-xl mt-3 max-w-3xl text-white">Траверс Боржави</h1>
+          <p id="route-subtitle" class="ascent-text min-h-[1.75rem]">Боржава · хребет без лісу</p>
+          <p class="ascent-hint">Гортай, щоб пройти маршрут</p>
+          <p class="ascent-skip"><a href="#route-content" class="btn-outline-light">Одразу до деталей</a></p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.02">
+          <p class="ascent-kicker">496 м</p>
+          <h2 class="ascent-title">Воловець</h2>
+          <p class="ascent-text">Старт маршруту. Увесь перехід — 31 км.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.084">
+          <p class="ascent-kicker">671 м</p>
+          <h2 class="ascent-title">Ліс</h2>
+          <p class="ascent-text">Стежка веде лісом угору. Ближче до верху дерева рідшають.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.21">
+          <p class="ascent-kicker">1150 м</p>
+          <h2 class="ascent-title">Полонина</h2>
+          <p class="ascent-text">Ліс закінчується, далі — відкриті гірські луки.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.306" data-at="0.351" data-to="0.401">
+          <p class="ascent-kicker">1598 м</p>
+          <h2 class="ascent-title">Великий Верх</h2>
+          <p class="ascent-text">Перша вершина на хребті. Далі стежка йде відкритою полониною.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.45" data-at="0.495" data-to="0.545">
+          <p class="ascent-kicker">1681 м</p>
+          <h2 class="ascent-title">Стій</h2>
+          <p class="ascent-text">Найвища вершина Боржави. Довкола — полонини майже без дерев.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.685" data-at="0.73" data-to="0.78">
+          <p class="ascent-kicker">1491 м</p>
+          <h2 class="ascent-title">Ґимба</h2>
+          <p class="ascent-text">Остання вершина переходу. Далі — спуск до Пилипця.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.91" data-at="1">
+          <p class="ascent-kicker">613 м</p>
+          <h2 class="ascent-title">Пилипець</h2>
+          <p class="ascent-text">Тут маршрут закінчується.</p>
+        </li>
+      </ol>
+      <p class="ascent-meter" aria-hidden="true"><span data-ascent-height>496</span><small>м</small></p>
+      <p class="ascent-note">Справжній рельєф і стежка маршруту. Висоту збільшено в 1,4 раза, ліс, будинки й позначки умовні. Не для навігації. Дані: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a></p>
+      <nav class="ascent-rail" aria-label="Зупинки маршруту">
+        <button type="button" data-ascent-go="7">Пилипець</button>
+        <button type="button" data-ascent-go="6">Ґимба</button>
+        <button type="button" data-ascent-go="5">Стій</button>
+        <button type="button" data-ascent-go="4">Великий Верх</button>
+        <button type="button" data-ascent-go="3">Полонина</button>
+        <button type="button" data-ascent-go="2">Ліс</button>
+        <button type="button" data-ascent-go="1">Воловець</button>
       </nav>
-      <p class="mt-4"><span id="route-badge" class="badge badge-medium">…</span></p>
-      <h1 id="route-title" class="title-xl mt-3 text-white">Траверс Боржави</h1>
-      <p id="route-subtitle" class="mt-3 min-h-[1.75rem] max-w-2xl text-lg text-white/90">Боржава · хребет без лісу</p>
     </div>
   </section>
 
-  <div id="route-content">
+  <div id="route-content" class="scroll-mt-24">
     <!-- Ключові цифри -->
     <section class="container-site -mt-0 pt-8" aria-label="Коротко про маршрут">
       <!-- Заготовка тієї ж висоти, що й готові цифри: поки вантажиться data.json, сторінка не «стрибає» -->

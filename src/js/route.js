@@ -5,6 +5,7 @@ import { createMap, addPin } from './map.js';
 import { t, tf } from './i18n.js';
 import { initReviews } from './reviews.js';
 import { initRelief } from './relief.js';
+import { initAscent } from './ascent.js';
 
 const MONTHS = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
 const MONTHS_FROM = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
@@ -198,4 +199,5 @@ async function init() {
   }
 }
 
+initAscent();
 init();
