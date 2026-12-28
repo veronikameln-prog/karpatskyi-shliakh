@@ -77,7 +77,7 @@ function render(route, data) {
   const region = data.regions.find((r) => r.id === route.region) || {};
 
   document.title = `${route.name} — маршрут | Карпатський шлях`;
-  document.querySelector('meta[name="description"]')?.setAttribute('content', route.description);
+  document.querySelector('meta[name="description"]')?.setAttribute('content', t(route.description));
 
   $('crumb-region').textContent = region.name || '';
   $('crumb-region').href = `regions.html#${route.region}`;

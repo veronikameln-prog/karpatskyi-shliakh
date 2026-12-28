@@ -171,3 +171,11 @@ test('скрипти не завантажились: форми не кладу
     expect(await page.locator(`#${id} input:not([type="radio"], [type="checkbox"])`).first().inputValue()).toBe('secret');
   }
 });
+
+test('англійською сторінка маршруту перекладена: опис для пошуку й оцінки у формі', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ks-lang', 'en'));
+  await page.goto('route-hoverla.html');
+  await expect(page.locator('#route-description')).toContainText('past Mala Hoverla');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^The most popular way up/);
+  await expect(page.getByTitle('5 out of 5')).toHaveCount(1);
+});
