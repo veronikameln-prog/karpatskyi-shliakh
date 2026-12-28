@@ -156,7 +156,7 @@ test('вихід і вхід з новим паролем; старий не п�
 test('відгук з акаунта: змінити на перевірці, потім видалити', async () => {
   test.skip(!process.env.CI && !process.env.E2E_REVIEWS, 'локально пропускаємо: новий відгук надіслав би сповіщення в Telegram');
 
-  await page.goto('route.html?id=hoverla');
+  await page.goto('route-hoverla.html');
   const form = page.locator('#review-form');
   await form.locator('label[for="r-rating-5"]').click();
   await expect(form.getByLabel("Ім'я")).toHaveValue('Тест Перейменований'); // ім'я з акаунта підставляється саме

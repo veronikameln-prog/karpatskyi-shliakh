@@ -10,7 +10,7 @@ import { initPasswordReset } from './password-reset.js';
 import { reviewActions } from './my-review-actions.js';
 import { checkTripTitle, tripTitleField } from './trip-title.js';
 import { lang } from './i18n.js';
-import { DIFFICULTY_LABELS, daysLabel, el, loadData, peopleLabel } from './data.js';
+import { DIFFICULTY_LABELS, daysLabel, el, loadData, peopleLabel, routeUrl } from './data.js';
 import { STAY_LABELS, formatUAH } from './planner-calc.js';
 
 const $ = (id) => document.getElementById(id);
@@ -238,7 +238,7 @@ function myReviewItem(review) {
   const item = el('li', 'rounded-2xl border border-line p-4');
   const head = el('div', 'flex flex-wrap items-center justify-between gap-2');
   const route = el('a', 'font-semibold text-heading underline-offset-2 hover:underline', review.routeName);
-  route.href = `route.html?id=${encodeURIComponent(review.route)}#reviews`;
+  route.href = `${routeUrl({ id: review.route })}#reviews`;
   const status = REVIEW_STATUS[review.status] ?? REVIEW_STATUS.pending;
   head.append(route, el('span', `rounded-full px-2.5 py-0.5 text-xs font-medium ${status.className}`, status.label));
 

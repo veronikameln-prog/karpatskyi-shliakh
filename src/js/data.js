@@ -92,7 +92,7 @@ export function icon(name, className = 'h-4 w-4') {
   return span;
 }
 
-export const routeUrl = (route) => `route.html?id=${encodeURIComponent(route.id)}`;
+export const routeUrl = (route) => `route-${encodeURIComponent(route.id)}.html`;
 
 function stat(iconName, text, label) {
   const item = el('li', 'flex items-center gap-1.5');

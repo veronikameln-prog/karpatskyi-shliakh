@@ -4,27 +4,27 @@ description: Опис маршруту в Карпатах: тривалість
 nav: routes
 libs: leaflet
 script: route.js
+robots: noindex
 -->
-<main id="main" aria-busy="true">
-  <!-- Герой: заповнюється з data.json за параметром ?id= -->
+<main id="main" data-route="{{routeId}}" aria-busy="true">
+  <!-- Шаблон: збірка робить із нього route-<id>.html для кожного маршруту; решту даних малює route.js -->
   <section class="relative isolate -mt-20 flex min-h-[82svh] items-end overflow-hidden bg-[#163428]" aria-labelledby="route-title">
-    <img id="route-hero" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="1920" height="1280" fetchpriority="high" class="photo-drift absolute inset-0 -z-10 h-full w-full object-cover object-[50%_35%]">
-    <!-- Фото героя починає вантажитись одразу, не чекаючи JS і data.json (список фото підставляє збірка) -->
-    <script>{{routeHeroes}}</script>
+    <img id="route-hero" src="{{routeHero}}" alt="" width="1920" height="1280" fetchpriority="high" class="photo-drift absolute inset-0 -z-10 h-full w-full object-cover object-[50%_35%]">
+    {{routeRedirect}}
     <div class="photo-shade absolute inset-0 -z-10"></div>
     <div class="container-site pb-10 pt-32 text-white">
       <nav aria-label="Хлібні крихти">
         <ol class="flex flex-wrap items-center gap-2 text-sm text-white/85">
           <li><a href="routes.html" class="hover:underline">Маршрути</a></li>
           <li aria-hidden="true">—</li>
-          <li><a id="crumb-region" href="regions.html" class="hover:underline">Регіон</a></li>
+          <li><a id="crumb-region" href="regions.html#{{routeRegionId}}" class="hover:underline">{{routeRegion}}</a></li>
           <li aria-hidden="true">—</li>
-          <li id="crumb-route" aria-current="page">Маршрут</li>
+          <li id="crumb-route" aria-current="page">{{routeName}}</li>
         </ol>
       </nav>
       <p class="mt-4"><span id="route-badge" class="badge badge-medium">…</span></p>
-      <h1 id="route-title" class="title-xl mt-3 text-white">Завантажуємо маршрут…</h1>
-      <p id="route-subtitle" class="mt-3 min-h-[1.75rem] max-w-2xl text-lg text-white/90"></p>
+      <h1 id="route-title" class="title-xl mt-3 text-white">{{routeName}}</h1>
+      <p id="route-subtitle" class="mt-3 min-h-[1.75rem] max-w-2xl text-lg text-white/90">{{routeSubtitle}}</p>
     </div>
   </section>
 
@@ -103,7 +103,7 @@ script: route.js
         <h2 id="about-title" class="section-title">Опис і що побачиш</h2>
         <div class="mt-8 grid items-start gap-10 lg:grid-cols-[1fr_1.35fr]">
           <div>
-            <p id="route-description" class="text-lg"></p>
+            <p id="route-description" class="text-lg">{{routeDescription}}</p>
             <ul id="route-highlights" class="mt-6 space-y-3"></ul>
           </div>
           <ul id="route-gallery" class="grid grid-cols-2 gap-4"></ul>

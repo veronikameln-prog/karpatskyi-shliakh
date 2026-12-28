@@ -8,6 +8,7 @@
 // nav: routes            (який пункт меню підсвітити; 404 — без пункту)
 // libs: leaflet          (бібліотеки з CDN)
 // script: routes.js      (модуль сторінки з src/js)
+// robots: noindex        (не показувати в пошуку; make-dist не додає таку сторінку в sitemap.xml)
 // -->
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -28,15 +29,21 @@ function analyticsTag() {
   const config = match[1] === 'GTM' ? '' : `\n      gtag('config', '${GA_ID}');`;
   return `  <script>
     if (!/^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname)) {
-      // Лічильник вантажиться вже після відмальовки сторінки, щоб не гальмувати перший екран.
-      // Події (gtag) до того часу збираються в dataLayer і не губляться.
-      var loadTag = function () {
+      // Лічильник вантажиться лише після згоди (банер і вибір — src/js/consent.js)
+      // і вже після відмальовки сторінки, щоб не гальмувати перший екран.
+      // Події (gtag) до того часу збираються в dataLayer: без згоди вони нікуди не йдуть.
+      window.loadAnalytics = function () {
+        window.loadAnalytics = function () {};
         var gtagScript = document.createElement('script');
         gtagScript.async = true;
         gtagScript.src = 'https://www.googletagmanager.com/${lib}?id=${GA_ID}';
         document.head.appendChild(gtagScript);
       };
-      addEventListener('load', function () { setTimeout(loadTag, 1500); });
+      try {
+        if (localStorage.getItem('ks-analytics') === 'yes') {
+          addEventListener('load', function () { setTimeout(function () { loadAnalytics(); }, 1500); });
+        }
+      } catch (e) {}
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () { dataLayer.push(arguments); };
       gtag('js', new Date());${config}
@@ -89,26 +96,61 @@ function withSrcset(html) {
   });
 }
 
-// Сторінка маршруту: фото героя за ?id= ставиться вбудованим скриптом ще під час розбору HTML,
-// інакше браузер дізнається про нього лише після route.js і data.json (довгий LCP на телефоні).
-function routeHeroesScript() {
-  const { routes } = JSON.parse(read('data/data.json'));
-  const heroes = Object.fromEntries(routes.map((r) => [r.id, r.hero || r.image]));
-  return `(function () {
-      var heroes = ${JSON.stringify(heroes)};
-      var src = heroes[new URLSearchParams(location.search).get('id')];
-      if (!src) return;
-      var img = document.getElementById('route-hero');
-      var m = /^(.+)(\\.(?:jpe?g|webp))$/.exec(src);
-      if (m) { img.srcset = m[1] + '-sm' + m[2] + ' 720w, ' + m[1] + '-md' + m[2] + ' 1080w, ' + src + ' 1600w'; img.sizes = '100vw'; }
-      img.src = src;
-    })();`;
+// Сторінка маршруту: з одного шаблону route.html — окремий файл route-<id>.html для кожного маршруту з data.json.
+// Назва, опис і фото вже в розмітці: їх бачать пошук і месенджери, а фото вантажиться, не чекаючи route.js.
+const catalog = JSON.parse(read('data/data.json'));
+const escapeText = (s) => escapeAttr(s).replaceAll('<', '&lt;');
+
+function routePage(template, route) {
+  const region = catalog.regions.find((r) => r.id === route.region);
+  const hero = route.hero || route.image;
+  return {
+    file: `route-${route.id}.html`,
+    meta: { ...template.meta, title: `${route.name} — маршрут | Карпатський шлях`, description: route.description, image: hero, robots: '' },
+    body: fill(template.body, {
+      routeId: route.id,
+      routeHero: hero,
+      routeRegion: region.name,
+      routeRegionId: region.id,
+      routeName: route.name,
+      routeSubtitle: route.subtitle || `${region.name} · ${route.highlights[0]}`,
+      routeDescription: route.description,
+      routeRedirect: '',
+    }),
+  };
 }
 
-const pages = readdirSync(join(root, 'src/pages')).filter((f) => f.endsWith('.html'));
-for (const file of pages) {
-  const { meta, body: rawBody } = parsePage(read(`src/pages/${file}`));
-  const body = rawBody.includes('{{routeHeroes}}') ? rawBody.replace('{{routeHeroes}}', routeHeroesScript()) : rawBody;
+// Стара адреса route.html?id=… (збережені посилання) веде на сторінку маршруту; невідомий id — «Маршрут не знайдено»
+function oldRoutePage(template) {
+  return {
+    file: 'route.html',
+    meta: template.meta,
+    body: fill(template.body, {
+      routeId: '',
+      routeHero: 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',
+      routeRegion: 'Регіон',
+      routeRegionId: '',
+      routeName: 'Маршрут',
+      routeSubtitle: '',
+      routeDescription: '',
+    }).replace('{{routeRedirect}}', `<style>@view-transition { navigation: none; }</style><!-- перехід без анімації: сторінку ще не намальовано -->
+    <script>
+      (function () {
+        var id = new URLSearchParams(location.search).get('id') || 'hoverla';
+        if (${JSON.stringify(catalog.routes.map((r) => r.id))}.indexOf(id) !== -1) location.replace('route-' + id + '.html' + location.hash);
+      })();
+    </script>`),
+  };
+}
+
+const fill = (html, values) => Object.entries(values).reduce((out, [key, value]) => out.replaceAll(`{{${key}}}`, () => escapeText(value)), html);
+
+const pages = readdirSync(join(root, 'src/pages')).filter((f) => f.endsWith('.html')).flatMap((file) => {
+  const page = parsePage(read(`src/pages/${file}`));
+  if (file !== 'route.html') return [{ file, ...page }];
+  return [oldRoutePage(page), ...catalog.routes.map((route) => routePage(page, route))];
+});
+for (const { file, meta, body } of pages) {
   const libs = (meta.libs || '').split(',').map((s) => s.trim()).filter(Boolean);
   for (const lib of libs) if (!CDN[lib]) throw new Error(`${file}: невідома бібліотека ${lib}`);
 
@@ -123,6 +165,10 @@ for (const file of pages) {
     .replaceAll('{{title}}', escapeAttr(meta.title))
     .replaceAll('{{description}}', escapeAttr(meta.description))
     .replaceAll('{{siteUrl}}', SITE_URL)
+    .replace('{{robots}}', meta.robots ? `  <meta name="robots" content="${meta.robots}">\n` : '')
+    .replace('{{ogImage}}', meta.image
+      ? `  <meta property="og:image" content="${SITE_URL}/${meta.image}">`
+      : `  <meta property="og:image" content="${SITE_URL}/assets/img/og-image.jpg">\n  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">`)
     .replaceAll('{{file}}', file === 'index.html' ? '' : file)
     .replace('{{libsCss}}', libsCss + analyticsTag())
     // 404 віддається з будь-якої адреси (/a/b/c), тому відносні шляхи рахуємо від кореня сайту

@@ -1,4 +1,4 @@
-// Сторінка одного маршруту: route.html?id=hoverla. Усі дані — з data.json.
+// Сторінка одного маршруту: route-hoverla.html (збирає scripts/build-html.mjs). Усі дані — з data.json.
 import { loadData, el, icon, routeCard, daysLabel, DIFFICULTY_LABELS, loadError, setPhoto } from './data.js';
 import { revealOnScroll } from './site.js';
 import { createMap, addPin } from './map.js';
@@ -173,7 +173,7 @@ function render(route, data) {
 }
 
 async function init() {
-  const id = new URLSearchParams(location.search).get('id') || 'hoverla';
+  const id = main.dataset.route || new URLSearchParams(location.search).get('id');
   try {
     const data = await loadData();
     const route = data.routes.find((r) => r.id === id);

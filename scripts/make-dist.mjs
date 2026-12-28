@@ -23,6 +23,10 @@ for (const file of readdirSync(root).filter((f) => f.endsWith('.html'))) {
 }
 // Netlify бере звідси заголовки разом із netlify.toml; хеші скриптів рахуються на кожній збірці
 writeFileSync(join(out, '_headers'), `/*\n  Content-Security-Policy: ${buildCsp(pages)}\n`);
+// Для пошуку: усі сторінки, крім позначених noindex. Адреси — ті самі, що в canonical
+const urls = pages.filter((html) => !html.includes('<meta name="robots"')).map((html) => html.match(/rel="canonical" href="([^"]+)"/)[1]);
+writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>\n`).join('')}</urlset>\n`);
+writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${new URL('/sitemap.xml', urls[0])}\n`);
 for (const dir of ['css', 'assets', 'data', 'src/js']) cpSync(join(root, dir), join(out, dir), { recursive: true });
 cpSync(join(root, 'netlify.toml'), join(out, 'netlify.toml'));
 cpSync(join(root, 'favicon.ico'), join(out, 'favicon.ico')); // браузери самі запитують /favicon.ico — без нього в консолі 404

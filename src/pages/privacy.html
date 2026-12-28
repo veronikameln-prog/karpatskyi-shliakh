@@ -1,0 +1,50 @@
+<!--
+title: Приватність — Карпатський шлях
+description: Які дані збирає сайт «Карпатський шлях», навіщо вони потрібні, хто їх бачить і як їх видалити.
+nav: none
+libs:
+script:
+-->
+<main id="main">
+  <article class="container-site max-w-3xl py-10 md:py-14" aria-labelledby="page-title">
+    <h1 id="page-title" class="text-page">Приватність</h1>
+    <p class="mt-5 text-lg">Які дані збирає сайт, навіщо вони потрібні й хто їх бачить.</p>
+    <p class="mt-2 text-sm text-muted">Оновлено 28 грудня 2026 року</p>
+
+    <h2 class="mt-10 text-2xl md:text-3xl">Що ми збираємо</h2>
+    <ul class="mt-4 list-disc space-y-2 pl-6">
+      <li>Форма зв'язку й заявка на похід: ім'я, email, телефон і текст звернення, щоб тобі відповісти.</li>
+      <li>Акаунт: ім'я, email, пароль і збережені походи. Пароль зберігається лише у вигляді хешу, тож прочитати його не може ніхто.</li>
+      <li>Відгук: ім'я, оцінка й текст. Після перевірки їх бачать усі відвідувачі.</li>
+      <li>Технічний журнал: IP-адреса, браузер і час запиту, щоб захищати сайт від зловживань.</li>
+    </ul>
+
+    <h2 class="mt-10 text-2xl md:text-3xl">Хто бачить дані</h2>
+    <ul class="mt-4 list-disc space-y-2 pl-6">
+      <li>Звернення, заявки й акаунти повністю бачить лише адміністратор сайту. У демо-режимі адмінки контакти приховано.</li>
+      <li>Дані проходять через служби, на яких працює сайт: Netlify (сторінки), Render (сервер), Neon (база даних), Telegram (сповіщення адміністратору) і Resend (листи для відновлення пароля).</li>
+      <li>Карти, шрифти й бібліотеки завантажуються з серверів OpenTopoMap, OpenStreetMap, Google Fonts і cdnjs. Ці служби бачать твою IP-адресу.</li>
+      <li>Ми не продаємо дані й не показуємо рекламу.</li>
+    </ul>
+
+    <h2 class="mt-10 text-2xl md:text-3xl">Що зберігає твій браузер</h2>
+    <p class="mt-4">Тему, мову, вхід в акаунт, позначки в чек-листі та вибір щодо аналітики. Файли cookie ставить лише Google Analytics і тільки з твоєї згоди.</p>
+
+    <section id="analytics" class="card mt-10 scroll-mt-28 p-6" aria-labelledby="analytics-title">
+      <h2 id="analytics-title" class="text-2xl md:text-3xl">Аналітика</h2>
+      <p class="mt-4">Google Analytics показує, які сторінки відкривають і звідки приходять відвідувачі. Без твоєї згоди вона не вмикається. Рішення можна змінити будь-коли.</p>
+      <p id="analytics-status" class="mt-4 font-semibold text-heading" role="status"></p>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <button type="button" class="btn-ghost btn-sm" data-analytics="yes">Дозволити аналітику</button>
+        <button type="button" class="btn-ghost btn-sm" data-analytics="no">Заборонити аналітику</button>
+      </div>
+    </section>
+
+    <h2 class="mt-10 text-2xl md:text-3xl">Як видалити свої дані</h2>
+    <ul class="mt-4 list-disc space-y-2 pl-6">
+      <li>Акаунт видаляється в його налаштуваннях разом зі збереженими походами. Відгуки й заявки залишаються, але вже без зв'язку з акаунтом.</li>
+      <li>Звернення, заявки й відгуки зберігаються, доки ти не попросиш їх видалити.</li>
+    </ul>
+    <p class="mt-6"><a href="about.html#contact" class="btn-primary">Написати нам</a></p>
+  </article>
+</main>
