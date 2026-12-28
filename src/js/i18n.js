@@ -23,6 +23,8 @@ export function getLang() {
 }
 
 export const lang = getLang();
+/** Для дат і чисел: Intl.DateTimeFormat(LOCALE, …) */
+export const LOCALE = { uk: 'uk-UA', en: 'en-GB', pl: 'pl-PL' }[lang];
 let dict = null;
 
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
@@ -35,11 +37,8 @@ export function t(source) {
   if (dict[key] !== undefined) return dict[key];
 
   // «2061 м» → «{0} м»
-  const numbers = [];
-  const template = key.replace(NUMBER, (m) => `{${numbers.push(m) - 1}}`);
-  if (numbers.length && dict[template] !== undefined) {
-    return dict[template].replace(/\{(\d+)\}/g, (_, i) => numbers[Number(i)] ?? '');
-  }
+  const whole = byTemplate(key);
+  if (whole !== undefined) return whole;
 
   // «1 день · 8 км», «Чорногора: найвищі вершини України»
   for (const sep of [' · ', ' — ', ': ', ', ']) {
@@ -57,15 +56,16 @@ export function tf(template, vars = {}) {
   return t(template).replace(/\{(\w+)\}/g, (match, key) => (key in vars ? t(String(vars[key])) : match));
 }
 
-function tPart(part) {
-  if (dict[part] !== undefined) return dict[part];
+function byTemplate(key) {
   const numbers = [];
-  const template = part.replace(NUMBER, (m) => `{${numbers.push(m) - 1}}`);
-  if (numbers.length && dict[template] !== undefined) {
-    return dict[template].replace(/\{(\d+)\}/g, (_, i) => numbers[Number(i)] ?? '');
-  }
-  return part;
+  const template = key.replace(NUMBER, (m) => `{${numbers.push(m) - 1}}`);
+  if (!numbers.length || dict[template] === undefined) return undefined;
+  // Англійською дробова частина відділяється крапкою: «3,8 км» → «3.8 km»
+  const value = (i) => (lang === 'en' ? numbers[i]?.replace(',', '.') : numbers[i]) ?? '';
+  return dict[template].replace(/\{(\d+)\}/g, (_, i) => value(Number(i)));
 }
+
+const tPart = (part) => dict[part] ?? byTemplate(part) ?? part;
 
 function translateText(node) {
   const value = node.nodeValue;

@@ -6,6 +6,7 @@ import { loadData, el, routeCard, routesWord, loadError } from './data.js';
 import { apiGet } from './api.js';
 import { revealOnScroll } from './site.js';
 import { estimatePerPerson } from './planner-calc.js';
+import { lang, t } from './i18n.js';
 
 // Телефон: дві колонки, тож одразу всі 12 маршрутів (6 рядків); ширший екран — по 9 (3 ряди по 3)
 const PAGE_SIZE = window.matchMedia('(max-width: 639.98px)').matches ? 12 : 9;
@@ -40,6 +41,12 @@ function matchesDays(route, value) {
 // Пошук без урахування регістру й апострофів: «хомяк» знайде «Хом'як»
 const normalize = (s) => s.toLowerCase().replace(/['ʼ’`]/g, '').trim();
 
+// Шукаємо і за українською назвою, і за перекладом: англійською людина вводить «Hoverla»
+function searchText(route) {
+  const names = [route.name, regionNames[route.region], route.start];
+  return normalize([...names, ...names.map(t)].join(' '));
+}
+
 function readFilters() {
   const data = new FormData(form);
   return {
@@ -55,7 +62,7 @@ function readFilters() {
 function filtered({ q, region, difficulty, days, budget, sort }) {
   return allRoutes
     .filter((r) =>
-      (!q || normalize(`${r.name} ${regionNames[r.region]} ${r.start}`).includes(q)) &&
+      (!q || searchText(r).includes(q)) &&
       (region === 'all' || r.region === region) &&
       (difficulty === 'all' || r.difficulty === difficulty) &&
       matchesDays(r, days) &&
@@ -128,8 +135,12 @@ async function renderServer(append = false) {
   }
 }
 
+// Перекладених назв сервер не знає, тож пошук іншою мовою виконує сама сторінка
+const onServer = () => serverMode && (lang === 'uk' || !readFilters().q);
+
 function render() {
-  if (serverMode) return renderServer();
+  if (onServer()) return renderServer();
+  requestId += 1; // відповідь на попередній запит до сервера вже не потрібна
   renderLocal();
 }
 
@@ -137,6 +148,8 @@ function render() {
 function writeUrl() {
   const { region, difficulty, days, budget, sort } = readFilters();
   const params = new URLSearchParams();
+  const q = form.elements.q.value.trim();
+  if (q) params.set('q', q);
   if (region !== 'all') params.set('region', region);
   if (difficulty !== 'all') params.set('difficulty', difficulty);
   if (days !== 'all') params.set('days', days);
@@ -152,6 +165,7 @@ function readUrl() {
     const input = form.querySelector(`input[name="${name}"][value="${CSS.escape(value || 'all')}"]`);
     if (input) input.checked = true;
   };
+  form.elements.q.value = params.get('q') || '';
   const region = params.get('region');
   if ([...form.elements.region.options].some((o) => o.value === region)) form.elements.region.value = region;
   const budget = params.get('budget');
@@ -218,7 +232,7 @@ form.addEventListener('reset', () => setTimeout(update));
 more.addEventListener('click', async () => {
   const firstNew = grid.children.length;
   shown += PAGE_SIZE;
-  if (serverMode) {
+  if (onServer()) {
     page += 1;
     await renderServer(true);
   } else {

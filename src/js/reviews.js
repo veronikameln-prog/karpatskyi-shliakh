@@ -4,9 +4,10 @@ import { el, reviewsLabel } from './data.js';
 import { validateField } from './form.js';
 import { track } from './analytics.js';
 import { getToken, getUser } from './session.js';
+import { LOCALE } from './i18n.js';
 
 const TEXT = { min: 20, max: 800 }; // ті самі межі, що в API (src/schemas/reviews.ts)
-const DATE = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' });
+const DATE = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 
 const stars = (rating) => {
   const node = el('span', 'text-amber-500', '★'.repeat(rating) + '☆'.repeat(5 - rating));
@@ -64,7 +65,7 @@ export function initReviews(routeId) {
       list.append(...items.map(reviewItem));
       if (rating.count) {
         summary.replaceChildren(
-          el('span', 'font-sans text-3xl font-bold text-heading', rating.average.toFixed(1).replace('.', ',')),
+          el('span', 'font-sans text-3xl font-bold text-heading', rating.average.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })),
           stars(Math.round(rating.average)),
           el('span', 'text-sm text-muted', reviewsLabel(rating.count)),
         );

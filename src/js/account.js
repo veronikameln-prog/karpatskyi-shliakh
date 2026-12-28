@@ -9,12 +9,12 @@ import { fillSettings, initSettings } from './account-settings.js';
 import { initPasswordReset } from './password-reset.js';
 import { reviewActions } from './my-review-actions.js';
 import { checkTripTitle, tripTitleField } from './trip-title.js';
-import { lang } from './i18n.js';
+import { LOCALE } from './i18n.js';
 import { DIFFICULTY_LABELS, daysLabel, el, loadData, peopleLabel, routeUrl } from './data.js';
 import { STAY_LABELS, formatUAH } from './planner-calc.js';
 
 const $ = (id) => document.getElementById(id);
-const DATE = new Intl.DateTimeFormat({ uk: 'uk-UA', en: 'en-GB', pl: 'pl-PL' }[lang], { day: 'numeric', month: 'long', year: 'numeric' });
+const DATE = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 const PASSWORD_MIN = 8;
 
 function validatePassword(value, isNew) {

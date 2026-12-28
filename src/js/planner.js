@@ -21,7 +21,7 @@ const NOTE_STYLES = {
 };
 const NOTE_TITLES = { warning: 'Увага', tip: 'Порада', info: 'До відома' };
 
-let calculatedOnce = false;
+let calculatedOnce = false; // уже натискали «Розрахувати» (навіть з помилкою в полях)
 let regionNames = {};
 
 // ---------- Читання форми ----------
@@ -132,9 +132,9 @@ async function fillRoutes(slot, values) {
     const nodes = [];
 
     if (relaxed === 'difficulty') {
-      nodes.push(el('p', 'mb-2 text-sm text-muted', 'Маршрутів такої складності в цьому регіоні немає — ось інші варіанти поруч.'));
-    } else if (relaxed === 'region') {
-      nodes.push(el('p', 'mb-2 text-sm text-muted', 'У цьому регіоні немає маршрутів на твою кількість днів — подивись інші регіони.'));
+      nodes.push(el('p', 'mb-2 text-sm text-muted', 'Точного збігу немає — ось маршрути іншої складності.'));
+    } else if (relaxed === 'region' && routes.length) {
+      nodes.push(el('p', 'mb-2 text-sm text-muted', 'На твою кількість днів тут маршрутів немає — ось варіанти в інших регіонах.'));
     }
 
     if (!routes.length) {
@@ -316,13 +316,13 @@ async function loadSavedPlan(id) {
 function calculate({ scroll } = { scroll: false }) {
   const { ok, errors, values } = validateTrip(readForm());
   showErrors(errors);
+  calculatedOnce = true;
 
   if (!ok) {
     renderInvalid();
     return false;
   }
   renderTrip(values, calculateTrip(values));
-  calculatedOnce = true;
 
   // На телефоні результат під формою — прокручуємо до нього
   if (scroll && window.matchMedia('(max-width: 1023px)').matches) {
