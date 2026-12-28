@@ -7,11 +7,12 @@ import { useTheme, expectNoA11yViolations } from './axe.js';
 const PAGES = [
   ['головна', 'index.html'],
   ['каталог маршрутів', 'routes.html'],
-  ['маршрут Говерла', 'route.html?id=hoverla'],
+  ['маршрут Говерла', 'route-hoverla.html'],
   ['регіони', 'regions.html'],
   ['поради', 'tips.html'],
   ['про нас', 'about.html'],
   ['конструктор', 'planner.html'],
+  ['приватність', 'privacy.html'],
   ['акаунт (гість)', 'account.html'],
   ['адмінка (до входу)', 'admin.html'],
   ['сторінка 404', 'no-such-page.html'],

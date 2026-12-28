@@ -1,7 +1,8 @@
 // Кожна сторінка відкривається, має заголовок і не сипле помилками; каталог і маршрут показують дані.
 import { test, expect } from './fixtures.js';
+import { expectNoA11yViolations } from './axe.js';
 
-const PAGES = ['index.html', 'routes.html', 'regions.html', 'tips.html', 'about.html', 'planner.html', 'account.html', 'admin.html'];
+const PAGES = ['index.html', 'routes.html', 'regions.html', 'tips.html', 'about.html', 'planner.html', 'account.html', 'admin.html', 'privacy.html'];
 
 for (const path of PAGES) {
   test(`${path} відкривається`, async ({ page }) => {
@@ -19,10 +20,44 @@ test('каталог: пошук знаходить Говерлу, сторін
   await expect(card).toBeVisible();
 
   await card.click();
-  await expect(page).toHaveURL(/route\.html\?id=/);
+  await expect(page).toHaveURL(/route-[a-z-]+\.html$/);
   await expect(page.locator('#route-title')).toContainText('Говерла');
   // Відгуки приходять з API: список заповнився (порожнього «Завантажуємо…» більше немає)
   await expect(page.locator('#reviews-list')).not.toContainText('Завантажуємо');
+});
+
+test('стара адреса route.html?id=… веде на сторінку маршруту, невідомий маршрут — «не знайдено»', async ({ page }) => {
+  await page.goto('route.html?id=stii#reviews');
+  await expect(page).toHaveURL(/\/route-stii\.html#reviews$/);
+  await expect(page.locator('#route-title')).toHaveText('Гора Стій');
+  await page.goto('route.html?id=nema');
+  await expect(page.locator('#route-title')).toHaveText('Маршрут не знайдено');
+});
+
+test('аналітика вмикається лише після згоди, і її можна вимкнути', async ({ page }) => {
+  // На localhost лічильника немає — підставляємо свій, щоб побачити, коли його запускають
+  await page.addInitScript(() => { window.loaded = 0; window.loadAnalytics = () => { window.loaded += 1; }; });
+  await page.goto('index.html');
+  const banner = page.getByRole('region', { name: 'Згода на аналітику' });
+  await expect(banner).toBeVisible();
+  expect(await page.evaluate(() => window.loaded)).toBe(0);
+  await expectNoA11yViolations(page, 'банер згоди');
+
+  await banner.getByRole('button', { name: 'Не дозволяти' }).click();
+  await expect(banner).toBeHidden();
+  expect(await page.evaluate(() => window.loaded)).toBe(0);
+
+  await page.goto('privacy.html');
+  await expect(banner).toBeHidden();
+  await expect(page.locator('#analytics-status')).toHaveText('Зараз аналітику вимкнено.');
+  await page.getByRole('button', { name: 'Дозволити аналітику' }).click();
+  await expect(page.locator('#analytics-status')).toHaveText('Зараз аналітику дозволено.');
+  expect(await page.evaluate(() => window.loaded)).toBe(1);
+
+  await page.evaluate(() => { document.cookie = '_ga=test; path=/'; });
+  await page.getByRole('button', { name: 'Заборонити аналітику' }).click();
+  await expect(page.locator('#analytics-status')).toHaveText('Зараз аналітику вимкнено.');
+  expect(await page.evaluate(() => document.cookie)).not.toContain('_ga');
 });
 
 test('неіснуюча сторінка — 404', async ({ page }) => {

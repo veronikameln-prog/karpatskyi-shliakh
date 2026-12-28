@@ -351,6 +351,19 @@
 }
 
 /* Дрібний текст футера лежить на фото — світлий ореол тримає його читабельним над смереками */
+/* Банер згоди на аналітику: ліворуч унизу; на телефоні — над значком Netlify */
+.consent {
+  position: fixed;
+  z-index: 40;
+  left: 1rem;
+  right: 1rem;
+  bottom: 5rem;
+  padding: 1rem 1.25rem;
+}
+@media (min-width: 640px) {
+  .consent { right: auto; bottom: 1rem; max-width: 24rem; }
+}
+
 .footer-note {
   text-shadow: 0 0 6px #fff, 0 0 12px #fff, 0 0 2px #fff;
 }

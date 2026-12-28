@@ -2,7 +2,7 @@
 // Токен зберігається в sessionStorage — зникає, щойно закрити вкладку. Усе, що ввели люди,
 // виводиться лише через textContent (el), тож HTML із відгуку чи повідомлення не виконається.
 import { api } from './api.js';
-import { el } from './data.js';
+import { el, routeUrl } from './data.js';
 
 const TOKEN_KEY = 'ks-admin-token';
 const $ = (id) => document.getElementById(id);
@@ -196,7 +196,7 @@ async function change(path, body, li, method = 'PATCH') {
 function reviewItem(review) {
   const li = itemShell(`${review.name} · ${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}`, DATE.format(new Date(review.createdAt)));
   const route = el('a', 'text-sm text-accent underline', review.routeName);
-  route.href = `route.html?id=${encodeURIComponent(review.route)}`;
+  route.href = routeUrl({ id: review.route });
   if (review.fromAccount) li.querySelector('p').append(el('span', 'ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-medium text-muted', 'з акаунта'));
   li.append(route, el('p', 'mt-3 whitespace-pre-line', review.text));
 
