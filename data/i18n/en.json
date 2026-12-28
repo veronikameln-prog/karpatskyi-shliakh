@@ -87,7 +87,6 @@
   "Спортивна база під Говерлою. Звідси зелена стежка веде на вершину: {0} км в один бік.": "A sports base below Hoverla. The green trail starts here and climbs to the summit: {0} km one way.",
   "Смереки, тінь і маркована стежка вгору. Вище {0} м дерева рідшають.": "Spruce, shade and a waymarked trail uphill. Above {0} m the trees thin out.",
   "Від Заросляка до вершини": "From Zaroslyak to the summit",
-  "Справжній рельєф і зелена стежка Заросляк — Говерла. Висоту збільшено в {0} раза, ліс і будинки умовні. Не для навігації. Дані:": "Real terrain and the green Zaroslyak — Hoverla trail. Heights are exaggerated {0}×, forest and buildings are illustrative. Not for navigation. Data:",
   "Довжина лінії: {0} км в один бік": "Line length: {0} km one way",
   "Довжина лінії: {0} км": "Line length: {0} km",
   "Дорога або стежка без маркування: {0} км": "Road or unmarked path: {0} km",
@@ -807,7 +806,6 @@
   "Гортай, щоб пройти маршрут": "Scroll to walk the route",
   "Одразу до деталей": "Skip to details",
   "Зупинки маршруту": "Route stops",
-  "Справжній рельєф і стежка маршруту. Висоту збільшено в 1,4 раза, ліс, будинки й позначки умовні. Не для навігації. Дані:": "Real terrain and route trail. Heights are exaggerated 1.4 times; forest, houses and markers are illustrative. Not for navigation. Data:",
   "Старт маршруту. До мети й назад — {0} км.": "Route start. There and back: {0} km.",
   "Старт маршруту. Увесь перехід — {0} км.": "Route start. The whole traverse: {0} km.",
   "Стежка веде лісом угору. Ближче до верху дерева рідшають.": "The trail climbs through the forest. Trees thin out near the top.",
@@ -833,5 +831,16 @@
   "Каскадний водоспад у лісі Сколівських Бескидів.": "A cascading waterfall in the forest of the Skole Beskids.",
   "Петрос": "Petros",
   "Туркул": "Turkul",
-  "Ґимба": "Gymba"
+  "Ґимба": "Gymba",
+  "Дані 3D-карт:": "3D map data:",
+  "Вказівник": "Signpost",
+  "Карта місцевості": "Trail map",
+  "Притулок": "Mountain hut",
+  "Укриття": "Shelter",
+  "Місце для намету": "Campsite",
+  "Краєвид": "Viewpoint",
+  "Джерело": "Spring",
+  "Водоспад": "Waterfall",
+  "Хрест": "Cross",
+  "Пам'ятний знак": "Memorial"
 }

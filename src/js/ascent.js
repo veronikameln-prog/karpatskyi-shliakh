@@ -71,8 +71,11 @@ async function startScene(section, canvas, progress, route) {
   let eased = progress();
   let frame = 0;
   let last = 0;
+  let slow = 0; // кадрів поспіль, повільніших за 30 на секунду
   function draw(now) {
     const step = Math.min(0.1, (now - last) / 1000);
+    slow = step > 0.036 ? slow + 1 : 0;
+    if (slow === 30) scene.lighten();
     last = now;
     eased += (progress() - eased) * (1 - Math.exp(-step * 6)); // камера плавно наздоганяє прокрутку
     scene.render(climbAt(eased), Math.min(1, eased / 0.1), now / 1000);

@@ -10,6 +10,7 @@
 // script: routes.js      (модуль сторінки з src/js)
 // robots: noindex        (не показувати в пошуку; make-dist не додає таку сторінку в sitemap.xml)
 // -->
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -102,6 +103,17 @@ function withSrcset(html) {
 const catalog = JSON.parse(read('data/data.json'));
 const escapeText = (s) => escapeAttr(s).replaceAll('<', '&lt;');
 
+/** Перший кадр 3D-сцени (scripts/make-posters.mjs): стоїть, доки вантажиться сама сцена, тож картинка не змінюється.
+    Чотири варіанти — широкий і високий екран, день і ніч; CSS показує один, решту браузер не вантажить (lazy + display: none). */
+function posters(name) {
+  return ['wide-day', 'wide-night', 'tall-day', 'tall-night'].map((kind) => {
+    const path = `assets/img/posters/${name}-${kind}.webp`;
+    // assets кешується на рік: інший вміст — інша адреса
+    const hash = createHash('sha256').update(readFileSync(join(root, path))).digest('hex').slice(0, 8);
+    return `<img src="${path}?v=${hash}" alt="" loading="lazy" class="ascent-poster is-${kind}">`;
+  }).join('\n        ');
+}
+
 /** Панелі й шкала 3D-підйому: зупинки маршруту — звичайний HTML, видно й без JS. */
 function climbHtml(route) {
   const climb = JSON.parse(read(`data/relief/climb-${route.id}.json`));
@@ -116,7 +128,6 @@ function climbHtml(route) {
     profile: climb.profile.join(' '),
     panels: items.join('\n        '),
     rail: `<p class="ascent-meter" aria-hidden="true"><span data-ascent-height>${climb.profile[0]}</span><small>м</small></p>
-      <p class="ascent-note">Справжній рельєф і стежка маршруту. Висоту збільшено в 1,4 раза, ліс, будинки й позначки умовні. Не для навігації. Дані: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a></p>
       <nav class="ascent-rail" aria-label="Зупинки маршруту">
         ${buttons.join('\n        ')}
       </nav>`,
@@ -132,7 +143,6 @@ function routePage(template, route) {
     meta: { ...template.meta, title: `${route.name} — маршрут | Карпатський шлях`, description: route.description, image: hero, robots: '' },
     body: fill(template.body, {
       routeId: route.id,
-      routeHero: hero,
       routeRegion: region.name,
       routeRegionId: region.id,
       routeName: route.name,
@@ -140,7 +150,7 @@ function routePage(template, route) {
       routeDescription: route.description,
       routeRedirect: '',
       routeProfile: climb.profile,
-    }).replace('{{routePanels}}', () => climb.panels).replace('{{routeRail}}', () => climb.rail),
+    }).replace('{{routePosters}}', () => posters(route.id)).replace('{{routePanels}}', () => climb.panels).replace('{{routeRail}}', () => climb.rail),
   };
 }
 
@@ -151,7 +161,6 @@ function oldRoutePage(template) {
     meta: template.meta,
     body: fill(template.body, {
       routeId: '',
-      routeHero: 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',
       routeRegion: 'Регіон',
       routeRegionId: '',
       routeName: 'Маршрут',
@@ -160,6 +169,7 @@ function oldRoutePage(template) {
       routeProfile: '',
       routePanels: '',
       routeRail: '',
+      routePosters: '',
     }).replace('{{routeRedirect}}', `<style>@view-transition { navigation: none; }</style><!-- перехід без анімації: сторінку ще не намальовано -->
     <script>
       (function () {
@@ -174,7 +184,7 @@ const fill = (html, values) => Object.entries(values).reduce((out, [key, value])
 
 const pages = readdirSync(join(root, 'src/pages')).filter((f) => f.endsWith('.html')).flatMap((file) => {
   const page = parsePage(read(`src/pages/${file}`));
-  if (file !== 'route.html') return [{ file, ...page }];
+  if (file !== 'route.html') return [{ file, ...page, body: page.body.replace('{{posters:home}}', () => posters('home')) }];
   return [oldRoutePage(page), ...catalog.routes.map((route) => routePage(page, route))];
 });
 for (const { file, meta, body } of pages) {

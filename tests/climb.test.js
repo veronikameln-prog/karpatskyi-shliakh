@@ -51,3 +51,17 @@ test('береги озер замкнені й не перетинають са
     }
   }
 });
+
+test('місцевість: покрив цілий, орієнтири стоять біля стежки, перші кадри знято', () => {
+  for (const name of ['home', ...routes.map((route) => route.id)]) {
+    const land = read(`relief/land-${name}.json`);
+    const { trail } = read(`relief/${name === 'home' ? 'home' : `climb-${name}`}.json`);
+    assert.match(land.cover, new RegExp(`^[0-4]{${land.cells ** 2}}$`), name);
+    assert.ok(Math.max(...trail.flat().map(Math.abs)) < land.half, `${name}: стежка виходить за карту покриву`);
+    for (const { kind, at } of land.things) {
+      assert.match(kind, /^(guidepost|board|hut|shelter|camp|viewpoint|spring|waterfall|cross|memorial)$/);
+      assert.ok(Math.min(...trail.map(([x, y]) => Math.hypot(x - at[0], y - at[1]))) <= 0.5, `${name}: ${kind} далеко від стежки`);
+    }
+    for (const kind of ['wide-day', 'wide-night', 'tall-day', 'tall-night']) assert.ok(existsSync(new URL(`../assets/img/posters/${name}-${kind}.webp`, import.meta.url)), `${name}: node scripts/make-posters.mjs`);
+  }
+});

@@ -79,8 +79,6 @@ function render(route, data) {
   document.title = `${route.name} — маршрут | Карпатський шлях`;
   document.querySelector('meta[name="description"]')?.setAttribute('content', route.description);
 
-  const hero = $('route-hero');
-  setPhoto(hero, route.hero || route.image || region.image);
   $('crumb-region').textContent = region.name || '';
   $('crumb-region').href = `regions.html#${route.region}`;
   $('crumb-route').textContent = route.name;

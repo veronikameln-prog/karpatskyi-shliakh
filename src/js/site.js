@@ -43,11 +43,3 @@ revealOnScroll();
 // data-rail-autoplay="3000" — стрічка гортається сама кожні 3 с, доки людина її не торкнеться
 document.querySelectorAll('.m-rail').forEach((list) => initRail(list, { autoplay: Number(list.dataset.railAutoplay) || 0 }));
 
-// ---------- Перехід «картка → маршрут»: фото картки розростається у фото героя ----------
-// Сам перехід між сторінками робить браузер (@view-transition у CSS); тут лише позначаємо, яке фото веде далі.
-document.addEventListener('click', (event) => {
-  const photo = event.target.closest('.route-tile a')?.closest('.route-tile').querySelector('img');
-  if (!photo) return;
-  document.querySelectorAll('#route-hero, .route-tile img').forEach((img) => { img.style.viewTransitionName = 'none'; });
-  photo.style.viewTransitionName = 'route-photo';
-});

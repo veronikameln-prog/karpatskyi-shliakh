@@ -87,7 +87,6 @@
   "Спортивна база під Говерлою. Звідси зелена стежка веде на вершину: {0} км в один бік.": "Baza sportowa pod Howerlą. Stąd zielony szlak prowadzi na szczyt: {0} km w jedną stronę.",
   "Смереки, тінь і маркована стежка вгору. Вище {0} м дерева рідшають.": "Świerki, cień i oznakowany szlak w górę. Powyżej {0} m drzewa rzedną.",
   "Від Заросляка до вершини": "Od Zaroślaka na szczyt",
-  "Справжній рельєф і зелена стежка Заросляк — Говерла. Висоту збільшено в {0} раза, ліс і будинки умовні. Не для навігації. Дані:": "Prawdziwa rzeźba terenu i zielony szlak Zaroślak — Howerla. Wysokość powiększono {0} raza, las i budynki są umowne. Nie do nawigacji. Dane:",
   "Довжина лінії: {0} км в один бік": "Długość linii: {0} km w jedną stronę",
   "Довжина лінії: {0} км": "Długość linii: {0} km",
   "Дорога або стежка без маркування: {0} км": "Droga lub ścieżka bez oznakowania: {0} km",
@@ -807,7 +806,6 @@
   "Гортай, щоб пройти маршрут": "Przewijaj, aby przejść trasę",
   "Одразу до деталей": "Od razu do szczegółów",
   "Зупинки маршруту": "Punkty trasy",
-  "Справжній рельєф і стежка маршруту. Висоту збільшено в 1,4 раза, ліс, будинки й позначки умовні. Не для навігації. Дані:": "Prawdziwa rzeźba terenu i ścieżka trasy. Wysokość powiększono 1,4 raza; las, domy i znaczniki są umowne. Nie do nawigacji. Dane:",
   "Старт маршруту. До мети й назад — {0} км.": "Początek trasy. Tam i z powrotem: {0} km.",
   "Старт маршруту. Увесь перехід — {0} км.": "Początek trasy. Całe przejście: {0} km.",
   "Стежка веде лісом угору. Ближче до верху дерева рідшають.": "Szlak prowadzi lasem w górę. Bliżej szczytu drzewa rzedną.",
@@ -833,5 +831,16 @@
   "Каскадний водоспад у лісі Сколівських Бескидів.": "Kaskadowy wodospad w lesie Beskidów Skolskich.",
   "Петрос": "Petros",
   "Туркул": "Turkuł",
-  "Ґимба": "Gymba"
+  "Ґимба": "Gymba",
+  "Дані 3D-карт:": "Dane map 3D:",
+  "Вказівник": "Drogowskaz",
+  "Карта місцевості": "Mapa okolicy",
+  "Притулок": "Schronisko",
+  "Укриття": "Wiata",
+  "Місце для намету": "Miejsce na namiot",
+  "Краєвид": "Punkt widokowy",
+  "Джерело": "Źródło",
+  "Водоспад": "Wodospad",
+  "Хрест": "Krzyż",
+  "Пам'ятний знак": "Pomnik"
 }

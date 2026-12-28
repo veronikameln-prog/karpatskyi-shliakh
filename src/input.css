@@ -414,8 +414,6 @@
   /* Сторінки плавно змінюють одна одну; шапка при цьому стоїть на місці */
   @view-transition { navigation: auto; }
   body > header { view-transition-name: site-header; }
-  #route-hero { view-transition-name: route-photo; }
-  ::view-transition-group(route-photo) { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
 
   /* Фото рухається повільніше за текст. Де браузер цього не вміє, воно просто стоїть */
   @supports (animation-timeline: view()) {
@@ -683,7 +681,7 @@
   height: 100svh;
   overflow: hidden;
 }
-.ascent-photo,
+.ascent-poster,
 .ascent-canvas {
   position: absolute;
   inset: 0;
@@ -691,8 +689,18 @@
   height: 100%;
   object-fit: cover;
 }
-.ascent-photo { filter: brightness(0.62); }
-.ascent-canvas { opacity: 0; transition: opacity 1.2s ease; }
+/* Кадр сцени обрізається так само, як камера: гору зсунуто праворуч (setViewOffset в ascent-scene.js) */
+.ascent-poster { display: none; object-position: 65% 50%; }
+.ascent-poster:is(.is-tall-day, .is-tall-night) { object-position: 50% 50%; }
+@media (min-aspect-ratio: 1/1) {
+  html:not(.dark) .ascent-poster.is-wide-day,
+  .dark .ascent-poster.is-wide-night { display: block; }
+}
+@media not all and (min-aspect-ratio: 1/1) {
+  html:not(.dark) .ascent-poster.is-tall-day,
+  .dark .ascent-poster.is-tall-night { display: block; }
+}
+.ascent-canvas { opacity: 0; transition: opacity 0.5s ease; }
 .has-scene .ascent-canvas { opacity: 1; }
 /* Тінь під текстом: білі літери читаються і над туманом, і над полониною */
 .ascent-backdrop::after {
@@ -805,24 +813,6 @@
   font-variant-numeric: tabular-nums;
 }
 .ascent-meter small { font-size: 0.4em; letter-spacing: 0; color: #ffd28a; }
-.ascent-note { display: none; }
-/* Підпис до 3D-моделі: видно лише разом із нею */
-.has-scene .ascent-note {
-  position: absolute;
-  right: clamp(1rem, 4vw, 3rem);
-  bottom: 1.5rem;
-  display: block;
-  max-width: 27rem;
-  text-align: right;
-  font-size: 0.72rem;
-  line-height: 1.45;
-  color: rgb(255 255 255 / 0.85);
-  text-shadow: 0 1px 6px rgb(8 24 20 / 0.9);
-}
-.ascent-note a { text-decoration: underline; text-underline-offset: 2px; }
-@media (max-width: 767px) {
-  .has-scene .ascent-note { left: 9.5rem; font-size: 0.62rem; line-height: 1.35; }
-}
 /* Шкала праворуч: заповнюється знизу вгору разом із підйомом */
 .is-live .ascent-rail {
   position: absolute;
