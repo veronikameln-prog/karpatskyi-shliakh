@@ -6,9 +6,6 @@ import { createHash } from 'node:crypto';
 
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs';
 const API = 'https://karpatskyi-shliakh-api.onrender.com';
-// Скрипт значка «Powered by Netlify», який Netlify сам додає на безкоштовному плані. Якщо Netlify його оновить,
-// значок зникне, а в консолі буде новий хеш — заміни його тут.
-const NETLIFY_BADGE = "'sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw='";
 // Браузер рахує хеш після заміни CRLF на LF
 const hash = (text) => `'sha256-${createHash('sha256').update(text.replaceAll('\r\n', '\n')).digest('base64')}'`;
 
@@ -19,7 +16,7 @@ export function buildCsp(pages) {
   const handlers = collect(/\sonload="([^"]*)"/g);
   return [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-hashes' ${[...inlineScripts, ...handlers, NETLIFY_BADGE].join(' ')} ${CDN}/leaflet/1.9.4/leaflet.min.js ${CDN}/three.js/0.160.0/three.module.min.js https://www.googletagmanager.com`,
+    `script-src 'self' 'unsafe-hashes' ${[...inlineScripts, ...handlers].join(' ')} ${CDN}/leaflet/1.9.4/leaflet.min.js ${CDN}/three.js/0.160.0/three.module.min.js https://www.googletagmanager.com`,
     `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com ${CDN}/leaflet/1.9.4/leaflet.min.css`,
     "font-src 'self' https://fonts.gstatic.com",
     `img-src 'self' data: ${CDN}/leaflet/1.9.4/images/ https://*.tile.opentopomap.org https://tile.openstreetmap.org https://www.googletagmanager.com https://*.google-analytics.com`,

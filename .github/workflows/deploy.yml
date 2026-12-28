@@ -1,6 +1,6 @@
 # CI: кожен push і pull request у main проходить автотести, збірку й перевірку посилань.
-# Публікує сайт сам Netlify (підключений до цього репозиторію): після push у main він збирає
-# сайт за налаштуваннями з netlify.toml і викладає на https://karpatskyi-shliakh.netlify.app.
+# Публікує сайт сам Cloudflare Pages (підключений до цього репозиторію): після push у main він виконує
+# npm run build && npm run dist і викладає теку _site на https://karpatskyi-shliakh.pages.dev.
 # Якщо перевірки тут червоні — це сигнал, що зламаний код не варто зливати в main.
 name: CI
 

@@ -15,10 +15,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE_URL = 'https://karpatskyi-shliakh.netlify.app';
+const SITE_URL = 'https://karpatskyi-shliakh.pages.dev';
 // Google Analytics 4 — тег Google з analytics.google.com (Адміністратор → Потоки даних → Сайт → Налаштувати тег).
 // Підходить і контейнер тегу Google (GTM-…), і ідентифікатор показника (G-…).
-// Змінна середовища GA_ID (на Netlify — Project configuration → Environment variables) має перевагу; '' — без лічильника.
+// Змінна середовища GA_ID (на Cloudflare — Settings → Variables and Secrets) має перевагу; '' — без лічильника.
 const GA_ID = process.env.GA_ID ?? 'GTM-5R2XLRNB';
 
 // Тег Google. На localhost не завантажується, щоб перегляди під час розробки не псували статистику.
@@ -169,7 +169,8 @@ for (const { file, meta, body } of pages) {
     .replace('{{ogImage}}', meta.image
       ? `  <meta property="og:image" content="${SITE_URL}/${meta.image}">`
       : `  <meta property="og:image" content="${SITE_URL}/assets/img/og-image.jpg">\n  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">`)
-    .replaceAll('{{file}}', file === 'index.html' ? '' : file)
+    // Хостинг віддає сторінки без .html (і переводить туди з .html), тож основна адреса — теж без нього
+    .replaceAll('{{file}}', file === 'index.html' ? '' : file.replace(/\.html$/, ''))
     .replace('{{libsCss}}', libsCss + analyticsTag())
     // 404 віддається з будь-якої адреси (/a/b/c), тому відносні шляхи рахуємо від кореня сайту
     .replace('<meta charset="utf-8">', meta.base ? `<meta charset="utf-8">

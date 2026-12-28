@@ -35,8 +35,8 @@ about.html          Про нас + поради новачкам + Контак
 | **Swiper** (CDN) | Галерея фото маршруту в модальному вікні |
 | `data.json` + `fetch` / `async-await` | Маршрути й відгуки |
 | GitHub + GitHub Actions | Контроль версій, автоперевірки, автодеплой |
-| Netlify | Хостинг, субдомен `karpatskyi-shliakh.netlify.app` |
-| Netlify / Google Analytics, Open Graph | Аналітика й картка сайту в соцмережах |
+| Cloudflare Pages | Хостинг, субдомен `karpatskyi-shliakh.pages.dev` |
+| Google Analytics, Open Graph | Аналітика й картка сайту в соцмережах |
 
 Tailwind збирається CLI (а не Play CDN), щоб не втрачати продуктивність у Lighthouse.
 

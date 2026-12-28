@@ -782,7 +782,7 @@
   "Технічний журнал: IP-адреса, браузер і час запиту, щоб захищати сайт від зловживань.": "Technical log: IP address, browser and request time, to protect the site from abuse.",
   "Хто бачить дані": "Who sees the data",
   "Звернення, заявки й акаунти повністю бачить лише адміністратор сайту. У демо-режимі адмінки контакти приховано.": "Only the site administrator sees messages, requests and accounts in full. The admin demo mode hides contact details.",
-  "Дані проходять через служби, на яких працює сайт: Netlify (сторінки), Render (сервер), Neon (база даних), Telegram (сповіщення адміністратору) і Resend (листи для відновлення пароля).": "The data passes through the services that run the site: Netlify (pages), Render (server), Neon (database), Telegram (notifications to the administrator) and Resend (password reset emails).",
+  "Дані проходять через служби, на яких працює сайт: Cloudflare (сторінки), Render (сервер), Neon (база даних), Telegram (сповіщення адміністратору) і Resend (листи для відновлення пароля).": "The data passes through the services that run the site: Cloudflare (pages), Render (server), Neon (database), Telegram (notifications to the administrator) and Resend (password reset emails).",
   "Карти, шрифти й бібліотеки завантажуються з серверів OpenTopoMap, OpenStreetMap, Google Fonts і cdnjs. Ці служби бачать твою IP-адресу.": "Maps, fonts and libraries load from OpenTopoMap, OpenStreetMap, Google Fonts and cdnjs servers. These services see your IP address.",
   "Ми не продаємо дані й не показуємо рекламу.": "We do not sell data or show ads.",
   "Що зберігає твій браузер": "What your browser stores",
