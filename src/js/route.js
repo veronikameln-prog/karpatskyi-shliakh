@@ -93,7 +93,7 @@ function render(route, data) {
     statItem('pin', 'Уся відстань', `${route.distanceKm} км`),
     statItem('peak', 'Набір висоти', `${route.gainM} м`),
     statItem('peak', 'Найвища точка', `${route.peakM} м`),
-    statItem('pin', 'Старт', route.start),
+    statItem('pin', 'Старт', route.start.replace(/\s*\(.*\)/, '')), // висоту старту показує 3D-підйом
   );
 
   const steps = route.access || region.access || [];

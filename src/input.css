@@ -953,10 +953,10 @@
   }
 }
 .rail-dots {
-  @apply mt-2 flex justify-center gap-1 md:hidden;
+  @apply mt-2 flex justify-center md:hidden;
 }
 .rail-dot {
-  @apply grid h-6 w-5 place-items-center;
+  @apply grid h-6 w-6 place-items-center;
 }
 .rail-dot::before {
   content: '';
