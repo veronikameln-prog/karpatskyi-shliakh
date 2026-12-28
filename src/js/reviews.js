@@ -58,6 +58,7 @@ export function initReviews(routeId) {
   const base = `/routes/${encodeURIComponent(routeId)}/reviews`;
 
   async function load() {
+    const shown = page === 1 ? 0 : list.children.length;
     more.disabled = true;
     try {
       const { items, total, hasNext, rating } = await api(`${base}?page=${page}&limit=5`);
@@ -73,6 +74,12 @@ export function initReviews(routeId) {
       status.textContent = total ? '' : 'Відгуків ще немає — стань першим!';
       more.hidden = !hasNext;
       page += 1;
+      // «Показати ще» вимикалась на час запиту й втратила фокус — передаємо його першому новому відгуку
+      const firstNew = shown && list.children[shown];
+      if (firstNew) {
+        firstNew.tabIndex = -1;
+        firstNew.focus({ preventScroll: true });
+      }
     } catch (error) {
       status.textContent = error.code === 'unavailable' || error.code === 'network'
         ? 'Відгуки зараз недоступні. Спробуй оновити сторінку пізніше.'
@@ -127,7 +134,8 @@ export function initReviews(routeId) {
       return message;
     });
     if (problems.some(Boolean)) {
-      (form.querySelector('[aria-invalid="true"] input, [aria-invalid="true"]'))?.focus();
+      const invalid = form.querySelector('[aria-invalid="true"]');
+      (invalid.querySelector('input') ?? invalid).focus(); // оцінка — це група зірочок, фокус отримує перша
       return;
     }
 

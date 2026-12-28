@@ -188,6 +188,8 @@ async function init() {
     render(route, data);
     initReviews(route.id);
     initRelief(route);
+    // Вміст домальовано після того, як браузер перейшов до #reviews, — стаємо на це місце ще раз
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
   } catch (error) {
     console.warn('Не вдалося завантажити маршрут:', error);
     $('route-title').textContent = 'Не вдалося завантажити маршрут';
