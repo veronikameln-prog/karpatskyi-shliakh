@@ -88,7 +88,7 @@ function initMap(regions) {
   if (!map) return;
   const { L } = window;
   const shapes = {};
-  const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   const highlight = (id, on) => shapes[id]?.setStyle({ fillOpacity: on ? 0.5 : 0.28, weight: on ? 3.5 : 2.5 });
 
   regions.forEach((region) => {
