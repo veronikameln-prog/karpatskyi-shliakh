@@ -38,6 +38,16 @@
         setTimeout(function () { document.documentElement.classList.remove('i18n-wait'); }, 2500);
       }
     } catch (e) {}
+    // Стартовий кадр гори потрібен першим: просимо саме той, що підходить екрану й темі, ще до стилів
+    var p = document.querySelector('meta[name="ks-poster"]');
+    if (p) {
+      var i = document.createElement('link');
+      i.rel = 'preload';
+      i.as = 'image';
+      i.fetchPriority = 'high';
+      i.href = p.content.split(' ')[(innerWidth < innerHeight ? 2 : 0) + (document.documentElement.classList.contains('dark') ? 1 : 0)];
+      document.head.appendChild(i);
+    }
   </script>
   <style>.i18n-wait body{visibility:hidden}</style>
   <link rel="preconnect" href="https://fonts.googleapis.com">

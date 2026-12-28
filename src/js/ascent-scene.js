@@ -195,25 +195,31 @@ function cameraPath(trail, count, ways, orbit) {
 
 // Кольори повітря: день — світанок над туманом, ніч — місяць
 const MOODS = {
-  day: { top: ['#3f7186', '#2f6fa3'], low: ['#e9c9a4', '#f3dcbc'], sun: '#ffd9a0', light: 2.6, sky: '#cfe3ea', ground: '#51624a', ambient: 1.6, stars: 0 },
+  day: { top: ['#3f7186', '#2f6fa3'], low: ['#e9c9a4', '#f3dcbc'], sun: '#ffd9a0', light: 2.25, sky: '#cfe3ea', ground: '#51624a', ambient: 1.85, stars: 0 },
   night: { top: ['#07111d', '#0a1830'], low: ['#24423f', '#33506a'], sun: '#a9c8ff', light: 1.05, sky: '#6f8fb0', ground: '#14231c', ambient: 0.75, stars: 1 },
 };
 
 // Дрібна фактура землі рахується для кожного пікселя: плями трави, горбки й каміння на стрімкому — без видимих граней сітки
 const DETAIL = `
   varying vec3 vGround;
-  float hash2(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+  uniform sampler2D noiseMap;
   float grain(vec2 p) {
     vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + 1.0), f.x), f.y);
+    return texture2D(noiseMap, (i + f + 0.5) / 256.0).r;
   }
   // Здалеку дрібне зерно згасає, інакше воно мерехтіло б
   float bumps(vec2 p, float px) {
     return grain(p * 0.45) * 0.9 + mix(0.5, grain(p * 1.9), 1.0 - smoothstep(0.12, 0.5, px)) * 0.3 + mix(0.5, grain(p * 7.0), 1.0 - smoothstep(0.03, 0.14, px)) * 0.09;
   }`;
 function groundMaterial() {
+  // Випадкові числа — у готовій текстурі: одне читання замість чотирьох обчислень на кожну пробу
+  const noiseMap = new THREE.DataTexture(Uint8Array.from({ length: 256 * 256 * 4 }, () => random() * 256), 256, 256);
+  noiseMap.wrapS = noiseMap.wrapT = THREE.RepeatWrapping;
+  noiseMap.minFilter = noiseMap.magFilter = THREE.LinearFilter;
+  noiseMap.needsUpdate = true;
   const material = new THREE.MeshLambertMaterial({ vertexColors: true });
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.noiseMap = { value: noiseMap };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vGround;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = position;');
@@ -224,12 +230,12 @@ function groundMaterial() {
         float patches = grain(vGround.xz * 0.16);
         float blades = bumps(vGround.xz + 40.0, px) / 1.29;
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 1.06, 0.78), smoothstep(0.4, 0.8, patches) * 0.6);
-        diffuseColor.rgb *= 0.62 + blades * 0.76;`)
+        diffuseColor.rgb *= 0.76 + blades * 0.48;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         float e = max(0.06, px);
         float h0 = bumps(vGround.xz, px);
         vec3 slope = vec3(bumps(vGround.xz + vec2(e, 0.0), px) - h0, 0.0, bumps(vGround.xz + vec2(0.0, e), px) - h0) / e;
-        normal = normalize(normal - mat3(viewMatrix) * slope * 0.55 * (1.0 - smoothstep(0.3, 1.2, px)));`);
+        normal = normalize(normal - mat3(viewMatrix) * slope * 0.36 * (1.0 - smoothstep(0.3, 1.2, px)));`);
   };
   return material;
 }
@@ -253,6 +259,7 @@ function terrain(rocky) {
   const { size, heights } = ground;
   const geometry = new THREE.PlaneGeometry(2, 2, size - 1, size - 1).rotateX(-Math.PI / 2);
   const position = geometry.attributes.position;
+  const point = new THREE.Vector3();
   for (let i = 0; i < position.count; i += 1) position.setXYZ(i, nodeAt(i % size), heights[i], nodeAt(Math.floor(i / size)));
   geometry.computeVertexNormals();
 
@@ -292,7 +299,30 @@ function terrain(rocky) {
     color.toArray(colors, i * 3);
   }
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  return new THREE.Mesh(geometry, groundMaterial());
+  // Рельєф ділимо на клаптики: ті, що за спиною в камери, відеокарта не малює
+  const material = groundMaterial();
+  const group = new THREE.Group();
+  const step = Math.ceil((size - 1) / 10);
+  for (let row = 0; row < size - 1; row += step) {
+    for (let col = 0; col < size - 1; col += step) {
+      const index = [];
+      const box = new THREE.Box3();
+      const [bottom, right] = [Math.min(size - 1, row + step), Math.min(size - 1, col + step)];
+      for (let r = row; r <= bottom; r += 1) {
+        for (let k = col; k <= right; k += 1) {
+          const i = r * size + k;
+          box.expandByPoint(point.fromBufferAttribute(position, i));
+          if (r < bottom && k < right) index.push(i, i + size, i + 1, i + size, i + size + 1, i + 1);
+        }
+      }
+      const patch = new THREE.BufferGeometry();
+      for (const name of ['position', 'normal', 'color']) patch.setAttribute(name, geometry.attributes[name]);
+      patch.setIndex(index);
+      patch.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+      group.add(new THREE.Mesh(patch, material));
+    }
+  }
+  return group;
 }
 
 /** Смерека: стовбур і чотири яруси гілок, темніші знизу; бук: нерівна крона на стовбурі. */
@@ -314,21 +344,18 @@ function treeShape(beech) {
     const point = new THREE.Vector3();
     for (let i = 0; i < position.count; i += 1) {
       point.fromBufferAttribute(position, i);
-      const lump = 0.6 + noise(point.x * 9 + 20, point.y * 9 + point.z * 7 + 20) * 0.8; // однаково для спільних вершин — без щілин
+      const lump = 0.78 + noise(point.x * 4 + 20, point.y * 4 + point.z * 3 + 20) * 0.45; // однаково для спільних вершин — без щілин
       position.setXYZ(i, point.x * lump * 1.15, point.y * lump + 0.6, point.z * lump * 1.15);
     }
-    crown.computeVertexNormals();
-    // Нормалі частково від центра: крона пухка, але з видимими жмутами листя
-    const own = new THREE.Vector3();
+    // Нормалі від центра: крона пухка, без видимих граней
     for (let i = 0; i < position.count; i += 1) {
-      point.fromBufferAttribute(position, i).sub(new THREE.Vector3(0, 0.55, 0)).normalize();
-      own.fromBufferAttribute(crown.attributes.normal, i).lerp(point, 0.35).normalize();
-      crown.attributes.normal.setXYZ(i, own.x, own.y, own.z);
+      point.fromBufferAttribute(position, i).setY(position.getY(i) - 0.55).normalize();
+      crown.attributes.normal.setXYZ(i, point.x, point.y, point.z);
     }
     parts = [part(crown, 0.5, 1.2), part(new THREE.CylinderGeometry(0.04, 0.06, 0.4, 5, 1, true).translate(0, 0.15, 0), 0.4, 0.4)];
   } else {
     parts = [[0.62, 0.42, 0.1], [0.5, 0.38, 0.3], [0.36, 0.34, 0.49], [0.22, 0.34, 0.67]]
-      .map(([radius, height, y]) => part(new THREE.ConeGeometry(radius, height, 8, 1, true).translate(0, y + height / 2, 0), 0.55, 1.35));
+      .map(([radius, height, y]) => part(new THREE.ConeGeometry(radius, height, 8, 1, true).translate(0, y + height / 2, 0), 0.68, 1.25));
     parts.push(part(new THREE.CylinderGeometry(0.05, 0.07, 0.3, 5, 1, true), 0.4, 0.4));
   }
   const tree = new THREE.BufferGeometry();
@@ -336,6 +363,22 @@ function treeShape(beech) {
     tree.setAttribute(name, new THREE.BufferAttribute(Float32Array.from(parts.flatMap((p) => [...p.attributes[name].array])), 3));
   }
   return tree;
+}
+
+/** Без вироджених трикутників: на вістрі конуса three.js лишає порожні, а відеокарта рахує й їх. */
+function solid(geometry) {
+  const { position } = geometry.attributes;
+  const [a, b, c] = [0, 1, 2].map(() => new THREE.Vector3());
+  const kept = [];
+  for (let i = 0; i < position.count; i += 3) {
+    [a, b, c].forEach((point, k) => point.fromBufferAttribute(position, i + k));
+    if (b.sub(a).cross(c.sub(a)).lengthSq() > 1e-12) kept.push(i, i + 1, i + 2);
+  }
+  const result = new THREE.BufferGeometry();
+  for (const [name, { array, itemSize }] of Object.entries(geometry.attributes)) {
+    result.setAttribute(name, new THREE.BufferAttribute(Float32Array.from(kept.flatMap((i) => [...array.subarray(i * itemSize, (i + 1) * itemSize)])), itemSize));
+  }
+  return result;
 }
 
 /** Проста смерека для дальніх схилів. */
@@ -348,11 +391,7 @@ function farTree() {
 
 /** Ліс там, де він є насправді: докладні дерева біля стежки, прості — далі, вище межі лісу — гірська сосна (жереп). */
 function forest(near, far, trail, keepClear, beech = 0) {
-  const kind = (geometry, count, vertexColors) => {
-    const trees = new THREE.InstancedMesh(geometry, new THREE.MeshLambertMaterial({ vertexColors, side: THREE.DoubleSide }), count);
-    trees.count = 0;
-    return trees;
-  };
+  const kind = (geometry, count, vertexColors) => ({ geometry: solid(geometry), limit: count, count: 0, material: new THREE.MeshLambertMaterial({ vertexColors }), cells: new Map() });
   const spruces = kind(treeShape(false), near, true);
   const beeches = beech ? kind(treeShape(true), near, true) : null;
   const distant = kind(farTree(), far, false);
@@ -372,10 +411,11 @@ function forest(near, far, trail, keepClear, beech = 0) {
   const up = new THREE.Vector3(0, 1, 0);
   const color = new THREE.Color();
   const put = (trees, x, y, z, width, height, tint) => {
-    if (trees.count >= trees.instanceMatrix.count) return;
+    if (trees.count >= trees.limit) return;
     matrix.compose(new THREE.Vector3(x, y, z), turn.setFromAxisAngle(up, random() * 6.3), new THREE.Vector3(width, height, width));
-    trees.setMatrixAt(trees.count, matrix);
-    trees.setColorAt(trees.count, tint);
+    const cell = `${Math.floor(x / 55)} ${Math.floor(z / 55)}`;
+    if (!trees.cells.has(cell)) trees.cells.set(cell, []);
+    trees.cells.get(cell).push([matrix.clone(), tint.clone()]);
     trees.count += 1;
   };
   for (const [limit, radius, detailed] of [[near, 40, true], [far, 170, false]]) {
@@ -407,7 +447,15 @@ function forest(near, far, trail, keepClear, beech = 0) {
       placed += 1;
     }
   }
-  return [spruces, beeches, distant, pines].filter(Boolean);
+  // Окремий гайок на кожну ділянку: ті, що поза кадром, відеокарта не малює
+  return [spruces, beeches, distant, pines].filter(Boolean).flatMap(({ geometry, material, cells }) => [...cells.values()].map((trees) => {
+    const grove = new THREE.InstancedMesh(geometry, material, trees.length);
+    trees.forEach(([place, tint], i) => {
+      grove.setMatrixAt(i, place);
+      grove.setColorAt(i, tint);
+    });
+    return grove;
+  }));
 }
 
 /** Струмки — вузькі стрічки води, що лягають на рельєф. */
@@ -610,11 +658,14 @@ export async function createScene(canvas, { small, route }) {
     return res.json();
   };
   // Без карти місцевості сцена теж працює: ліс тоді росте просто до верхньої межі
-  const [home, around] = await Promise.all([loadGround(route ? `climb-${route}` : 'home', small ? 361 : 541), place().catch(() => null), ready]);
+  const [home, around] = await Promise.all([loadGround(route ? `climb-${route}` : 'home', small ? 361 : 451), place().catch(() => null), ready]);
   land = around;
   const stops = home.stops || [{ at: 1, kind: 'peak' }];
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.5 : 1.75));
+  renderer.debug.checkShaderErrors = false; // перевірка змушує чекати на відеокарту
+  const FINEST = Math.min(window.devicePixelRatio, 1.5);
+  let ratio = FINEST;
+  renderer.setPixelRatio(ratio);
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog('#ffffff', 45, 340);
   const camera = new THREE.PerspectiveCamera(48, 1, 0.5, 1500);
@@ -666,6 +717,8 @@ export async function createScene(canvas, { small, route }) {
     const sprite = label(text);
     sprite.position.copy(position);
     sprite.visible = false;
+    sprite.material.opacity = 0;
+    renderer.initTexture(sprite.material.map); // заздалегідь, щоб не було ривка посеред гортання
     scene.add(sprite);
     labels.push({ sprite, reach });
   };
@@ -867,14 +920,15 @@ export async function createScene(canvas, { small, route }) {
     const shown = [];
     labels.forEach(({ sprite, reach }) => {
       const away = sprite.position.distanceTo(camera.position);
-      sprite.visible = away < reach && k > 0.6;
-      if (!sprite.visible) return;
-      sprite.material.opacity = 1 - smooth(reach * 0.75, reach, away);
+      let target = k > 0.6 ? 1 - smooth(reach * 0.75, reach, away) : 0;
       // Підписи, що налізли б один на одного, показуємо по одному
       const { x, y } = screen.copy(sprite.position).project(camera);
       const half = sprite.scale.x / camera.aspect;
-      sprite.visible = !shown.some((other) => Math.abs(other.x - x) < (other.half + half) * 1.15 && Math.abs(other.y - y) < 0.075);
-      if (sprite.visible) shown.push({ x, y, half });
+      if (shown.some((other) => Math.abs(other.x - x) < (other.half + half) * 1.15 && Math.abs(other.y - y) < 0.075)) target = 0;
+      if (target) shown.push({ x, y, half });
+      // З'являються й зникають поступово, а не блимають
+      sprite.material.opacity += (target - sprite.material.opacity) * 0.1;
+      sprite.visible = sprite.material.opacity > 0.01;
     });
 
     // Стежка рахує індекси порціями по кільцю труби (5 граней × 6 індексів)
@@ -926,10 +980,15 @@ export async function createScene(canvas, { small, route }) {
     walked.geometry.setAttribute('color', new THREE.BufferAttribute(paint, 3));
   }
 
-  /** Слабша відеокарта: менше пікселів, та сама картина. */
+  /** Відеокарта не встигає — трохи менше пікселів. Кроки дрібні, тож ока не чіпляють. */
   const lighten = () => {
-    renderer.setPixelRatio(Math.min(1, window.devicePixelRatio) * 0.8);
+    if (ratio <= FINEST * 0.7) return;
+    ratio = Math.max(FINEST * 0.7, ratio - FINEST * 0.08);
+    renderer.setPixelRatio(ratio);
     resize();
   };
+  setNight(false);
+  // Прапорці й шейдери готові до першого показу — перше гортання без затримки
+  await renderer.compileAsync(scene, camera);
   return { render, resize, setNight, lighten };
 }

@@ -104,14 +104,18 @@ const catalog = JSON.parse(read('data/data.json'));
 const escapeText = (s) => escapeAttr(s).replaceAll('<', '&lt;');
 
 /** Перший кадр 3D-сцени (scripts/make-posters.mjs): стоїть, доки вантажиться сама сцена, тож картинка не змінюється.
-    Чотири варіанти — широкий і високий екран, день і ніч; CSS показує один, решту браузер не вантажить (lazy + display: none). */
+    Чотири варіанти — широкий і високий екран, день і ніч; CSS показує один, решту браузер не вантажить (lazy + display: none).
+    Під кожним — його ж розмита мініатюра просто в HTML: вона видна з першої миті. */
+const POSTERS = ['wide-day', 'wide-night', 'tall-day', 'tall-night'];
+const tiny = JSON.parse(read('assets/img/posters/tiny.json'));
+function posterUrl(name, kind) {
+  const path = `assets/img/posters/${name}-${kind}.webp`;
+  // assets кешується на рік: інший вміст — інша адреса
+  return `${path}?v=${createHash('sha256').update(readFileSync(join(root, path))).digest('hex').slice(0, 8)}`;
+}
 function posters(name) {
-  return ['wide-day', 'wide-night', 'tall-day', 'tall-night'].map((kind) => {
-    const path = `assets/img/posters/${name}-${kind}.webp`;
-    // assets кешується на рік: інший вміст — інша адреса
-    const hash = createHash('sha256').update(readFileSync(join(root, path))).digest('hex').slice(0, 8);
-    return `<img src="${path}?v=${hash}" alt="" loading="lazy" class="ascent-poster is-${kind}">`;
-  }).join('\n        ');
+  return POSTERS.map((kind) => `<img src="${tiny[`${name}-${kind}`]}" alt="" class="ascent-poster is-tiny is-${kind}">
+        <img src="${posterUrl(name, kind)}" alt="" loading="lazy" class="ascent-poster is-${kind}">`).join('\n        ');
 }
 
 /** Панелі й шкала 3D-підйому: зупинки маршруту — звичайний HTML, видно й без JS. */
@@ -140,6 +144,7 @@ function routePage(template, route) {
   const hero = route.hero || route.image;
   return {
     file: `route-${route.id}.html`,
+    poster: route.id,
     meta: { ...template.meta, title: `${route.name} — маршрут | Карпатський шлях`, description: route.description, image: hero, robots: '' },
     body: fill(template.body, {
       routeId: route.id,
@@ -184,10 +189,11 @@ const fill = (html, values) => Object.entries(values).reduce((out, [key, value])
 
 const pages = readdirSync(join(root, 'src/pages')).filter((f) => f.endsWith('.html')).flatMap((file) => {
   const page = parsePage(read(`src/pages/${file}`));
-  if (file !== 'route.html') return [{ file, ...page, body: page.body.replace('{{posters:home}}', () => posters('home')) }];
+  if (file !== 'route.html') return [{ file, ...page, poster: file === 'index.html' ? 'home' : '', body: page.body.replace('{{posters:home}}', () => posters('home')) }];
   return [oldRoutePage(page), ...catalog.routes.map((route) => routePage(page, route))];
 });
-for (const { file, meta, body } of pages) {
+for (const page of pages) {
+  const { file, meta, body } = page;
   const libs = (meta.libs || '').split(',').map((s) => s.trim()).filter(Boolean);
   for (const lib of libs) if (!CDN[lib]) throw new Error(`${file}: невідома бібліотека ${lib}`);
 
@@ -202,6 +208,7 @@ for (const { file, meta, body } of pages) {
     .replaceAll('{{title}}', escapeAttr(meta.title))
     .replaceAll('{{description}}', escapeAttr(meta.description))
     .replaceAll('{{siteUrl}}', SITE_URL)
+    .replace('{{poster}}', () => (page.poster ? `  <meta name="ks-poster" content="${POSTERS.map((kind) => posterUrl(page.poster, kind)).join(' ')}">\n` : ''))
     .replace('{{robots}}', meta.robots ? `  <meta name="robots" content="${meta.robots}">\n` : '')
     .replace('{{ogImage}}', meta.image
       ? `  <meta property="og:image" content="${SITE_URL}/${meta.image}">`
