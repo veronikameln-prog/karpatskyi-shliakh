@@ -118,6 +118,15 @@ function posters(name) {
         <img src="${posterUrl(name, kind)}" alt="" loading="lazy" class="ascent-poster is-${kind}">`).join('\n        ');
 }
 
+/** Структуровані дані schema.org: Google показує за ними назву сайту й шлях до сторінки замість адреси. */
+const jsonLd = (data) => `  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c')}</script>\n`;
+const SITE_LD = jsonLd({ '@type': 'WebSite', name: 'Карпатський шлях', url: `${SITE_URL}/`, inLanguage: ['uk', 'en', 'pl'] });
+const routeLd = (route) => jsonLd({
+  '@type': 'BreadcrumbList',
+  itemListElement: [['Маршрути', 'routes'], [route.name, `route-${route.id}`]]
+    .map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE_URL}/${path}` })),
+});
+
 /** Панелі й шкала 3D-підйому: зупинки маршруту — звичайний HTML, видно й без JS. */
 function climbHtml(route) {
   const climb = JSON.parse(read(`data/relief/climb-${route.id}.json`));
@@ -145,6 +154,7 @@ function routePage(template, route) {
   return {
     file: `route-${route.id}.html`,
     poster: route.id,
+    ld: routeLd(route),
     meta: { ...template.meta, title: `${route.name} — маршрут | Карпатський шлях`, description: route.description, image: hero, robots: '' },
     body: fill(template.body, {
       routeId: route.id,
@@ -189,7 +199,7 @@ const fill = (html, values) => Object.entries(values).reduce((out, [key, value])
 
 const pages = readdirSync(join(root, 'src/pages')).filter((f) => f.endsWith('.html')).flatMap((file) => {
   const page = parsePage(read(`src/pages/${file}`));
-  if (file !== 'route.html') return [{ file, ...page, poster: file === 'index.html' ? 'home' : '', body: page.body.replace('{{posters:home}}', () => posters('home')) }];
+  if (file !== 'route.html') return [{ file, ...page, poster: file === 'index.html' ? 'home' : '', ld: file === 'index.html' ? SITE_LD : '', body: page.body.replace('{{posters:home}}', () => posters('home')) }];
   return [oldRoutePage(page), ...catalog.routes.map((route) => routePage(page, route))];
 });
 for (const page of pages) {
@@ -209,6 +219,7 @@ for (const page of pages) {
     .replaceAll('{{description}}', escapeAttr(meta.description))
     .replaceAll('{{siteUrl}}', SITE_URL)
     .replace('{{poster}}', () => (page.poster ? `  <meta name="ks-poster" content="${POSTERS.map((kind) => posterUrl(page.poster, kind)).join(' ')}">\n` : ''))
+    .replace('{{ld}}', () => page.ld || '')
     .replace('{{robots}}', meta.robots ? `  <meta name="robots" content="${meta.robots}">\n` : '')
     .replace('{{ogImage}}', meta.image
       ? `  <meta property="og:image" content="${SITE_URL}/${meta.image}">`
