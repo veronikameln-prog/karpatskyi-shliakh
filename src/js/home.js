@@ -57,7 +57,7 @@ function reviewSlide(review, route) {
   head.append(avatar, who);
 
   const quote = el('blockquote', 'mt-4 flex-1 text-sm');
-  quote.append(el('p', '', `«${t(review.text)}»`));
+  quote.append(el('p', '[overflow-wrap:anywhere]', `«${t(review.text)}»`));
 
   const where = el('p', 'mt-4 border-t border-line pt-3 text-xs text-muted');
   if (route) {

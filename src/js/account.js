@@ -98,6 +98,8 @@ function tripItem(trip, regionNames) {
   // Видалення у два кроки без системного діалогу: перше натискання питає, друге — видаляє
   let armed = false;
   let disarm;
+  const problem = el('p', 'mt-2 text-sm text-red-700 dark:text-red-300');
+  problem.setAttribute('role', 'alert');
   remove.addEventListener('click', async () => {
     if (!armed) {
       armed = true;
@@ -120,7 +122,8 @@ function tripItem(trip, regionNames) {
       remove.disabled = false;
       armed = false;
       remove.textContent = 'Видалити';
-      item.append(el('p', 'mt-2 text-sm text-red-700 dark:text-red-300', error.message));
+      problem.textContent = error.message;
+      item.append(problem);
     }
   });
 

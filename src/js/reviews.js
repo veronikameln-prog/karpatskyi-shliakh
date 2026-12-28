@@ -31,7 +31,7 @@ function reviewItem(review) {
   time.dateTime = review.publishedAt;
   head.append(who, time);
   // Текст — лише через textContent; переноси рядків зберігає whitespace-pre-line
-  li.append(head, el('p', 'mt-3 whitespace-pre-line', review.text));
+  li.append(head, el('p', 'mt-3 whitespace-pre-line [overflow-wrap:anywhere]', review.text));
   return li;
 }
 
