@@ -1,6 +1,5 @@
-# Netlify збирає сайт сам після кожного push у main (репозиторій підключено в app.netlify.com).
-# Google Analytics: тег Google GTM-5R2XLRNB вбудовано в scripts/build-html.mjs; змінна GA_ID тут (Environment variables) його замінює;
-# порожня GA_ID — сайт без лічильника. Сторінку 404.html Netlify підхоплює сам.
+# Стара адреса https://karpatskyi-shliakh.netlify.app. Сайт переїхав на Cloudflare Pages (https://karpatskyi-shliakh.pages.dev),
+# заголовки відповідей тепер створює scripts/make-dist.mjs (файл _headers).
 
 [build]
   command = "npm run build && npm run dist"
@@ -8,28 +7,3 @@
 
 [build.environment]
   NODE_VERSION = "20"
-
-# Адмінка — службова сторінка: не показувати в пошуку
-[[headers]]
-  for = "/admin.html"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"
-
-[[headers]]
-  for = "/assets/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-
-[[headers]]
-  for = "/css/*"
-  [headers.values]
-    Cache-Control = "public, max-age=604800"
-
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    X-Frame-Options = "SAMEORIGIN"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
-    # Content-Security-Policy додає scripts/make-dist.mjs (файл _headers): у ній хеші вбудованих скриптів
