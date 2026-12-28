@@ -55,7 +55,7 @@ export function validateField(name, value) {
       if (!PATTERNS.name.test(text)) return 'Тільки літери, пробіл, апостроф або дефіс.';
       return '';
     case 'email':
-      if (!text) return 'Вкажи email, щоб ми могли відповісти.';
+      if (!text) return 'Вкажи email.';
       if (!PATTERNS.email.test(text)) return 'Перевір email: він має виглядати як name@example.com.';
       return '';
     case 'phone': {

@@ -493,6 +493,7 @@
   "Ім'я — щонайменше {0} літери.": "Imię musi mieć co najmniej {0} litery.",
   "Тільки літери, пробіл, апостроф або дефіс.": "Tylko litery, spacja, apostrof lub łącznik.",
   "Вкажи email, щоб ми могли відповісти.": "Podaj e-mail, żebyśmy mogli odpowiedzieć.",
+  "Вкажи email.": "Podaj e-mail.",
   "Перевір email: він має виглядати як name@example.com.": "Sprawdź e-mail: powinien wyglądać jak name@example.com.",
   "Вкажи номер телефону.": "Podaj numer telefonu.",
   "Номер має бути у форматі +{0} XX XXX XX XX.": "Numer musi mieć format +{0} XX XXX XX XX.",
