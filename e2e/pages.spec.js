@@ -186,3 +186,12 @@ test('«Як дістатися» веде до старту саме цього
   await expect(page.locator('#route-access')).not.toContainText('Яремча');
   await expect(page.locator('#route-stats')).toContainText('Висота мети');
 });
+
+test('рельєф на телефоні: легенда маркування не під моделлю', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('route-syvulia.html');
+  await expect(page.locator('#relief')).toBeVisible();
+  const [legend, stage, foot] = await Promise.all(['[data-relief-trail]', '[data-relief-stage]', '.relief-foot'].map((s) => page.locator(s).boundingBox()));
+  expect(legend.y + legend.height).toBeLessThanOrEqual(stage.y);
+  expect(stage.y + stage.height).toBeLessThanOrEqual(foot.y + 1);
+});

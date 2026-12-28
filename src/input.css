@@ -575,6 +575,13 @@
   transition: background-color 0.2s ease;
 }
 .relief-turn:hover { background: rgb(255 255 255 / 0.15); }
+/* Телефон: заголовок з легендою, модель і примітка — одне під одним, щоб підписи не лягали на легенду */
+@media (max-width: 767.98px) {
+  .relief { display: flex; height: auto; flex-direction: column; padding-bottom: 1.5rem; }
+  .relief[hidden] { display: none; }
+  .relief-stage { position: relative; order: 1; height: clamp(18rem, 90vw, 26rem); }
+  .relief-foot { position: relative; inset: auto; order: 2; }
+}
 
 /* ===== Карти (Leaflet) ===== */
 .map-box {
@@ -913,6 +920,13 @@
   .peaks > li:hover,
   .peaks > li:focus-within { flex-grow: 2.2; }
   .peak { height: clamp(24rem, 62vh, 34rem); }
+}
+/* Планшет: п'ять вузьких карток поряд — довга назва (Chornohora) має вміститися */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .peak-body { padding-inline: 0.85rem; }
+  .peak h3 { font-size: 1.1rem; }
+  .ascent-panel .btn-cta,
+  .ascent-panel .btn-outline-light { padding-inline: 1rem; text-align: center; }
 }
 
 /* ===== «Як це працює»: три зупинки на стежці ===== */
