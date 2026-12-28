@@ -842,5 +842,14 @@
   "Джерело": "Spring",
   "Водоспад": "Waterfall",
   "Хрест": "Cross",
-  "Пам'ятний знак": "Memorial"
+  "Пам'ятний знак": "Memorial",
+  "Забагато заявок. Спробуй за кілька хвилин.": "Too many requests. Try again in a few minutes.",
+  "Щось пішло не так. Спробуй пізніше.": "Something went wrong. Try again later.",
+  "Такий самий запит ще виконується. Спробуй за кілька секунд.": "The same request is still being processed. Try again in a few seconds.",
+  "Цей Idempotency-Key уже використано для іншого запиту.": "This request has already been sent. Refresh the page and try again.",
+  "Такого маршруту немає.": "This route doesn't exist.",
+  "План не знайдено.": "Plan not found.",
+  "Неправильний запит.": "Invalid request.",
+  "Запит завеликий.": "The request is too large.",
+  "Невідомий регіон": "Unknown region"
 }

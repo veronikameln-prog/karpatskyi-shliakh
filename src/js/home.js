@@ -103,6 +103,15 @@ async function renderReviews() {
   }
 }
 
+// Фокус із клавіатури: картка може стояти за краєм екрана — підсуваємо її, а після виходу повертаємо стрічку на місце
+const marquee = reviewsList.parentElement;
+reviewsList.addEventListener('focusin', (event) => {
+  if (event.target.matches(':focus-visible')) event.target.closest('li').scrollIntoView({ inline: 'center', block: 'nearest' });
+});
+reviewsList.addEventListener('focusout', (event) => {
+  if (!reduceMotion && !reviewsList.contains(event.relatedTarget)) marquee.scrollLeft = 0;
+});
+
 initAscent();
 renderPopular();
 renderReviews();

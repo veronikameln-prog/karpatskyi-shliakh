@@ -842,5 +842,14 @@
   "Джерело": "Źródło",
   "Водоспад": "Wodospad",
   "Хрест": "Krzyż",
-  "Пам'ятний знак": "Pomnik"
+  "Пам'ятний знак": "Pomnik",
+  "Забагато заявок. Спробуй за кілька хвилин.": "Zbyt wiele zgłoszeń. Spróbuj za kilka minut.",
+  "Щось пішло не так. Спробуй пізніше.": "Coś poszło nie tak. Spróbuj później.",
+  "Такий самий запит ще виконується. Спробуй за кілька секунд.": "Takie samo zgłoszenie jest jeszcze przetwarzane. Spróbuj za kilka sekund.",
+  "Цей Idempotency-Key уже використано для іншого запиту.": "To zgłoszenie zostało już wysłane. Odśwież stronę i spróbuj ponownie.",
+  "Такого маршруту немає.": "Nie ma takiej trasy.",
+  "План не знайдено.": "Nie znaleziono planu.",
+  "Неправильний запит.": "Nieprawidłowe żądanie.",
+  "Запит завеликий.": "Żądanie jest zbyt duże.",
+  "Невідомий регіон": "Nieznany region"
 }
