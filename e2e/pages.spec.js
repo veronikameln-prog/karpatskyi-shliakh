@@ -133,3 +133,26 @@ test('друк маршруту: сцена не займає порожніх �
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
   await expect(html).toHaveClass(/dark/);
 });
+
+test('меню: на низькому екрані гортається, Tab не виходить на сторінку, на широкому екрані відпускає прокрутку', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 });
+  await page.goto('tips.html');
+  const toggle = page.locator('[data-menu-toggle]');
+  const menu = page.locator('#mobile-menu');
+  await toggle.click();
+  expect(await menu.evaluate((node) => node.getBoundingClientRect().bottom)).toBeLessThanOrEqual(360);
+  await menu.getByRole('link', { name: 'Про нас' }).scrollIntoViewIfNeeded();
+  await expect(menu.getByRole('link', { name: 'Про нас' })).toBeInViewport();
+  await expect(page.locator('main')).toHaveJSProperty('inert', true);
+
+  await page.setViewportSize({ width: 1366, height: 800 });
+  await expect(page.locator('body')).not.toHaveClass(/overflow-hidden/);
+  await expect(page.locator('main')).toHaveJSProperty('inert', false);
+});
+
+test('посилання #reviews веде до відгуків, порожня форма ставить фокус на оцінку', async ({ page }) => {
+  await page.goto('route-hoverla.html#reviews');
+  await expect(page.getByRole('heading', { name: 'Відгуки туристів' })).toBeInViewport();
+  await page.locator('#review-form [type="submit"]').click();
+  await expect(page.locator('#review-form [name="rating"]').first()).toBeFocused();
+});

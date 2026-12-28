@@ -10,6 +10,8 @@ export function initMenu() {
     toggle.setAttribute('aria-label', open ? 'Закрити меню' : 'Відкрити меню');
     menu.hidden = !open;
     document.body.classList.toggle('overflow-hidden', open);
+    // Сторінка під меню не отримує фокусу: Tab ходить лише шапкою й меню
+    document.querySelectorAll('main, body > footer').forEach((part) => { part.inert = open; });
   };
 
   toggle.addEventListener('click', () => {
@@ -23,10 +25,13 @@ export function initMenu() {
       toggle.focus();
     }
   });
+  document.addEventListener('click', (e) => {
+    if (!menu.hidden && !e.target.closest('header')) setOpen(false);
+  });
   menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
 
-  // Якщо вікно розширили до десктопа — меню закривається
-  window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+  // Якщо вікно розширили до десктопа (xl — там кнопки меню вже немає) — меню закривається
+  window.matchMedia('(min-width: 1280px)').addEventListener('change', (e) => {
     if (e.matches) setOpen(false);
   });
 }
