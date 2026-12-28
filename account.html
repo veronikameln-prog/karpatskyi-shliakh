@@ -85,7 +85,7 @@
   <!-- Шапка-«капсула»: плаває над сторінкою, на головній — поверх фото героя -->
   <header class="sticky top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
     <div class="mx-auto flex h-16 max-w-site items-center justify-between gap-2 rounded-full border border-white/60 bg-surface/85 pl-4 pr-2 sm:gap-4 sm:pl-5 sm:pr-2.5 shadow-[0_8px_30px_-12px_rgb(22_52_40/0.25)] backdrop-blur-md dark:border-line md:pl-7 md:pr-3">
-      <a href="index.html" class="flex min-w-0 items-center gap-2 sm:gap-2.5 [&_.logo]:h-8 sm:[&_.logo]:h-9 md:[&_.logo]:h-10" aria-label="Карпатський шлях — на головну">
+      <a href="index.html" class="flex shrink-0 items-center gap-2 sm:gap-2.5 [&_.logo]:h-8 sm:[&_.logo]:h-9 md:[&_.logo]:h-10" aria-label="Карпатський шлях — на головну">
         <svg class="logo h-9 w-auto shrink-0 md:h-10" viewBox="190 432 876 346" aria-hidden="true" focusable="false"><g class="m"><path d="M198 771 L401 557 L475 622 L458 650 Q446 632 403 598 Q340 662 198 771 Z"/><path d="M412 755 L458 650 L475 622 L628 440 L770 603 L726 642 Q731 612 716 597 L624 497 Z"/><path d="M629 754 L853 549 L1058 771 L1022 759 L848 602 Q760 660 629 754 Z"/></g></svg>
         <span class="font-serif text-[0.95rem] font-bold leading-[1.05] text-heading sm:text-[1.05rem] md:text-lg">Карпатський<br><em class="font-semibold">Шлях</em></span>
       </a>
@@ -101,10 +101,11 @@
       </nav>
 
       <div class="flex items-center gap-1.5">
-        <a href="routes.html" class="hidden h-10 w-10 place-items-center rounded-full text-heading transition-colors hover:bg-surface-2 sm:grid" aria-label="Пошук маршруту">
+        <!-- Лупа веде туди ж, що й «Маршрути»: показуємо її, лише коли меню сховане й місця досить -->
+        <a href="routes.html" class="hidden h-10 w-10 place-items-center rounded-full text-heading transition-colors hover:bg-surface-2 lg:grid xl:hidden" aria-label="Пошук маршруту">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         </a>
-        <span class="mx-1 hidden h-6 w-px bg-line sm:block" aria-hidden="true"></span>
+        <span class="mx-1 hidden h-6 w-px bg-line lg:block xl:hidden" aria-hidden="true"></span>
         <button type="button" data-theme-toggle aria-pressed="false" aria-label="Нічна тема"
           class="grid h-10 w-10 place-items-center rounded-full text-heading transition-colors hover:bg-surface-2">
           <svg class="h-5 w-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 13.5A8.5 8.5 0 1 1 10.5 3a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
@@ -130,7 +131,7 @@
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
           <span data-account-label class="max-w-[7rem] truncate">Увійти</span>
         </a>
-        <a href="planner.html" class="btn-primary btn-sm ml-1 hidden whitespace-nowrap sm:inline-flex">Склади похід</a>
+        <a href="planner.html" class="btn-primary btn-sm ml-1 hidden whitespace-nowrap md:inline-flex">Склади похід</a>
         <button type="button" data-menu-toggle aria-controls="mobile-menu" aria-expanded="false" aria-label="Відкрити меню"
           class="grid h-10 w-10 place-items-center rounded-full text-heading hover:bg-surface-2 xl:hidden">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -149,7 +150,7 @@
         <li class="sm:hidden"><a class="nav-link flex items-center gap-2 text-base" href="account.html" data-account-link aria-current="page" aria-label="Увійти або зареєструватися">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
           <span data-account-label>Увійти</span></a></li>
-        <li class="pt-2 sm:hidden"><a class="btn-primary w-full" href="planner.html">Склади похід</a></li>
+        <li class="pt-2 md:hidden"><a class="btn-primary w-full" href="planner.html">Склади похід</a></li>
         <li class="flex gap-2 pt-2 sm:hidden" translate="no">
           <button type="button" class="lang-option flex-1 justify-center border border-line" data-lang="uk" lang="uk">UK</button>
           <button type="button" class="lang-option flex-1 justify-center border border-line" data-lang="en" lang="en">EN</button>
