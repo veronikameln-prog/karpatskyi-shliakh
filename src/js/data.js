@@ -5,6 +5,8 @@
 import { API_BASE, apiGet } from './api.js';
 
 let cache = null;
+// Безкоштовний сервер «засинає» й прокидається до хвилини. Довше за цей час картки не чекають — беруть data.json
+const PATIENCE = 1000;
 
 async function loadLocal() {
   const response = await fetch('data/data.json');
@@ -15,17 +17,21 @@ async function loadLocal() {
 export async function loadData() {
   if (!cache) {
     cache = (async () => {
-      let data = null;
-      let source = 'local';
-      if (API_BASE) {
+      const fromApi = API_BASE
+        ? apiGet('/catalog').catch((error) => console.warn('API недоступний, беремо data/data.json:', error))
+        : null;
+      let data = await Promise.race([fromApi, new Promise((resolve) => setTimeout(resolve, PATIENCE))]);
+      let source = 'api';
+      if (!data) {
         try {
-          data = await apiGet('/catalog');
-          source = 'api';
+          data = await loadLocal();
+          source = 'local';
         } catch (error) {
-          console.warn('API недоступний, беремо data/data.json:', error);
+          // Файл не завантажився, але сервер ще може відповісти
+          data = await fromApi;
+          if (!data) throw error;
         }
       }
-      data ??= await loadLocal();
       if (!Array.isArray(data.routes) || !Array.isArray(data.regions)) throw new Error('Неправильний формат даних');
       // Звідки прийшли дані: 'api' — каталог може фільтрувати маршрути на сервері
       data.source = source;

@@ -109,3 +109,9 @@ test('маршрут без руху: зупинки видно звичайни
   await page.goto('route-pip-ivan.html');
   for (const name of ['Дземброня', 'Ліс', 'Полонина', 'Піп Іван']) await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
 });
+
+test('сервер не відповідає: каталог показує маршрути з файлу, не чекаючи тайм-ауту', async ({ page }) => {
+  await page.route('**/api/**', () => {}); // запит «висить», як під час пробудження безкоштовного сервера
+  await page.goto('/routes.html');
+  await expect(page.locator('.route-tile').first()).toBeVisible({ timeout: 3500 });
+});

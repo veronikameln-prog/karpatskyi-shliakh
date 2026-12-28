@@ -72,17 +72,13 @@ function reviewSlide(review, route) {
 
 async function renderReviews() {
   try {
+    // Просимо відгуки одразу, а не після каталогу: сонний сервер не затримує їх двічі
+    const featured = api('/reviews/featured?limit=10', { timeout: 4000 }).catch(() => null);
     const data = await loadData();
     const byId = Object.fromEntries(data.routes.map((r) => [r.id, r]));
     // Схвалені модератором відгуки з бекенду; без нього (локальний перегляд статики) — демо з data.json
-    let reviews;
-    let live = true;
-    try {
-      reviews = await api('/reviews/featured?limit=10', { timeout: 4000 });
-    } catch {
-      live = false;
-      reviews = Array.isArray(data.reviews) ? data.reviews : [];
-    }
+    const live = await featured;
+    const reviews = live ?? (Array.isArray(data.reviews) ? data.reviews : []);
     if (!reviews.length) {
       reviewsStatus.textContent = 'Відгуків поки немає.';
       return;
