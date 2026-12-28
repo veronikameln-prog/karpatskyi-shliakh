@@ -19,14 +19,30 @@ const MESSAGE = { min: 10, max: 1000 };
 /** Маска: будь-яке введення → «+380 67 123 45 67» */
 export function formatPhone(raw) {
   let digits = String(raw).replace(/\D/g, '');
-  if (!digits) return '';
-  if (digits.startsWith('380')) digits = digits.slice(3);
-  else if (digits.startsWith('80')) digits = digits.slice(2);
-  else if (digits.startsWith('0')) digits = digits.slice(1);
-  digits = digits.slice(0, 9);
+  // Порожньо або стерто сам код країни («+38») — поле очищається
+  if (!digits || (String(raw).trim().startsWith('+') && ['3', '38'].includes(digits))) return '';
+  // Код країни може стояти двічі: поле саме підставляє +380, а людина вводить номер повністю чи з нуля
+  digits = digits.replace(/^(?:(?:380)+|80)/, '').replace(/^0+/, '').slice(0, 9);
 
   const parts = [digits.slice(0, 2), digits.slice(2, 5), digits.slice(5, 7), digits.slice(7, 9)].filter(Boolean);
   return ['+380', ...parts].join(' ');
+}
+
+/** Підключає маску до поля: код країни підставляється сам, курсор лишається біля цифри, яку виправляють */
+export function initPhoneMask(input) {
+  input.addEventListener('focus', () => {
+    if (!input.value) input.value = '+380 ';
+  });
+  input.addEventListener('input', () => {
+    let digitsAfter = input.value.slice(input.selectionEnd).replace(/\D/g, '').length;
+    input.value = formatPhone(input.value);
+    let caret = input.value.length;
+    while (digitsAfter > 0 && caret > 0) if (/\d/.test(input.value[--caret])) digitsAfter -= 1;
+    input.setSelectionRange(caret, caret);
+  });
+  input.addEventListener('blur', () => {
+    if (input.value.trim() === '+380') input.value = '';
+  });
 }
 
 /** Перевірка одного поля. Повертає текст помилки або ''. */
@@ -94,16 +110,7 @@ if (form) {
   };
 
   // Маска телефону під час введення
-  const phone = form.elements.phone;
-  phone.addEventListener('focus', () => {
-    if (!phone.value) phone.value = '+380 ';
-  });
-  phone.addEventListener('input', () => {
-    phone.value = formatPhone(phone.value);
-  });
-  phone.addEventListener('blur', () => {
-    if (phone.value.trim() === '+380') phone.value = '';
-  });
+  initPhoneMask(form.elements.phone);
 
   // Лічильник символів повідомлення
   const message = form.elements.message;

@@ -2,7 +2,7 @@
 // Поля перевіряються тими самими правилами, що й «Напиши нам» (validateField), сервер перевіряє ще раз.
 // Якщо людина увійшла в акаунт, ім'я та email підставляються з профілю, а заявка прив'язується до акаунта.
 import { api, newIdempotencyKey } from './api.js';
-import { formatPhone, validateField } from './form.js';
+import { initPhoneMask, validateField } from './form.js';
 import { getToken, getUser } from './session.js';
 import { track } from './analytics.js';
 
@@ -55,16 +55,7 @@ export function openTripRequest(values, summary) {
 }
 
 // Маска телефону, як у формі «Напиши нам»
-const phone = form.elements.phone;
-phone.addEventListener('focus', () => {
-  if (!phone.value) phone.value = '+380 ';
-});
-phone.addEventListener('input', () => {
-  phone.value = formatPhone(phone.value);
-});
-phone.addEventListener('blur', () => {
-  if (phone.value.trim() === '+380') phone.value = '';
-});
+initPhoneMask(form.elements.phone);
 
 // Помилку поля прибираємо, щойно людина її виправила
 form.addEventListener('input', (event) => {
