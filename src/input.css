@@ -460,7 +460,7 @@
     linear-gradient(0deg, rgb(8 24 20 / 0.7), rgb(8 24 20 / 0) 60%);
 }
 .chapter-body { max-width: 40rem; }
-.chapter .title-xl { font-size: clamp(2.5rem, 5.5vw, 4.75rem); }
+.chapter .title-xl { font-size: clamp(min(2.5rem, 11.5vw), 5.5vw, 4.75rem); }
 @media (min-width: 1024px) {
   .chapter.is-right .chapter-body { margin-left: auto; }
   .chapter.is-right::before {
@@ -1071,6 +1071,49 @@
     background: #fff;
     color: #000;
   }
+  html { background: #fff; }
+  h2, h3 { break-after: avoid; }
+  figure, li { break-inside: avoid; }
+  /* Те, чого ще не прогорнули на екрані, на папері теж має бути */
+  .js [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  /* Сцена підйому заввишки кілька екранів: на папір ідуть лише назва й зупинки списком */
+  .ascent,
+  .ascent.is-live,
+  .is-live .ascent-stage,
+  .is-live .ascent-panels {
+    position: static;
+    height: auto;
+    margin-top: 0;
+    overflow: visible;
+    background: none;
+    color: #000;
+  }
+  .ascent-backdrop,
+  .is-live .ascent-hint,
+  .is-live .ascent-meter,
+  .is-live .ascent-rail,
+  .is-live .ascent-skip { display: none; }
+  .is-live .ascent-panel,
+  .ascent-panel {
+    position: static;
+    min-height: 0;
+    padding-block: 0.5rem;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    break-inside: avoid;
+  }
+  .ascent :is(h1, h1 span, a, p, li) { color: #000 !important; }
+  .ascent.ascent .ascent-panel .ascent-title {
+    color: #000;
+    font-size: 1.4rem;
+  }
+  .is-live .ascent-kicker { display: block; }
+  .ascent-text { margin-top: 0.25rem; }
 }
 
 /* Повага до налаштувань людини: без руху */

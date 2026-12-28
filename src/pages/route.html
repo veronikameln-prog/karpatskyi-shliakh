@@ -53,7 +53,7 @@ robots: noindex
     </section>
 
     <!-- Справжній рельєф у 3D (relief.js); без відеокарти або даних секція лишається прихованою -->
-    <section id="relief" class="relief" aria-labelledby="relief-title" hidden>
+    <section id="relief" class="no-print relief" aria-labelledby="relief-title" hidden>
       <div class="relief-stage" data-relief-stage>
         <canvas aria-hidden="true"></canvas>
       </div>
@@ -141,7 +141,7 @@ robots: noindex
           <button id="reviews-more" type="button" class="btn-ghost btn-sm mt-4" hidden>Показати ще</button>
         </div>
 
-        <form id="review-form" class="card relative h-fit p-6" novalidate aria-labelledby="review-form-title">
+        <form id="review-form" class="no-print card relative h-fit p-6" novalidate aria-labelledby="review-form-title">
           <h3 id="review-form-title" class="font-sans text-xl font-bold text-heading">Поділися враженнями від маршруту</h3>
           <p class="mt-1 text-sm text-muted">Відгук з'явиться після перевірки модератором.</p>
           <fieldset class="mt-5">
@@ -179,7 +179,7 @@ robots: noindex
     </section>
 
     <!-- Банер конструктора -->
-    <section class="pb-12 md:pb-16" aria-labelledby="cost-title">
+    <section class="no-print pb-12 md:pb-16" aria-labelledby="cost-title">
       <div class="container-site">
         <div class="relative isolate overflow-hidden rounded-3xl bg-[#163428] p-6 text-white md:p-10">
           <img src="assets/img/photos/hero-sunrise.webp" alt="" width="1920" height="1280" loading="lazy" class="absolute inset-y-0 right-0 -z-10 h-full w-full object-cover opacity-50 md:w-3/5 md:opacity-70 md:mask-fade-left">
@@ -214,7 +214,7 @@ robots: noindex
     </section>
 
     <!-- Схожі -->
-    <section class="section pt-0" aria-labelledby="similar-title">
+    <section class="no-print section pt-0" aria-labelledby="similar-title">
       <div class="container-site">
         <h2 id="similar-title" class="section-title">Схожі маршрути</h2>
         <ul id="route-similar" class="m-rail mt-6 grid gap-6 md:mt-8 md:grid-cols-3"></ul>

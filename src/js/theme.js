@@ -27,7 +27,19 @@ function applyTheme(theme) {
   if (meta) meta.setAttribute('content', isDark ? '#0D1612' : '#F3F5F1');
 }
 
+/** На папері завжди світла тема: темні картки з'їдають чорнило, а текст на них не прочитати */
+function printInLight() {
+  const root = document.documentElement;
+  let wasDark = false;
+  window.addEventListener('beforeprint', () => {
+    wasDark = root.classList.contains('dark');
+    root.classList.remove('dark');
+  });
+  window.addEventListener('afterprint', () => root.classList.toggle('dark', wasDark));
+}
+
 export function initTheme() {
+  printInLight();
   const current = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
   applyTheme(current);
 

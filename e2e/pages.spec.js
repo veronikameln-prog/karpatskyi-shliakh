@@ -115,3 +115,21 @@ test('сервер не відповідає: каталог показує ма
   await page.goto('/routes.html');
   await expect(page.locator('.route-tile').first()).toBeVisible({ timeout: 3500 });
 });
+
+test('друк маршруту: сцена не займає порожніх аркушів, усе видно, нічна тема стає світлою', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ks-theme', 'dark'));
+  await page.goto('route-hoverla.html');
+  await expect(page.locator('.ascent')).toHaveClass(/is-live/);
+  const html = page.locator('html');
+
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await page.emulateMedia({ media: 'print' });
+  await expect(html).not.toHaveClass(/dark/);
+  expect(await page.locator('.ascent').evaluate((scene) => scene.offsetHeight)).toBeLessThan(1100);
+  await expect(page.getByRole('heading', { name: 'Полонина', exact: true })).toBeVisible();
+  expect(await page.locator('main [data-reveal]').evaluateAll((all) => all.filter((node) => getComputedStyle(node).opacity !== '1').length)).toBe(0);
+
+  await page.emulateMedia({ media: 'screen' });
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(html).toHaveClass(/dark/);
+});
