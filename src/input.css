@@ -861,6 +861,24 @@
 .ascent-route:not(.is-live) .ascent-panel:not(.ascent-intro) .ascent-title { font-size: 1.9rem; }
 .ascent-skip { display: none; }
 .is-live .ascent-skip { display: block; margin-top: 1.5rem; }
+/* Телефон боком: місця по висоті обмаль, тож висота стоїть над назвою, а висотоміра внизу немає */
+@media (max-height: 479.98px) {
+  .is-live .ascent-panel { justify-content: center; padding-block: 5.25rem 0.75rem; }
+  .is-live .ascent-meter { display: none; }
+  .is-live .ascent-kicker { display: block; }
+  .is-live .ascent-rail { top: 6rem; bottom: 1rem; }
+  .ascent-text,
+  .is-live .ascent-hint,
+  .is-live .ascent-skip { margin-top: 0.75rem; }
+  .ascent-hint::before { height: 1.5rem; }
+}
+@media (max-height: 599.98px) {
+  .ascent-route .ascent-hint { display: none; } /* інакше хлібні крихти ховаються під шапкою */
+}
+/* Найвужчі телефони: підписи шкали не мають місця поруч із назвою сайту */
+@media (max-width: 359.98px) {
+  .ascent:has(.ascent-intro.is-active) .ascent-rail { visibility: hidden; }
+}
 
 /* ===== Регіони: високі фото, що розсуваються під курсором або фокусом ===== */
 .peak {
