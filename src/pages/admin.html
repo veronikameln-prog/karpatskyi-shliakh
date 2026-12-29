@@ -13,7 +13,7 @@ script: admin.js
 
     <!-- Вхід -->
     <div id="admin-login" class="mt-8 max-w-md">
-      <form id="login-form" class="card p-6 md:p-8" novalidate>
+      <form id="login-form" method="dialog" class="card p-6 md:p-8" novalidate>
         <label for="a-password" class="field-label">Пароль адміністратора</label>
         <input id="a-password" name="password" type="password" class="field" autocomplete="current-password" required>
         <p id="login-error" class="field-error" aria-live="polite"></p>

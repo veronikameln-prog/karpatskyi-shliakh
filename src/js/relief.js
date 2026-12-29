@@ -187,8 +187,8 @@ async function build(section, route, model) {
   new ResizeObserver(() => {
     renderer.setSize(stage.clientWidth, stage.clientHeight, false);
     camera.aspect = stage.clientWidth / stage.clientHeight;
-    // Модель трохи нижче центра, щоб заголовок угорі лишався вільним
-    camera.setViewOffset(stage.clientWidth, stage.clientHeight, 0, -stage.clientHeight * 0.09, stage.clientWidth, stage.clientHeight);
+    // Модель трохи нижче центра, щоб заголовок угорі лишався вільним; на телефоні заголовок над сценою (input.css)
+    camera.setViewOffset(stage.clientWidth, stage.clientHeight, 0, stage.clientWidth < 768 ? 0 : -stage.clientHeight * 0.09, stage.clientWidth, stage.clientHeight);
     draw();
   }).observe(stage);
 

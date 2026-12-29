@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseCount, validateTrip, calculateTrip, matchRoutes, estimatePerPerson } from '../src/js/planner-calc.js';
+import { parseCount, validateTrip, calculateTrip, matchRoutes, estimatePerPerson, plannerUrl } from '../src/js/planner-calc.js';
 
 const { routes } = JSON.parse(readFileSync(new URL('../data/data.json', import.meta.url), 'utf8'));
 const base = { region: 'any', difficulty: 'easy', stay: 'hut', extras: [] };
@@ -89,4 +89,11 @@ test('оцінка бюджету маршруту для фільтра кат�
   assert.equal(estimatePerPerson({ days: 3, difficulty: 'hard' }), 2850);
   // Довший похід завжди не дешевший за коротший
   assert.ok(estimatePerPerson({ days: 2, difficulty: 'medium' }) > estimatePerPerson({ days: 1, difficulty: 'medium' }));
+});
+
+test('адреса конструктора: похід без послуг не отримує типового трансферу', () => {
+  const params = new URL(plannerUrl({ ...base, days: 2, people: 3 }), 'https://example.test').searchParams;
+  assert.equal(params.get('extras'), '');
+  assert.equal(params.get('people'), '3');
+  assert.match(plannerUrl({ ...base, days: 1, people: 1, extras: ['guide', 'rent'] }), /extras=guide%2Crent$/);
 });

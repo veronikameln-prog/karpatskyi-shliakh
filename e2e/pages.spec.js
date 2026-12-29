@@ -109,3 +109,94 @@ test('маршрут без руху: зупинки видно звичайни
   await page.goto('route-pip-ivan.html');
   for (const name of ['Дземброня', 'Ліс', 'Полонина', 'Піп Іван']) await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
 });
+
+test('сервер не відповідає: каталог показує маршрути з файлу, не чекаючи тайм-ауту', async ({ page }) => {
+  await page.route('**/api/**', () => {}); // запит «висить», як під час пробудження безкоштовного сервера
+  await page.goto('/routes.html');
+  await expect(page.locator('.route-tile').first()).toBeVisible({ timeout: 3500 });
+});
+
+test('друк маршруту: сцена не займає порожніх аркушів, усе видно, нічна тема стає світлою', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ks-theme', 'dark'));
+  await page.goto('route-hoverla.html');
+  await expect(page.locator('.ascent')).toHaveClass(/is-live/);
+  const html = page.locator('html');
+
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await page.emulateMedia({ media: 'print' });
+  await expect(html).not.toHaveClass(/dark/);
+  expect(await page.locator('.ascent').evaluate((scene) => scene.offsetHeight)).toBeLessThan(1100);
+  await expect(page.getByRole('heading', { name: 'Полонина', exact: true })).toBeVisible();
+  expect(await page.locator('main [data-reveal]').evaluateAll((all) => all.filter((node) => getComputedStyle(node).opacity !== '1').length)).toBe(0);
+
+  await page.emulateMedia({ media: 'screen' });
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(html).toHaveClass(/dark/);
+});
+
+test('меню: на низькому екрані гортається, Tab не виходить на сторінку, на широкому екрані відпускає прокрутку', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 });
+  await page.goto('tips.html');
+  const toggle = page.locator('[data-menu-toggle]');
+  const menu = page.locator('#mobile-menu');
+  await toggle.click();
+  expect(await menu.evaluate((node) => node.getBoundingClientRect().bottom)).toBeLessThanOrEqual(360);
+  await menu.getByRole('link', { name: 'Про нас' }).scrollIntoViewIfNeeded();
+  await expect(menu.getByRole('link', { name: 'Про нас' })).toBeInViewport();
+  await expect(page.locator('main')).toHaveJSProperty('inert', true);
+
+  await page.setViewportSize({ width: 1366, height: 800 });
+  await expect(page.locator('body')).not.toHaveClass(/overflow-hidden/);
+  await expect(page.locator('main')).toHaveJSProperty('inert', false);
+});
+
+test('посилання #reviews веде до відгуків, порожня форма ставить фокус на оцінку', async ({ page }) => {
+  await page.goto('route-hoverla.html#reviews');
+  await expect(page.getByRole('heading', { name: 'Відгуки туристів' })).toBeInViewport();
+  await page.locator('#review-form [type="submit"]').click();
+  await expect(page.locator('#review-form [name="rating"]').first()).toBeFocused();
+});
+
+test('скрипти не завантажились: форми не кладуть пароль і контакти в адресу сторінки', async ({ page }) => {
+  await page.route('**/src/js/**', (route) => route.abort());
+  for (const [url, id] of [['account.html', 'login-form'], ['admin.html', 'login-form'], ['about.html', 'contact-form'], ['route-hoverla.html', 'review-form']]) {
+    await page.goto(url);
+    const before = page.url();
+    await page.locator(`#${id}`).evaluate((form) => {
+      form.querySelector('input:not([type="radio"], [type="checkbox"])').value = 'secret';
+      form.requestSubmit();
+    });
+    await page.waitForTimeout(300);
+    expect(page.url(), url).toBe(before);
+    expect(await page.locator(`#${id} input:not([type="radio"], [type="checkbox"])`).first().inputValue()).toBe('secret');
+  }
+});
+
+test('англійською сторінка маршруту перекладена: опис для пошуку й оцінки у формі', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ks-lang', 'en'));
+  await page.goto('route-hoverla.html');
+  await expect(page.locator('#route-description')).toContainText('past Mala Hoverla');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^The most popular way up/);
+  await expect(page.getByTitle('5 out of 5')).toHaveCount(1);
+});
+
+test('«Як дістатися» веде до старту саме цього маршруту', async ({ page }) => {
+  await page.goto('route-synevyr.html');
+  await expect(page.locator('#route-access')).toContainText('Синевирської Поляни');
+  await expect(page.locator('#route-access')).not.toContainText('Яремча');
+  await expect(page.locator('#route-stats')).toContainText('Висота мети');
+});
+
+test('рельєф на телефоні: легенда маркування не під моделлю', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('route-syvulia.html');
+  // Без відеокарти (сервер CI) сайт ховає рельєф: показуємо секцію самі й міряємо лише розкладку
+  await expect(page.locator('#route-title')).toContainText('Сивуля');
+  await page.evaluate(() => {
+    document.querySelector('#relief').hidden = false;
+    document.querySelector('[data-relief-trail]').innerHTML = '<p>Синє маркування: 3,9 км</p>'.repeat(5);
+  });
+  const [legend, stage, foot] = await Promise.all(['[data-relief-trail]', '[data-relief-stage]', '.relief-foot'].map((s) => page.locator(s).boundingBox()));
+  expect(legend.y + legend.height).toBeLessThanOrEqual(stage.y);
+  expect(stage.y + stage.height).toBeLessThanOrEqual(foot.y + 1);
+});

@@ -5,7 +5,7 @@
 // initRail(list, { autoplay: 3000 }) — ще й сама гортає кожні 3 с; зупиняється назавжди,
 //                                      щойно людина торкнулась стрічки, крапок чи клавіатури
 
-const mobile = window.matchMedia('(max-width: 767.98px)');
+const mobile = window.matchMedia('(max-width: 47.99em)');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function initRail(list, { autoplay = 0 } = {}) {

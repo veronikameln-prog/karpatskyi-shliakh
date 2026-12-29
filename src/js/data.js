@@ -5,6 +5,8 @@
 import { API_BASE, apiGet } from './api.js';
 
 let cache = null;
+// Безкоштовний сервер «засинає» й прокидається до хвилини. Довше за цей час картки не чекають — беруть data.json
+const PATIENCE = 1000;
 
 async function loadLocal() {
   const response = await fetch('data/data.json');
@@ -15,17 +17,21 @@ async function loadLocal() {
 export async function loadData() {
   if (!cache) {
     cache = (async () => {
-      let data = null;
-      let source = 'local';
-      if (API_BASE) {
+      const fromApi = API_BASE
+        ? apiGet('/catalog').catch((error) => console.warn('API недоступний, беремо data/data.json:', error))
+        : null;
+      let data = await Promise.race([fromApi, new Promise((resolve) => setTimeout(resolve, PATIENCE))]);
+      let source = 'api';
+      if (!data) {
         try {
-          data = await apiGet('/catalog');
-          source = 'api';
+          data = await loadLocal();
+          source = 'local';
         } catch (error) {
-          console.warn('API недоступний, беремо data/data.json:', error);
+          // Файл не завантажився, але сервер ще може відповісти
+          data = await fromApi;
+          if (!data) throw error;
         }
       }
-      data ??= await loadLocal();
       if (!Array.isArray(data.routes) || !Array.isArray(data.regions)) throw new Error('Неправильний формат даних');
       // Звідки прийшли дані: 'api' — каталог може фільтрувати маршрути на сервері
       data.source = source;
@@ -101,11 +107,15 @@ function stat(iconName, text, label) {
   return item;
 }
 
+/** peakM — висота мети. До озера й водоспаду стежка місцями піднімається вище, тож «Найвища точка» була б неправдою. */
+export const peakLabel = ({ coords }) => (/^(Озеро|Водоспад) /.test(coords?.peakName) ? 'Висота мети' : 'Найвища точка');
+
 /** Картка маршруту (Головна, Маршрути, «Схожі маршрути»). */
 export function routeCard(route, regionNames = {}, { headingLevel = 'h3' } = {}) {
   const article = el('article', 'route-tile');
   const img = el('img');
-  setPhoto(img, route.image, '(min-width: 768px) 33vw, 100vw');
+  // 90vw, а не 100: телефони з екраном 2x беруть копію 720 px, 3x — 1080 px замість повного фото
+  setPhoto(img, route.image, '(min-width: 48em) 33vw, 90vw');
   img.alt = '';
   img.width = 480;
   img.height = 600;
@@ -122,7 +132,7 @@ export function routeCard(route, regionNames = {}, { headingLevel = 'h3' } = {})
   stats.append(
     stat('clock', daysLabel(route.days), 'Тривалість'),
     stat('pin', `${route.distanceKm} км`, 'Відстань'),
-    stat('peak', `${route.peakM} м`, 'Найвища точка'),
+    stat('peak', `${route.peakM} м`, peakLabel(route)),
   );
 
   body.append(title, el('p', 'route-tile-region', regionNames[route.region] || ''), stats);

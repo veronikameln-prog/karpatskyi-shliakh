@@ -1,5 +1,5 @@
 // Сторінка одного маршруту: route-hoverla.html (збирає scripts/build-html.mjs). Усі дані — з data.json.
-import { loadData, el, icon, routeCard, daysLabel, DIFFICULTY_LABELS, loadError, setPhoto } from './data.js';
+import { loadData, el, icon, routeCard, daysLabel, DIFFICULTY_LABELS, loadError, peakLabel, setPhoto } from './data.js';
 import { revealOnScroll } from './site.js';
 import { createMap, addPin } from './map.js';
 import { t, tf } from './i18n.js';
@@ -77,7 +77,7 @@ function render(route, data) {
   const region = data.regions.find((r) => r.id === route.region) || {};
 
   document.title = `${route.name} — маршрут | Карпатський шлях`;
-  document.querySelector('meta[name="description"]')?.setAttribute('content', route.description);
+  document.querySelector('meta[name="description"]')?.setAttribute('content', t(route.description));
 
   $('crumb-region').textContent = region.name || '';
   $('crumb-region').href = `regions.html#${route.region}`;
@@ -92,8 +92,8 @@ function render(route, data) {
     statItem('clock', 'Тривалість', daysLabel(route.days)),
     statItem('pin', 'Уся відстань', `${route.distanceKm} км`),
     statItem('peak', 'Набір висоти', `${route.gainM} м`),
-    statItem('peak', 'Найвища точка', `${route.peakM} м`),
-    statItem('pin', 'Старт', route.start),
+    statItem('peak', peakLabel(route), `${route.peakM} м`),
+    statItem('pin', 'Старт', route.start.replace(/\s*\(.*\)/, '')), // висоту старту показує 3D-підйом
   );
 
   const steps = route.access || region.access || [];
@@ -128,7 +128,7 @@ function render(route, data) {
       li.dataset.reveal = '';
       const fig = el('figure');
       const img = el('img', 'aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105');
-      setPhoto(img, g.src, '(min-width: 768px) 33vw, 100vw');
+      setPhoto(img, g.src, '(min-width: 48em) 33vw, 100vw');
       img.alt = g.caption;
       img.loading = 'lazy';
       img.width = 900;
@@ -188,6 +188,8 @@ async function init() {
     render(route, data);
     initReviews(route.id);
     initRelief(route);
+    // Вміст домальовано після того, як браузер перейшов до #reviews, — стаємо на це місце ще раз
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
   } catch (error) {
     console.warn('Не вдалося завантажити маршрут:', error);
     $('route-title').textContent = 'Не вдалося завантажити маршрут';

@@ -57,7 +57,7 @@ function reviewSlide(review, route) {
   head.append(avatar, who);
 
   const quote = el('blockquote', 'mt-4 flex-1 text-sm');
-  quote.append(el('p', '', `«${t(review.text)}»`));
+  quote.append(el('p', '[overflow-wrap:anywhere]', `«${t(review.text)}»`));
 
   const where = el('p', 'mt-4 border-t border-line pt-3 text-xs text-muted');
   if (route) {
@@ -72,17 +72,13 @@ function reviewSlide(review, route) {
 
 async function renderReviews() {
   try {
+    // Просимо відгуки одразу, а не після каталогу: сонний сервер не затримує їх двічі
+    const featured = api('/reviews/featured?limit=10', { timeout: 4000 }).catch(() => null);
     const data = await loadData();
     const byId = Object.fromEntries(data.routes.map((r) => [r.id, r]));
     // Схвалені модератором відгуки з бекенду; без нього (локальний перегляд статики) — демо з data.json
-    let reviews;
-    let live = true;
-    try {
-      reviews = await api('/reviews/featured?limit=10', { timeout: 4000 });
-    } catch {
-      live = false;
-      reviews = Array.isArray(data.reviews) ? data.reviews : [];
-    }
+    const live = await featured;
+    const reviews = live ?? (Array.isArray(data.reviews) ? data.reviews : []);
     if (!reviews.length) {
       reviewsStatus.textContent = 'Відгуків поки немає.';
       return;
@@ -102,6 +98,15 @@ async function renderReviews() {
     reviewsStatus.textContent = 'Не вдалося завантажити відгуки. Онови сторінку трохи згодом.';
   }
 }
+
+// Фокус із клавіатури: картка може стояти за краєм екрана — підсуваємо її, а після виходу повертаємо стрічку на місце
+const marquee = reviewsList.parentElement;
+reviewsList.addEventListener('focusin', (event) => {
+  if (event.target.matches(':focus-visible')) event.target.closest('li').scrollIntoView({ inline: 'center', block: 'nearest' });
+});
+reviewsList.addEventListener('focusout', (event) => {
+  if (!reduceMotion && !reviewsList.contains(event.relatedTarget)) marquee.scrollLeft = 0;
+});
 
 initAscent();
 renderPopular();

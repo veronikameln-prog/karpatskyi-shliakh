@@ -79,6 +79,11 @@ export function validateTrip(input) {
   return { ok: Object.keys(errors).length === 0, errors, values };
 }
 
+/** Адреса конструктора з цими параметрами. extras є завжди: без нього конструктор увімкне типовий трансфер */
+export function plannerUrl({ region, days, people, difficulty, stay, extras }) {
+  return `planner.html?${new URLSearchParams({ region, days, people, difficulty, stay, extras: extras.join(',') })}`;
+}
+
 /**
  * Рахує вартість походу. Приймає вже перевірені значення (validateTrip).
  * @returns {{ nights, lines: {label, amount}[], total, perPerson, notes: {type, text}[] }}

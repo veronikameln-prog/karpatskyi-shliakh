@@ -15,7 +15,7 @@ script: planner.js
   </section>
 
   <section class="container-site grid items-start gap-6 py-10 lg:grid-cols-[1.25fr_1fr] lg:py-12" aria-label="Конструктор походу">
-    <form id="planner-form" class="card p-6 md:p-8" novalidate>
+    <form id="planner-form" class="no-print card p-6 md:p-8" novalidate>
       <h2 class="text-3xl">Параметри походу</h2>
 
       <div class="mt-6">
@@ -102,7 +102,7 @@ script: planner.js
     <aside id="planner-result" class="card p-6 md:p-8 lg:sticky lg:top-28" aria-labelledby="result-title" aria-live="polite">
       <h2 id="result-title" class="text-3xl">Твій похід</h2>
       <div data-result-empty class="mt-4 text-muted">
-        <p>Обери параметри ліворуч і натисни «Розрахувати» — тут з'явиться бюджет, поради й маршрути під тебе.</p>
+        <p>Обери параметри й натисни «Розрахувати» — тут з'явиться бюджет, поради й маршрути під тебе.</p>
       </div>
       <div data-result-body hidden></div>
     </aside>
