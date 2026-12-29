@@ -27,8 +27,8 @@ module.exports = {
         sun: v('sky'),
       },
       fontFamily: {
-        serif: ['Lora', 'Georgia', 'serif'],
-        sans: ['Inter', 'system-ui', 'Segoe UI', 'sans-serif'],
+        display: ['Unbounded', 'system-ui', 'Segoe UI', 'sans-serif'],
+        sans: ['Onest', 'system-ui', 'Segoe UI', 'sans-serif'],
       },
       fontSize: {
         hero: ['clamp(2.5rem, 6vw, 4.5rem)', { lineHeight: '1.05' }],

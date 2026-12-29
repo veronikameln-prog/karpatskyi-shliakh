@@ -70,7 +70,7 @@ export const landmark = (kind) => MODELS[kind]();
 export function label(text) {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
-  const font = '600 30px Inter, "Segoe UI", sans-serif';
+  const font = '600 30px Onest, "Segoe UI", sans-serif';
   const line = text.length > 34 ? `${text.slice(0, 33)}…` : text;
   context.font = font;
   canvas.width = Math.ceil(context.measureText(line).width) + 36;

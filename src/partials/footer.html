@@ -1,10 +1,10 @@
-  <!-- Світлий футер: темно-зелений текст, а внизу — смереки в тумані (фон .site-footer) -->
+  <!-- Футер: меню на тлі неба, а під ним — 3D-табір (footer-camp.js). Без відеокарти чи з «менше руху» лишається нерухомий кадр -->
   <footer class="site-footer mt-auto text-ink">
-    <div class="container-site pb-[clamp(6rem,14vw,15rem)] pt-8 md:pt-10">
+    <div class="container-site pb-4 pt-8 md:pt-10">
       <div class="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
         <a href="index.html" class="flex items-center gap-4 md:border-r md:border-line md:pr-10" aria-label="Карпатський шлях – на головну">
           {{logo}}
-          <span class="font-serif text-xl font-bold leading-[1.1] text-heading">Карпатський<br>шлях</span>
+          <span class="font-display text-xl font-bold leading-[1.1] text-heading">Карпатський<br>шлях</span>
         </a>
         <nav aria-label="Меню у футері" class="md:flex-1">
           <ul class="flex flex-wrap gap-x-8 gap-y-1">
@@ -18,9 +18,14 @@
         </nav>
       </div>
       <div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-sm text-heading sm:flex-row sm:justify-between">
-        <p class="footer-note">© <span data-year>2026</span> Карпатський шлях. Всі права захищено.</p>
-        <p class="footer-note">Дані 3D-карт: <a class="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a class="underline underline-offset-2" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>, <a class="underline underline-offset-2" href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover</a></p>
-        <p class="footer-note">Навчальний проєкт · ціни в конструкторі орієнтовні</p>
+        <p>© <span data-year>2026</span> Карпатський шлях. Всі права захищено.</p>
+        <p>Дані 3D-карт: <a class="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a class="underline underline-offset-2" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>, <a class="underline underline-offset-2" href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover</a></p>
+        <p>Навчальний проєкт · ціни в конструкторі орієнтовні</p>
       </div>
+    </div>
+    <div class="footer-camp" aria-hidden="true">
+      <img class="dark:hidden" src="assets/img/posters/footer-day.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
+      <img class="hidden dark:block" src="assets/img/posters/footer-night.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
+      <canvas></canvas>
     </div>
   </footer>

@@ -5,6 +5,7 @@ import { initLangSwitch } from './i18n.js';
 import { initRail } from './rail.js';
 import { updateAccountLinks } from './session.js';
 import { initConsent } from './consent.js';
+import { hasFastWebGL } from './webgl.js';
 
 initTheme();
 initMenu();
@@ -43,3 +44,19 @@ revealOnScroll();
 // data-rail-autoplay="3000" — стрічка гортається сама кожні 3 с, доки людина її не торкнеться
 document.querySelectorAll('.m-rail').forEach((list) => initRail(list, { autoplay: Number(list.dataset.railAutoplay) || 0 }));
 
+// ---------- 3D-табір у футері ----------
+// Вантажиться, коли до футера лишилося пів екрана. Без відеокарти чи з «менше руху» лишається нерухомий кадр.
+const footer = document.querySelector('.site-footer');
+if (footer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  new IntersectionObserver(async ([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    if (!hasFastWebGL()) return;
+    try {
+      const { startCamp } = await import('./footer-camp.js');
+      startCamp(footer);
+    } catch (error) {
+      console.warn('3D-табір не запустився, лишаємо кадр:', error);
+    }
+  }, { rootMargin: '50% 0px' }).observe(footer.querySelector('.footer-camp'));
+}

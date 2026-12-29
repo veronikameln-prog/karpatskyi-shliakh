@@ -85,7 +85,7 @@ function renderTrip(values, trip) {
 
   const price = el('div', 'mt-5');
   price.append(
-    el('p', 'font-serif text-5xl font-bold tabular-nums text-heading md:text-6xl', formatUAH(trip.perPerson)),
+    el('p', 'font-display text-5xl font-bold tabular-nums text-heading md:text-6xl', formatUAH(trip.perPerson)),
     el('p', 'mt-1 text-sm text-muted', 'орієнтовно з особи'),
   );
 
