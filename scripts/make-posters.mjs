@@ -29,7 +29,8 @@ if (names.includes('footer')) {
     camp.resize();
     return ['day', 'night'].map((mood) => {
       document.documentElement.classList.toggle('dark', mood === 'night');
-      camp.setNight(mood === 'night');
+      camp.readSky();
+      camp.setDarkness(mood === 'night' ? 1 : 0);
       camp.render(20, { x: 0, y: 0 });
       return [mood, canvas.toDataURL('image/webp', 0.86)];
     });

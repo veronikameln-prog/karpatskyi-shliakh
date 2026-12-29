@@ -18,6 +18,7 @@
     --accent: 46 101 51;        /* #2E6533 — посилання, активні стани */
     --sky: 130 178 110;         /* світла зелень, акценти */
     --footer-sky: 196 220 200;  /* небо й серпанок 3D-табору */
+    --footer-dusk: 244 190 146; /* небо, коли біля ватри сідає сонце */
     /* Кольори логотипа в зеленій гамі */
     --logo-mountain: 24 54 32;
     --logo-snow: 255 255 255;
@@ -342,6 +343,8 @@
 
 /* Футер: тло сторінки переходить у небо, а внизу на ньому стоїть 3D-табір */
 .site-footer {
+  position: relative;
+  isolation: isolate;
   background: linear-gradient(to bottom, rgb(var(--bg)), rgb(var(--footer-sky)) 60%);
 }
 .footer-camp {
@@ -349,7 +352,70 @@
   height: clamp(16rem, 27vw, 34rem);
   overflow: hidden;
 }
-.footer-camp > * {
+/* Вечір біля ватри: небо темнішає шарами, прозорість веде footer-camp.js. Угорі шар тане, щоб не різати сторінку */
+.footer-dusk, .footer-night, .footer-stars {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+}
+.footer-dusk { background: linear-gradient(transparent 20%, rgb(var(--footer-dusk)) 75%); }
+.footer-night {
+  top: -2.5rem;
+  background: linear-gradient(rgb(var(--bg)), rgb(var(--footer-sky)) 60%);
+  -webkit-mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.12) 1.2rem, rgb(0 0 0 / 0.5) 2.6rem, rgb(0 0 0 / 0.9) 3.9rem, #000 4.6rem);
+  mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.12) 1.2rem, rgb(0 0 0 / 0.5) 2.6rem, rgb(0 0 0 / 0.9) 3.9rem, #000 4.6rem);
+}
+/* На головній над футером фото, тож край рівний, як удень */
+main:has(.cta-band) + .site-footer .footer-night {
+  top: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.footer-stars {
+  background:
+    radial-gradient(2px 2px at 12% 22%, #fff, transparent), radial-gradient(1.6px 1.6px at 31% 64%, #fff, transparent),
+    radial-gradient(1.6px 1.6px at 47% 12%, #fff, transparent), radial-gradient(2.6px 2.6px at 66% 44%, #fff, transparent),
+    radial-gradient(1.6px 1.6px at 81% 78%, #fff, transparent), radial-gradient(2px 2px at 92% 30%, #fff, transparent);
+  background-size: 233px 171px, 311px 239px, 187px 293px, 419px 257px, 271px 199px, 353px 317px; /* різні кроки, щоб зорі не ставали рядами */
+  -webkit-mask-image: linear-gradient(transparent, #000 4rem);
+  mask-image: linear-gradient(transparent, #000 4rem);
+  transition: opacity 2.5s;
+}
+.has-stars .footer-stars { opacity: 0.9; }
+.site-footer .container-site :is(p, a, span) { transition: color 0.6s; }
+.camp-fire, .camp-tent {
+  position: absolute;
+  left: 0;
+  display: none;
+}
+.has-camp :is(.camp-fire, .camp-tent) { display: block; }
+.camp-fire {
+  bottom: 0.6rem;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff;
+  background: rgb(20 32 18 / 0.78);
+  transition: background-color 0.2s;
+}
+.camp-fire:hover { background: rgb(20 32 18 / 0.95); }
+/* Натиснути можна й на саму ватру над підписом */
+.camp-fire::before {
+  content: '';
+  position: absolute;
+  inset: -7rem 0 100%;
+}
+.camp-tent {
+  top: 0;
+  width: clamp(7rem, 13vw, 16rem);
+  height: clamp(5rem, 8vw, 10rem);
+  border-radius: 1rem;
+}
+.footer-camp > :is(img, canvas) {
   position: absolute;
   inset: 0;
   width: 100%;

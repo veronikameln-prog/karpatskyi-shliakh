@@ -472,6 +472,9 @@
 
   <!-- Футер: меню на тлі неба, а під ним — 3D-табір (footer-camp.js). Без відеокарти чи з «менше руху» лишається нерухомий кадр -->
   <footer class="site-footer mt-auto text-ink">
+    <div class="footer-dusk" aria-hidden="true"></div>
+    <div class="footer-night dark" aria-hidden="true"></div>
+    <div class="footer-stars" aria-hidden="true"></div>
     <div class="container-site pb-4 pt-8 md:pt-10">
       <div class="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
         <a href="index.html" class="flex items-center gap-4 md:border-r md:border-line md:pr-10" aria-label="Карпатський шлях – на головну">
@@ -495,10 +498,12 @@
         <p>Навчальний проєкт · ціни в конструкторі орієнтовні</p>
       </div>
     </div>
-    <div class="footer-camp" aria-hidden="true">
+    <div class="footer-camp">
       <img class="dark:hidden" src="assets/img/posters/footer-day.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
       <img class="hidden dark:block" src="assets/img/posters/footer-night.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
-      <canvas></canvas>
+      <canvas aria-hidden="true"></canvas>
+      <button type="button" class="camp-tent" data-camp-tent aria-pressed="true" aria-label="Ліхтар у наметі"></button>
+      <button type="button" class="camp-fire" data-camp-fire>Підкинути дрова</button>
     </div>
   </footer>
 
