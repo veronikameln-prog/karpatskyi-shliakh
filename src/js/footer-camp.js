@@ -229,7 +229,7 @@ function camp() {
   return group;
 }
 
-export function createCamp(canvas, foxMaker = makeFox) {
+export function createCamp(canvas) {
   seed = 11;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio, 1.5), 2));
@@ -256,7 +256,7 @@ export function createCamp(canvas, foxMaker = makeFox) {
   const cloth = site.getObjectByName('cloth').material;
   const door = site.getObjectByName('door').material;
   cloth.emissive.set('#ff9a3c');
-  const { fox, pose } = foxMaker();
+  const { fox, pose } = makeFox();
   scene.add(fox);
 
   const dot = softDot();
@@ -349,7 +349,7 @@ export function createCamp(canvas, foxMaker = makeFox) {
 
   /** time — секунди; pointer.x / pointer.y — від −0,5 до 0,5.
       show — вечір біля ватри: heat — сила вогню, flare — секунди від спалаху, eager — поліно вже над вогнем, flies, lantern, way, rest, leaving. */
-  function render(time, pointer, { heat = 1, flare = 9, eager = 0, flies: glowing = 0, lantern = 1, way = 0, rest = 0, leaving = false } = {}) {
+  function render(time, pointer, { heat = 1, flare = 9, eager = 0, flies: glowing = 0, lantern = 1, way = 0, rest = 0, leaving = 0 } = {}) {
     const flash = Math.exp(-flare * 2.2);
     const size = heat + flash * 0.9 + eager * 0.25;
     camera.position.set(pointer.x * 4, 3.5 - pointer.y * 1.4, 13);
@@ -417,7 +417,7 @@ export function startCamp(footer) {
   let logs = 0;
   let quiet = 0;
   let darkness = darknessAt(0, dark());
-  const show = { heat: 1, flare: 9, eager: 0, flies: 0, lantern: 1, way: 0, rest: 0, leaving: false };
+  const show = { heat: 1, flare: 9, eager: 0, flies: 0, lantern: 1, way: 0, rest: 0, leaving: 1 };
   const step = () => stepAfter(logs, dark());
 
   // Над кожним поліном лежить прозора кнопка: її тягнуть мишкою чи пальцем, а натиснуте чи обране з клавіатури поліно летить саме
@@ -575,9 +575,10 @@ export function startCamp(footer) {
     show.heat = near(show.heat, 1, 25);
     show.flies = near(show.flies, now >= 3 ? 1 : 0, 1.5);
     show.lantern = near(show.lantern, tent.getAttribute('aria-pressed') === 'true' ? 1 : 0, 0.15);
-    show.leaving = now < 4;
-    show.rest = near(show.rest, show.way === 1 && !show.leaving ? 1 : 0, 0.5);
-    if (!show.leaving || show.rest < 0.05) show.way = clamp(show.way + (show.leaving ? -dt : dt) / 5, 0, 1);
+    const leave = now < 4;
+    show.leaving = near(show.leaving, leave ? 1 : 0, 0.25);
+    show.rest = clamp(show.rest + (show.way === 1 && !leave ? dt : -dt) / 1.3, 0, 1);
+    if (!leave || !show.rest) show.way = clamp(show.way + (leave ? -dt : dt) / 5, 0, 1);
   }
 
   /** Кнопки стоять над поліном і наметом, хоч як повернута камера. */
