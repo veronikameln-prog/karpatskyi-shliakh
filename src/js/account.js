@@ -20,7 +20,7 @@ const PASSWORD_MIN = 8;
 function validatePassword(value, isNew) {
   if (!value) return isNew ? 'Придумай пароль.' : 'Введи пароль.';
   if (!isNew) return '';
-  if (value.length < PASSWORD_MIN) return `Пароль — щонайменше ${PASSWORD_MIN} символів.`;
+  if (value.length < PASSWORD_MIN) return `Пароль – щонайменше ${PASSWORD_MIN} символів.`;
   if (!/\p{L}/u.test(value) || !/\d/.test(value)) return 'Додай у пароль хоча б одну літеру й одну цифру.';
   return '';
 }

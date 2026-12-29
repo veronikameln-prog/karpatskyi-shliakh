@@ -39,7 +39,7 @@ function validateReview(name, value) {
   if (name === 'name') return validateField('name', value);
   if (name === 'rating') return value ? '' : 'Обери оцінку від 1 до 5.';
   const text = value.trim();
-  if (text.length < TEXT.min) return `Розкажи трохи більше — щонайменше ${TEXT.min} символів.`;
+  if (text.length < TEXT.min) return `Розкажи трохи більше – щонайменше ${TEXT.min} символів.`;
   if (text.length > TEXT.max) return `Максимум ${TEXT.max} символів.`;
   return '';
 }
@@ -71,7 +71,7 @@ export function initReviews(routeId) {
           el('span', 'text-sm text-muted', reviewsLabel(rating.count)),
         );
       }
-      status.textContent = total ? '' : 'Відгуків ще немає — стань першим!';
+      status.textContent = total ? '' : 'Відгуків ще немає – стань першим!';
       more.hidden = !hasNext;
       page += 1;
       // «Показати ще» вимикалась на час запиту й втратила фокус — передаємо його першому новому відгуку

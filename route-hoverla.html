@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Говерла із Заросляка — маршрут | Карпатський шлях</title>
+  <title>Говерла із Заросляка – маршрут | Карпатський шлях</title>
   <meta name="description" content="Найпопулярніший шлях на найвищу вершину України. Стежка від бази «Заросляк» веде лісом, далі повз Малу Говерлу і крутим трав'янистим схилом до вершини. Маршрут добре маркований, але підйом відчутний.">
-  <meta name="theme-color" content="#F3F5F1">
+  <meta name="theme-color" content="#ECF3E6">
   <link rel="canonical" href="https://karpatskyi-shliakh.pages.dev/route-hoverla">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 
@@ -13,14 +13,14 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="uk_UA">
   <meta property="og:site_name" content="Карпатський шлях">
-  <meta property="og:title" content="Говерла із Заросляка — маршрут | Карпатський шлях">
+  <meta property="og:title" content="Говерла із Заросляка – маршрут | Карпатський шлях">
   <meta property="og:description" content="Найпопулярніший шлях на найвищу вершину України. Стежка від бази «Заросляк» веде лісом, далі повз Малу Говерлу і крутим трав'янистим схилом до вершини. Маршрут добре маркований, але підйом відчутний.">
   <meta property="og:url" content="https://karpatskyi-shliakh.pages.dev/route-hoverla">
   <meta property="og:image" content="https://karpatskyi-shliakh.pages.dev/assets/img/photos/route-hoverla-hero.webp">
   <meta name="twitter:card" content="summary_large_image">
 
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Маршрути","item":"https://karpatskyi-shliakh.pages.dev/routes"},{"@type":"ListItem","position":2,"name":"Говерла із Заросляка","item":"https://karpatskyi-shliakh.pages.dev/route-hoverla"}]}</script>
-  <meta name="ks-poster" content="assets/img/posters/hoverla-wide-day.webp?v=1fde7b16 assets/img/posters/hoverla-wide-night.webp?v=f123110e assets/img/posters/hoverla-tall-day.webp?v=81429981 assets/img/posters/hoverla-tall-night.webp?v=e1686926">
+  <meta name="ks-poster" content="assets/img/posters/hoverla-wide-day.webp?v=e6d7de54 assets/img/posters/hoverla-wide-night.webp?v=d0f39701 assets/img/posters/hoverla-tall-day.webp?v=5b59318b assets/img/posters/hoverla-tall-night.webp?v=fa86b72c">
   <!-- Тема ставиться до відмальовки сторінки, щоб не було «спалаху» -->
   <script>
     document.documentElement.classList.add('js');
@@ -45,6 +45,9 @@
       i.as = 'image';
       i.fetchPriority = 'high';
       i.href = p.content.split(' ')[(innerWidth < innerHeight ? 2 : 0) + (document.documentElement.classList.contains('dark') ? 1 : 0)];
+      // Кадр показуємо плавно й лише готовим; якщо він не прийшов — за 4 с однаково відкриваємо місце
+      i.onload = i.onerror = function () { document.documentElement.classList.add('poster-in'); };
+      setTimeout(i.onload, 4000);
       document.head.appendChild(i);
     }
   </script>
@@ -52,8 +55,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Шрифти вантажаться, не блокуючи першу відмальовку (поки що — системний шрифт, потім плавна заміна) -->
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Lora:wght@600;700&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Lora:wght@600;700&amp;display=swap"></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Unbounded:wght@600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Unbounded:wght@600&amp;display=swap"></noscript>
   <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"></noscript>
   <script>
@@ -88,9 +91,9 @@
   <!-- Шапка-«капсула»: плаває над сторінкою, на головній — поверх фото героя -->
   <header class="sticky top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
     <div class="mx-auto flex h-16 max-w-site items-center justify-between gap-2 rounded-full border border-white/60 bg-surface/85 pl-4 pr-2 sm:gap-4 sm:pl-5 sm:pr-2.5 shadow-[0_8px_30px_-12px_rgb(22_52_40/0.25)] backdrop-blur-md dark:border-line md:pl-7 md:pr-3">
-      <a href="index.html" class="flex shrink-0 items-center gap-2 sm:gap-2.5 [&_.logo]:h-8 max-[22.4em]:[&_.logo]:h-6 max-[19.5em]:[&_.logo]:hidden sm:[&_.logo]:h-9 md:[&_.logo]:h-10" aria-label="Карпатський шлях — на головну">
+      <a href="index.html" class="flex shrink-0 items-center gap-2 sm:gap-2.5 [&_.logo]:h-8 max-[22.4em]:[&_.logo]:h-6 max-[19.5em]:[&_.logo]:hidden sm:[&_.logo]:h-9 md:[&_.logo]:h-10" aria-label="Карпатський шлях – на головну">
         <svg class="logo h-9 w-auto shrink-0 md:h-10" viewBox="190 432 876 346" aria-hidden="true" focusable="false"><g class="m"><path d="M198 771 L401 557 L475 622 L458 650 Q446 632 403 598 Q340 662 198 771 Z"/><path d="M412 755 L458 650 L475 622 L628 440 L770 603 L726 642 Q731 612 716 597 L624 497 Z"/><path d="M629 754 L853 549 L1058 771 L1022 759 L848 602 Q760 660 629 754 Z"/></g></svg>
-        <span class="font-serif text-[0.95rem] font-bold leading-[1.05] text-heading sm:text-[1.05rem] md:text-lg">Карпатський<br><em class="font-semibold">Шлях</em></span>
+        <span class="font-display text-[0.95rem] font-bold leading-[1.1] text-heading sm:text-[1.05rem] md:text-lg md:leading-[1.1]">Карпатський<br>шлях</span>
       </a>
 
       <nav aria-label="Головне меню" class="hidden xl:block">
@@ -169,14 +172,10 @@
   <section class="ascent ascent-route" aria-labelledby="route-title" data-ascent="hoverla" data-ascent-profile="1257 1257 1258 1258 1259 1259 1259 1260 1259 1259 1259 1258 1259 1260 1260 1259 1259 1258 1258 1258 1259 1260 1261 1262 1263 1266 1269 1271 1274 1275 1276 1277 1278 1279 1280 1281 1282 1284 1285 1286 1286 1286 1286 1287 1288 1290 1291 1291 1292 1292 1294 1296 1297 1296 1295 1295 1294 1293 1294 1295 1296 1297 1298 1298 1298 1299 1300 1302 1305 1307 1308 1310 1312 1314 1317 1320 1323 1326 1328 1330 1331 1333 1334 1335 1336 1339 1342 1344 1346 1348 1350 1351 1352 1354 1357 1359 1360 1362 1364 1366 1368 1371 1374 1375 1377 1379 1381 1383 1386 1387 1389 1391 1393 1395 1398 1400 1404 1407 1408 1411 1412 1413 1414 1414 1415 1415 1416 1418 1419 1420 1420 1421 1422 1421 1421 1421 1421 1423 1425 1427 1430 1432 1434 1436 1437 1439 1441 1443 1446 1448 1449 1451 1454 1456 1460 1463 1465 1465 1466 1467 1469 1471 1473 1476 1480 1482 1485 1488 1490 1491 1493 1495 1497 1497 1498 1498 1499 1500 1502 1505 1507 1510 1512 1513 1515 1517 1519 1521 1522 1524 1527 1529 1531 1533 1536 1538 1540 1541 1544 1547 1551 1555 1560 1565 1568 1572 1575 1578 1581 1585 1589 1594 1599 1604 1609 1613 1618 1624 1630 1635 1643 1651 1658 1664 1669 1672 1680 1687 1693 1699 1706 1712 1716 1719 1720 1723 1725 1727 1730 1732 1734 1736 1738 1743 1749 1754 1760 1765 1769 1772 1773 1774 1774 1774 1777 1780 1782 1783 1784 1784 1785 1788 1791 1793 1797 1799 1802 1807 1813 1819 1825 1832 1838 1842 1846 1849 1853 1857 1861 1866 1870 1874 1878 1879 1883 1887 1889 1890 1893 1895 1898 1903 1907 1911 1915 1921 1928 1935 1941 1945 1949 1952 1954 1956 1960 1964 1971 1979 1987 1992 1996 2002 2009 2023 2034 2044 2051 2057 2060 2061">
     <div class="ascent-stage">
       <div class="ascent-backdrop">
-        <img src="data:image/webp;base64,UklGRmQCAABXRUJQVlA4WAoAAAAgAAAAHwAADQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggdgAAABAEAJ0BKiAADgA+tU6hSacko6EwCADgFolAE6AEPBv7D3K57+lUZGCAAP7tkvB9fYFgav1ADWme4eSn9cXAwnbUexXqQguvQsEGBcYJL2GMpy4aQrfhlA0XGOfQVV6hvWtr6c9SDhiDbdPWoQ40beHNxjhuAAA=" alt="" class="ascent-poster is-tiny is-wide-day">
-        <img src="assets/img/posters/hoverla-wide-day.webp?v=1fde7b16" alt="" loading="lazy" class="ascent-poster is-wide-day">
-        <img src="data:image/webp;base64,UklGRj4CAABXRUJQVlA4WAoAAAAgAAAAHwAADQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggUAAAALADAJ0BKiAADgA+tVahSyclIyGwCADgFollAKwAIddNjHonB16AAP65ZZ9qNzsicoSST7QGfJ1vJwJup5Pe2BtvD50hC1FNkm0jLIl6KAAA" alt="" class="ascent-poster is-tiny is-wide-night">
-        <img src="assets/img/posters/hoverla-wide-night.webp?v=f123110e" alt="" loading="lazy" class="ascent-poster is-wide-night">
-        <img src="data:image/webp;base64,UklGRuoCAABXRUJQVlA4WAoAAAAgAAAAHwAAKwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgg/AAAANAGAJ0BKiAALAA+tUqhSackIyEqrADgFolAFnZ0bf/BpFhV/vC8sFfscOsaO+dUOc2G+7fG8b3R7rlqJZ7M4AD++ieKUzXkYlnWnv8/AbBxVa5fCwCWgwgYg/Hfxk7Z5fu+sH3P56qFW6egBhVmf1/EXGfh2cDhO7h1g2ZDkn2VWMnsoRf2uhshhOQI8vmy53JqZnt3zp9PVGFksvhHBYvUAmhlmAlnOPr60+XyK9vFoPTIqG5i8UWgc0KM6BSHft8pPpZA76ZJBvKIQr+n4xcUjOA+kvJTSnoxqxU495P+xRLzgKJMiSB18Qo+MMO6mnN6HykcWr/sKsAAAA==" alt="" class="ascent-poster is-tiny is-tall-day">
-        <img src="assets/img/posters/hoverla-tall-day.webp?v=81429981" alt="" loading="lazy" class="ascent-poster is-tall-day">
-        <img src="data:image/webp;base64,UklGRoICAABXRUJQVlA4WAoAAAAgAAAAHwAAKwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgglAAAAFAFAJ0BKiAALAA+nTyZSaWjIqE6vMgAsBOJZQAAeh9Zmz9lHbjzHXNvSEOz8niMPGRAAAD+nYU31puw9l6MscFVR4fwZVeD539IcRDu2lzmVKRLHcLj+sF3gCYyjpK/jZ/btBtemb70ZRURyEuQWUWZczO3MYzbPTrVtgMg/Qd3TxAyi2us2qfmk/qwvxR7MAAAAAA=" alt="" class="ascent-poster is-tiny is-tall-night">
-        <img src="assets/img/posters/hoverla-tall-night.webp?v=e1686926" alt="" loading="lazy" class="ascent-poster is-tall-night">
+        <img src="assets/img/posters/hoverla-wide-day.webp?v=e6d7de54" alt="" loading="lazy" class="ascent-poster is-wide-day">
+        <img src="assets/img/posters/hoverla-wide-night.webp?v=d0f39701" alt="" loading="lazy" class="ascent-poster is-wide-night">
+        <img src="assets/img/posters/hoverla-tall-day.webp?v=5b59318b" alt="" loading="lazy" class="ascent-poster is-tall-day">
+        <img src="assets/img/posters/hoverla-tall-night.webp?v=fa86b72c" alt="" loading="lazy" class="ascent-poster is-tall-night">
         <canvas class="ascent-canvas" data-ascent-canvas aria-hidden="true"></canvas>
       </div>
       
@@ -185,22 +184,21 @@
           <nav aria-label="Хлібні крихти">
             <ol class="flex flex-wrap items-center gap-x-2 text-sm text-white/85">
               <li><a href="routes.html" class="inline-block py-1 hover:underline">Маршрути</a></li>
-              <li aria-hidden="true">—</li>
+              <li aria-hidden="true">–</li>
               <li><a id="crumb-region" href="regions.html#chornohora" class="inline-block py-1 hover:underline">Чорногора</a></li>
-              <li aria-hidden="true">—</li>
+              <li aria-hidden="true">–</li>
               <li id="crumb-route" aria-current="page">Говерла із Заросляка</li>
             </ol>
           </nav>
           <p class="mt-4"><span id="route-badge" class="badge badge-medium">…</span></p>
           <h1 id="route-title" class="title-xl mt-3 max-w-3xl text-white">Говерла із Заросляка</h1>
-          <p id="route-subtitle" class="ascent-text min-h-[1.75rem]">Найвища вершина України — за один день</p>
-          <p class="ascent-hint">Гортай, щоб пройти маршрут</p>
+          <p id="route-subtitle" class="ascent-text min-h-[1.75rem]">Найвища вершина України – за один день</p>
           <p class="ascent-skip"><a href="#route-content" class="btn-outline-light">Одразу до деталей</a></p>
         </li>
         <li class="ascent-panel" data-ascent-panel data-from="0.02">
           <p class="ascent-kicker">1257 м</p>
           <h2 class="ascent-title">Заросляк</h2>
-          <p class="ascent-text">Старт маршруту. До мети й назад — 8 км.</p>
+          <p class="ascent-text">Старт маршруту. До мети й назад – 8 км.</p>
         </li>
         <li class="ascent-panel" data-ascent-panel data-from="0.2">
           <p class="ascent-kicker">1298 м</p>
@@ -210,7 +208,7 @@
         <li class="ascent-panel" data-ascent-panel data-from="0.558">
           <p class="ascent-kicker">1500 м</p>
           <h2 class="ascent-title">Полонина</h2>
-          <p class="ascent-text">Ліс закінчується, далі — відкриті гірські луки.</p>
+          <p class="ascent-text">Ліс закінчується, далі – відкриті гірські луки.</p>
         </li>
         <li class="ascent-panel" data-ascent-panel data-from="0.91" data-at="1">
           <p class="ascent-kicker">2061 м</p>
@@ -371,7 +369,7 @@
     <section class="no-print pb-12 md:pb-16" aria-labelledby="cost-title">
       <div class="container-site">
         <div class="relative isolate overflow-hidden rounded-3xl bg-[#163428] p-6 text-white md:p-10">
-          <img src="assets/img/photos/hero-sunrise.webp" srcset="assets/img/photos/hero-sunrise-sm.webp 720w, assets/img/photos/hero-sunrise-md.webp 1080w, assets/img/photos/hero-sunrise.webp 1600w" sizes="100vw" alt="" width="1920" height="1280" loading="lazy" class="absolute inset-y-0 right-0 -z-10 h-full w-full object-cover opacity-50 md:w-3/5 md:opacity-70 md:mask-fade-left">
+          <img src="assets/img/photos/hero-sunrise.webp" srcset="assets/img/photos/hero-sunrise-800.webp 800w, assets/img/photos/hero-sunrise-1280.webp 1280w, assets/img/photos/hero-sunrise-1920.webp 1920w, assets/img/photos/hero-sunrise-2560.webp 2560w" sizes="(max-aspect-ratio: 1) 150vw, 100vw" alt="" width="1920" height="1280" loading="lazy" class="absolute inset-y-0 right-0 -z-10 h-full w-full object-cover opacity-50 md:w-3/5 md:opacity-70 md:mask-fade-left">
           <h2 id="cost-title" class="text-2xl text-white md:text-3xl">Скільки коштуватиме цей похід?</h2>
           <form id="route-cost" action="planner.html" class="mt-6 flex flex-wrap items-end gap-4">
             <input type="hidden" name="region">
@@ -418,13 +416,13 @@
   </div>
 </main>
 
-  <!-- Світлий футер: темно-зелений текст, а внизу — смереки в тумані (фон .site-footer) -->
+  <!-- Футер: меню на тлі неба, а під ним — 3D-табір (footer-camp.js). Без відеокарти чи з «менше руху» лишається нерухомий кадр -->
   <footer class="site-footer mt-auto text-ink">
-    <div class="container-site pb-[clamp(6rem,14vw,15rem)] pt-8 md:pt-10">
+    <div class="container-site pb-4 pt-8 md:pt-10">
       <div class="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
-        <a href="index.html" class="flex items-center gap-4 md:border-r md:border-line md:pr-10" aria-label="Карпатський шлях — на головну">
+        <a href="index.html" class="flex items-center gap-4 md:border-r md:border-line md:pr-10" aria-label="Карпатський шлях – на головну">
           <svg class="logo h-9 w-auto shrink-0 md:h-10" viewBox="190 432 876 346" aria-hidden="true" focusable="false"><g class="m"><path d="M198 771 L401 557 L475 622 L458 650 Q446 632 403 598 Q340 662 198 771 Z"/><path d="M412 755 L458 650 L475 622 L628 440 L770 603 L726 642 Q731 612 716 597 L624 497 Z"/><path d="M629 754 L853 549 L1058 771 L1022 759 L848 602 Q760 660 629 754 Z"/></g></svg>
-          <span class="font-serif text-xl font-bold leading-[1.1] text-heading">Карпатський<br>шлях</span>
+          <span class="font-display text-xl font-bold leading-[1.1] text-heading">Карпатський<br>шлях</span>
         </a>
         <nav aria-label="Меню у футері" class="md:flex-1">
           <ul class="flex flex-wrap gap-x-8 gap-y-1">
@@ -438,10 +436,15 @@
         </nav>
       </div>
       <div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-sm text-heading sm:flex-row sm:justify-between">
-        <p class="footer-note">© <span data-year>2026</span> Карпатський шлях. Всі права захищено.</p>
-        <p class="footer-note">Дані 3D-карт: <a class="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a class="underline underline-offset-2" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>, <a class="underline underline-offset-2" href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover</a></p>
-        <p class="footer-note">Навчальний проєкт · ціни в конструкторі орієнтовні</p>
+        <p>© <span data-year>2026</span> Карпатський шлях. Всі права захищено.</p>
+        <p>Дані 3D-карт: <a class="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a class="underline underline-offset-2" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>, <a class="underline underline-offset-2" href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover</a></p>
+        <p>Навчальний проєкт · ціни в конструкторі орієнтовні</p>
       </div>
+    </div>
+    <div class="footer-camp" aria-hidden="true">
+      <img class="dark:hidden" src="assets/img/posters/footer-day.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
+      <img class="hidden dark:block" src="assets/img/posters/footer-night.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
+      <canvas></canvas>
     </div>
   </footer>
 

@@ -11,7 +11,7 @@ const MONTHS = ['Січень', 'Лютий', 'Березень', 'Квітен�
 const MONTHS_FROM = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
 const MONTHS_TO = MONTHS_FROM;
 const GENERIC_TIPS = [
-  'Виходь рано — у горах після обіду часто гроза.',
+  'Виходь рано – у горах після обіду часто гроза.',
   'Візьми щонайменше 1,5 л води на людину.',
   'Вітрівка й теплий шар потрібні навіть улітку.',
   'Повідом близьким маршрут і час повернення.',
@@ -65,8 +65,8 @@ function renderSeason(months, list, note) {
       const best = m >= from && m <= to;
       const edge = m === from - 1 || m === to + 1;
       const item = el('li', `rounded-full px-2 py-2 text-center text-xs font-medium ${best ? 'bg-primary text-on-primary' : edge ? 'border border-dashed border-primary/50 text-heading' : 'border border-line text-muted'}`, name);
-      if (best) item.setAttribute('aria-label', `${name} — найкращий час`);
-      else if (edge) item.setAttribute('aria-label', `${name} — можливий сніг`);
+      if (best) item.setAttribute('aria-label', `${name} – найкращий час`);
+      else if (edge) item.setAttribute('aria-label', `${name} – можливий сніг`);
       return item;
     }),
   );
@@ -76,7 +76,7 @@ function renderSeason(months, list, note) {
 function render(route, data) {
   const region = data.regions.find((r) => r.id === route.region) || {};
 
-  document.title = `${route.name} — маршрут | Карпатський шлях`;
+  document.title = `${route.name} – маршрут | Карпатський шлях`;
   document.querySelector('meta[name="description"]')?.setAttribute('content', t(route.description));
 
   $('crumb-region').textContent = region.name || '';
@@ -128,7 +128,7 @@ function render(route, data) {
       li.dataset.reveal = '';
       const fig = el('figure');
       const img = el('img', 'aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105');
-      setPhoto(img, g.src, '(min-width: 48em) 33vw, 100vw');
+      setPhoto(img, g.src, '(min-width: 48em) 27rem, 60vw');
       img.alt = g.caption;
       img.loading = 'lazy';
       img.width = 900;
@@ -171,6 +171,16 @@ function render(route, data) {
   revealOnScroll();
 }
 
+/** Тримає сторінку на місці з адреси (#reviews), поки вище домальовуються вміст, шрифт і 3D-рельєф; рух людини це спиняє. */
+function stayAt(place) {
+  if (!place) return;
+  const watch = new ResizeObserver(() => place.scrollIntoView({ behavior: 'instant' }));
+  watch.observe(main);
+  const stop = () => watch.disconnect();
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((type) => window.addEventListener(type, stop, { once: true, passive: true }));
+  setTimeout(stop, 4000);
+}
+
 async function init() {
   const id = main.dataset.route || new URLSearchParams(location.search).get('id');
   try {
@@ -188,8 +198,7 @@ async function init() {
     render(route, data);
     initReviews(route.id);
     initRelief(route);
-    // Вміст домальовано після того, як браузер перейшов до #reviews, — стаємо на це місце ще раз
-    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    if (location.hash) stayAt(document.getElementById(location.hash.slice(1)));
   } catch (error) {
     console.warn('Не вдалося завантажити маршрут:', error);
     $('route-title').textContent = 'Не вдалося завантажити маршрут';

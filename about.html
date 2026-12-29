@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Про нас — «Карпатський шлях»</title>
-  <meta name="description" content="Навіщо ми створили «Карпатський шлях»: чесний бюджет, маршрути для новачків і безпека понад усе. Напиши нам — відповімо протягом доби.">
-  <meta name="theme-color" content="#F3F5F1">
+  <title>Про нас – «Карпатський шлях»</title>
+  <meta name="description" content="Навіщо ми створили «Карпатський шлях»: чесний бюджет, маршрути для новачків і безпека понад усе. Напиши нам – відповімо протягом доби.">
+  <meta name="theme-color" content="#ECF3E6">
   <link rel="canonical" href="https://karpatskyi-shliakh.pages.dev/about">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 
@@ -13,8 +13,8 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="uk_UA">
   <meta property="og:site_name" content="Карпатський шлях">
-  <meta property="og:title" content="Про нас — «Карпатський шлях»">
-  <meta property="og:description" content="Навіщо ми створили «Карпатський шлях»: чесний бюджет, маршрути для новачків і безпека понад усе. Напиши нам — відповімо протягом доби.">
+  <meta property="og:title" content="Про нас – «Карпатський шлях»">
+  <meta property="og:description" content="Навіщо ми створили «Карпатський шлях»: чесний бюджет, маршрути для новачків і безпека понад усе. Напиши нам – відповімо протягом доби.">
   <meta property="og:url" content="https://karpatskyi-shliakh.pages.dev/about">
   <meta property="og:image" content="https://karpatskyi-shliakh.pages.dev/assets/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
@@ -45,6 +45,9 @@
       i.as = 'image';
       i.fetchPriority = 'high';
       i.href = p.content.split(' ')[(innerWidth < innerHeight ? 2 : 0) + (document.documentElement.classList.contains('dark') ? 1 : 0)];
+      // Кадр показуємо плавно й лише готовим; якщо він не прийшов — за 4 с однаково відкриваємо місце
+      i.onload = i.onerror = function () { document.documentElement.classList.add('poster-in'); };
+      setTimeout(i.onload, 4000);
       document.head.appendChild(i);
     }
   </script>
@@ -52,8 +55,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Шрифти вантажаться, не блокуючи першу відмальовку (поки що — системний шрифт, потім плавна заміна) -->
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Lora:wght@600;700&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Lora:wght@600;700&amp;display=swap"></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Unbounded:wght@600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Unbounded:wght@600&amp;display=swap"></noscript>
   <script>
     if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
       // Лічильник вантажиться лише після згоди (банер і вибір — src/js/consent.js)
@@ -86,9 +89,9 @@
   <!-- Шапка-«капсула»: плаває над сторінкою, на головній — поверх фото героя -->
   <header class="sticky top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
     <div class="mx-auto flex h-16 max-w-site items-center justify-between gap-2 rounded-full border border-white/60 bg-surface/85 pl-4 pr-2 sm:gap-4 sm:pl-5 sm:pr-2.5 shadow-[0_8px_30px_-12px_rgb(22_52_40/0.25)] backdrop-blur-md dark:border-line md:pl-7 md:pr-3">
-      <a href="index.html" class="flex shrink-0 items-center gap-2 sm:gap-2.5 [&_.logo]:h-8 max-[22.4em]:[&_.logo]:h-6 max-[19.5em]:[&_.logo]:hidden sm:[&_.logo]:h-9 md:[&_.logo]:h-10" aria-label="Карпатський шлях — на головну">
+      <a href="index.html" class="flex shrink-0 items-center gap-2 sm:gap-2.5 [&_.logo]:h-8 max-[22.4em]:[&_.logo]:h-6 max-[19.5em]:[&_.logo]:hidden sm:[&_.logo]:h-9 md:[&_.logo]:h-10" aria-label="Карпатський шлях – на головну">
         <svg class="logo h-9 w-auto shrink-0 md:h-10" viewBox="190 432 876 346" aria-hidden="true" focusable="false"><g class="m"><path d="M198 771 L401 557 L475 622 L458 650 Q446 632 403 598 Q340 662 198 771 Z"/><path d="M412 755 L458 650 L475 622 L628 440 L770 603 L726 642 Q731 612 716 597 L624 497 Z"/><path d="M629 754 L853 549 L1058 771 L1022 759 L848 602 Q760 660 629 754 Z"/></g></svg>
-        <span class="font-serif text-[0.95rem] font-bold leading-[1.05] text-heading sm:text-[1.05rem] md:text-lg">Карпатський<br><em class="font-semibold">Шлях</em></span>
+        <span class="font-display text-[0.95rem] font-bold leading-[1.1] text-heading sm:text-[1.05rem] md:text-lg md:leading-[1.1]">Карпатський<br>шлях</span>
       </a>
 
       <nav aria-label="Головне меню" class="hidden xl:block">
@@ -163,10 +166,10 @@
 
 <main id="main">
   <section class="page-hero" aria-labelledby="page-title">
-    <img src="assets/img/photos/how-group.jpg" srcset="assets/img/photos/how-group-sm.jpg 720w, assets/img/photos/how-group-md.jpg 1080w, assets/img/photos/how-group.jpg 1600w" sizes="100vw" alt="" width="1600" height="900" fetchpriority="high" class="page-hero-photo object-[50%_30%]">
+    <img src="assets/img/photos/how-group.jpg" srcset="assets/img/photos/how-group-800.webp 800w, assets/img/photos/how-group-1280.webp 1280w, assets/img/photos/how-group-1920.webp 1920w, assets/img/photos/how-group-2560.webp 2560w" sizes="(max-aspect-ratio: 1) 150vw, 100vw" alt="" width="1600" height="900" fetchpriority="high" class="page-hero-photo object-[50%_30%]">
     <div class="container-site pb-16 pt-12 md:pb-24 md:pt-20">
       <h1 id="page-title" class="hero-title-long max-w-3xl text-page">Допомагаємо зробити перший крок у гори</h1>
-      <p class="mt-5 max-w-xl text-lg text-white/90">«Карпатський шлях» — для тих, хто давно хоче в Карпати, але не знає, з чого почати.</p>
+      <p class="mt-5 max-w-xl text-lg text-white/90">«Карпатський шлях» – для тих, хто давно хоче в Карпати, але не знає, з чого почати.</p>
     </div>
   </section>
 
@@ -177,12 +180,12 @@
         <p class="mt-5 text-lg">Перший похід зазвичай починається з десятка відкритих вкладок: де старт, скільки йти, що брати і скільки це коштує. Ми зібрали відповіді в одному місці.</p>
         <p class="mt-4 text-lg">Тут маршрути з чесною складністю, поради без зайвого й конструктор, який рахує бюджет до гривні.</p>
         <dl class="mt-8 grid grid-cols-3 gap-4 border-t border-line pt-6">
-          <div class="flex flex-col-reverse"><dt class="text-sm text-muted">регіонів</dt><dd class="font-serif text-4xl font-bold text-heading md:text-5xl">5</dd></div>
-          <div class="flex flex-col-reverse"><dt class="text-sm text-muted">маршрутів</dt><dd class="font-serif text-4xl font-bold text-heading md:text-5xl">12</dd></div>
-          <div class="flex flex-col-reverse"><dt class="text-sm text-muted">порад і пунктів чек-листа</dt><dd class="font-serif text-4xl font-bold text-heading md:text-5xl">22</dd></div>
+          <div class="flex flex-col-reverse"><dt class="text-sm text-muted">регіонів</dt><dd class="font-display text-4xl font-bold text-heading md:text-5xl">5</dd></div>
+          <div class="flex flex-col-reverse"><dt class="text-sm text-muted">маршрутів</dt><dd class="font-display text-4xl font-bold text-heading md:text-5xl">12</dd></div>
+          <div class="flex flex-col-reverse"><dt class="text-sm text-muted">порад і пунктів чек-листа</dt><dd class="font-display text-4xl font-bold text-heading md:text-5xl">22</dd></div>
         </dl>
       </div>
-      <img src="assets/img/photos/about-camp.webp" srcset="assets/img/photos/about-camp-sm.webp 720w, assets/img/photos/about-camp-md.webp 1080w, assets/img/photos/about-camp.webp 1600w" sizes="100vw" alt="Два намети на галявині серед смерек у ранковому сонці" width="1400" height="933" loading="lazy" class="aspect-[4/3] w-full rounded-3xl object-cover shadow-[0_24px_50px_-26px_rgb(22_52_40/0.5)]" data-reveal>
+      <img src="assets/img/photos/about-camp.webp" srcset="assets/img/photos/about-camp-800.webp 800w, assets/img/photos/about-camp-1280.webp 1280w, assets/img/photos/about-camp-1920.webp 1920w, assets/img/photos/about-camp-2560.webp 2560w" alt="Два намети на галявині серед смерек у ранковому сонці" width="1400" height="933" loading="lazy" sizes="(min-width: 48em) 40rem, 100vw" class="aspect-[4/3] w-full rounded-3xl object-cover shadow-[0_24px_50px_-26px_rgb(22_52_40/0.5)]" data-reveal>
     </div>
   </section>
 
@@ -212,7 +215,7 @@
 
   <div id="contact" class="container-site grid scroll-mt-28 items-stretch gap-6 py-12 md:py-16 lg:grid-cols-[1fr_1.5fr]">
     <div class="relative isolate overflow-hidden rounded-3xl bg-[#163428] p-8 text-white">
-      <img src="assets/img/photos/alt-forest.webp" srcset="assets/img/photos/alt-forest-sm.webp 720w, assets/img/photos/alt-forest-md.webp 1080w, assets/img/photos/alt-forest.webp 1600w" sizes="100vw" alt="" width="1400" height="933" loading="lazy" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-25">
+      <img src="assets/img/photos/alt-forest.webp" srcset="assets/img/photos/alt-forest-800.webp 800w, assets/img/photos/alt-forest-1280.webp 1280w, assets/img/photos/alt-forest-1920.webp 1920w, assets/img/photos/alt-forest-2560.webp 2560w" sizes="(max-aspect-ratio: 1) 150vw, 100vw" alt="" width="1400" height="933" loading="lazy" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-25">
       <h2 class="text-3xl text-white">Зв'язатися з нами</h2>
       <ul class="mt-6 space-y-4">
         <li><a href="mailto:hello@karpatskyi-shliakh.ua" class="flex items-center gap-4 hover:underline"><span class="grid h-11 w-11 place-items-center rounded-full bg-white text-[#163428]" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>hello@karpatskyi-shliakh.ua</a></li>
@@ -270,19 +273,19 @@
       <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-heading [&::-webkit-details-marker]:hidden"><span id="credits-title">Автори фотографій</span><svg class="h-5 w-5 shrink-0 text-accent transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
       <p class="mt-3 text-sm text-muted">Частину світлин узято з <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener" class="font-semibold text-accent underline underline-offset-4">Wikimedia Commons<span class="sr-only"> (нова вкладка)</span></a> за вільними ліцензіями. Фото обрізано й стиснуто під розміри сайту.</p>
       <ul class="mt-3 grid gap-x-8 gap-y-1.5 text-sm sm:grid-cols-2">
-        <li><span class="text-heading">Говерла (герой маршруту, висотна шкала)</span> — <span translate="no">Olexdj</span>, <span translate="no">суспільне надбання</span></li>
-        <li><span class="text-heading">Стежка на Говерлу, прапор на вершині, смерековий ліс</span> — <span translate="no">Dmytro Petishkin</span>, <span translate="no">CC BY 4.0</span></li>
-        <li><span class="text-heading">Вказівник «На г. Говерла»</span> — <span translate="no">Visem</span>, <span translate="no">CC BY-SA 3.0</span></li>
-        <li><span class="text-heading">Полонина Григорівка</span> — <span translate="no">Moahim</span>, <span translate="no">CC BY-SA 3.0</span></li>
-        <li><span class="text-heading">Чорногірський хребет і село Дземброня, світанок на полонині Смотрич</span> — <span translate="no">Khoroshkov</span>, <span translate="no">CC BY-SA 4.0</span></li>
-        <li><span class="text-heading">Озеро Несамовите, Сивуля</span> — <span translate="no">Nata Mostova</span>, <span translate="no">CC BY-SA 4.0</span></li>
-        <li><span class="text-heading">Хом'як із хребта Синяк</span> — <span translate="no">Volodymyr Tomyn</span>, <span translate="no">CC BY-SA 4.0</span></li>
-        <li><span class="text-heading">Озеро Герешаска, Близниця</span> — <span translate="no">Mariia Nasypana</span>, <span translate="no">CC BY-SA 4.0</span></li>
-        <li><span class="text-heading">Гора Стій</span> — <span translate="no">Julia Burlachenko</span>, <span translate="no">CC BY-SA 4.0</span></li>
-        <li><span class="text-heading">Гора Парашка</span> — <span translate="no">Zerrosasha</span>, <span translate="no">CC BY-SA 4.0</span></li>
-        <li><span class="text-heading">Водоспад Кам'янка</span> — <span translate="no">Бондар Володимир</span>, <span translate="no">CC BY-SA 4.0</span></li>
-        <li><span class="text-heading">Боржава, перед Великим Верхом</span> — <span translate="no">Julia Red</span>, <span translate="no">CC BY-SA 4.0</span></li>
-        <li><span class="text-heading">Намети під Попом Іваном</span> — <span translate="no">Zysko serhii</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Говерла (герой маршруту, висотна шкала)</span> – <span translate="no">Olexdj</span>, <span translate="no">суспільне надбання</span></li>
+        <li><span class="text-heading">Стежка на Говерлу, прапор на вершині, смерековий ліс</span> – <span translate="no">Dmytro Petishkin</span>, <span translate="no">CC BY 4.0</span></li>
+        <li><span class="text-heading">Вказівник «На г. Говерла»</span> – <span translate="no">Visem</span>, <span translate="no">CC BY-SA 3.0</span></li>
+        <li><span class="text-heading">Полонина Григорівка</span> – <span translate="no">Moahim</span>, <span translate="no">CC BY-SA 3.0</span></li>
+        <li><span class="text-heading">Чорногірський хребет і село Дземброня, світанок на полонині Смотрич</span> – <span translate="no">Khoroshkov</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Озеро Несамовите, Сивуля</span> – <span translate="no">Nata Mostova</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Хом'як із хребта Синяк</span> – <span translate="no">Volodymyr Tomyn</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Озеро Герешаска, Близниця</span> – <span translate="no">Mariia Nasypana</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Гора Стій</span> – <span translate="no">Julia Burlachenko</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Гора Парашка</span> – <span translate="no">Zerrosasha</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Водоспад Кам'янка</span> – <span translate="no">Бондар Володимир</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Боржава, перед Великим Верхом</span> – <span translate="no">Julia Red</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Намети під Попом Іваном</span> – <span translate="no">Zysko serhii</span>, <span translate="no">CC BY-SA 4.0</span></li>
       </ul>
     </details>
   </div>
@@ -294,13 +297,13 @@
   </dialog>
 </main>
 
-  <!-- Світлий футер: темно-зелений текст, а внизу — смереки в тумані (фон .site-footer) -->
+  <!-- Футер: меню на тлі неба, а під ним — 3D-табір (footer-camp.js). Без відеокарти чи з «менше руху» лишається нерухомий кадр -->
   <footer class="site-footer mt-auto text-ink">
-    <div class="container-site pb-[clamp(6rem,14vw,15rem)] pt-8 md:pt-10">
+    <div class="container-site pb-4 pt-8 md:pt-10">
       <div class="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
-        <a href="index.html" class="flex items-center gap-4 md:border-r md:border-line md:pr-10" aria-label="Карпатський шлях — на головну">
+        <a href="index.html" class="flex items-center gap-4 md:border-r md:border-line md:pr-10" aria-label="Карпатський шлях – на головну">
           <svg class="logo h-9 w-auto shrink-0 md:h-10" viewBox="190 432 876 346" aria-hidden="true" focusable="false"><g class="m"><path d="M198 771 L401 557 L475 622 L458 650 Q446 632 403 598 Q340 662 198 771 Z"/><path d="M412 755 L458 650 L475 622 L628 440 L770 603 L726 642 Q731 612 716 597 L624 497 Z"/><path d="M629 754 L853 549 L1058 771 L1022 759 L848 602 Q760 660 629 754 Z"/></g></svg>
-          <span class="font-serif text-xl font-bold leading-[1.1] text-heading">Карпатський<br>шлях</span>
+          <span class="font-display text-xl font-bold leading-[1.1] text-heading">Карпатський<br>шлях</span>
         </a>
         <nav aria-label="Меню у футері" class="md:flex-1">
           <ul class="flex flex-wrap gap-x-8 gap-y-1">
@@ -314,10 +317,15 @@
         </nav>
       </div>
       <div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-sm text-heading sm:flex-row sm:justify-between">
-        <p class="footer-note">© <span data-year>2026</span> Карпатський шлях. Всі права захищено.</p>
-        <p class="footer-note">Дані 3D-карт: <a class="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a class="underline underline-offset-2" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>, <a class="underline underline-offset-2" href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover</a></p>
-        <p class="footer-note">Навчальний проєкт · ціни в конструкторі орієнтовні</p>
+        <p>© <span data-year>2026</span> Карпатський шлях. Всі права захищено.</p>
+        <p>Дані 3D-карт: <a class="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a class="underline underline-offset-2" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>, <a class="underline underline-offset-2" href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover</a></p>
+        <p>Навчальний проєкт · ціни в конструкторі орієнтовні</p>
       </div>
+    </div>
+    <div class="footer-camp" aria-hidden="true">
+      <img class="dark:hidden" src="assets/img/posters/footer-day.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
+      <img class="hidden dark:block" src="assets/img/posters/footer-night.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
+      <canvas></canvas>
     </div>
   </footer>
 

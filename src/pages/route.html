@@ -1,5 +1,5 @@
 <!--
-title: Маршрут — Карпатський шлях
+title: Маршрут – Карпатський шлях
 description: Опис маршруту в Карпатах: тривалість, відстань, набір висоти, як дістатися, найкращий сезон і поради.
 nav: routes
 libs: leaflet
@@ -21,16 +21,15 @@ robots: noindex
           <nav aria-label="Хлібні крихти">
             <ol class="flex flex-wrap items-center gap-x-2 text-sm text-white/85">
               <li><a href="routes.html" class="inline-block py-1 hover:underline">Маршрути</a></li>
-              <li aria-hidden="true">—</li>
+              <li aria-hidden="true">–</li>
               <li><a id="crumb-region" href="regions.html#{{routeRegionId}}" class="inline-block py-1 hover:underline">{{routeRegion}}</a></li>
-              <li aria-hidden="true">—</li>
+              <li aria-hidden="true">–</li>
               <li id="crumb-route" aria-current="page">{{routeName}}</li>
             </ol>
           </nav>
           <p class="mt-4"><span id="route-badge" class="badge badge-medium">…</span></p>
           <h1 id="route-title" class="title-xl mt-3 max-w-3xl text-white">{{routeName}}</h1>
           <p id="route-subtitle" class="ascent-text min-h-[1.75rem]">{{routeSubtitle}}</p>
-          <p class="ascent-hint">Гортай, щоб пройти маршрут</p>
           <p class="ascent-skip"><a href="#route-content" class="btn-outline-light">Одразу до деталей</a></p>
         </li>
         {{routePanels}}

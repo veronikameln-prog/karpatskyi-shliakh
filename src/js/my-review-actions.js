@@ -10,7 +10,7 @@ let formCount = 0;
 
 function checkText(value) {
   const text = value.trim();
-  if (text.length < TEXT.min) return `Розкажи трохи більше — щонайменше ${TEXT.min} символів.`;
+  if (text.length < TEXT.min) return `Розкажи трохи більше – щонайменше ${TEXT.min} символів.`;
   if (text.length > TEXT.max) return `Максимум ${TEXT.max} символів.`;
   return '';
 }

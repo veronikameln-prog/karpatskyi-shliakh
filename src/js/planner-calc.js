@@ -35,7 +35,7 @@ export function parseCount(raw, field) {
   }
   const value = Number(text);
   if (!Number.isInteger(value)) {
-    return { error: `Кількість ${unit} — тільки ціле число.` };
+    return { error: `Кількість ${unit} – тільки ціле число.` };
   }
   if (value <= 0) {
     return {
@@ -47,11 +47,11 @@ export function parseCount(raw, field) {
   if (value > max) {
     return {
       error: field === 'days'
-        ? `Понад ${max} днів — це вже експедиція. Напиши нам, сплануємо окремо.`
-        : `Групу понад ${max} людей плануємо індивідуально — напиши нам.`,
+        ? `Понад ${max} днів – це вже експедиція. Напиши нам, сплануємо окремо.`
+        : `Групу понад ${max} людей плануємо індивідуально – напиши нам.`,
     };
   }
-  if (value < min) return { error: `Мінімум — ${min}.` };
+  if (value < min) return { error: `Мінімум – ${min}.` };
   return { value };
 }
 
@@ -105,7 +105,7 @@ export function calculateTrip({ days, people, difficulty, stay, extras }) {
       amount: PRICES.stayPerPersonNight[stay] * nights * people,
     });
   } else {
-    notes.push({ type: 'info', text: 'Похід на один день — ночівля не потрібна, житло не враховано.' });
+    notes.push({ type: 'info', text: 'Похід на один день – ночівля не потрібна, житло не враховано.' });
   }
 
   if (has('guide')) {
@@ -153,7 +153,7 @@ export function calculateTrip({ days, people, difficulty, stay, extras }) {
   if (stay === 'tent' && nights > 0 && !has('rent')) {
     notes.push({
       type: 'tip',
-      text: 'Намет рахуємо як власний. Немає спорядження — додай «Прокат спорядження».',
+      text: 'Намет рахуємо як власний. Немає спорядження – додай «Прокат спорядження».',
     });
   }
 

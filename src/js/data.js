@@ -2,7 +2,7 @@
 // які використовують кілька сторінок.
 // Спершу дані беруться з бекенду (GET /api/catalog — той самий формат), а якщо він недоступний —
 // з data/data.json. Запит робиться один раз, далі всі модулі отримують ту саму відповідь.
-import { API_BASE, apiGet } from './api.js';
+import { API_BASE, apiGet, shortDash } from './api.js';
 
 let cache = null;
 // Безкоштовний сервер «засинає» й прокидається до хвилини. Довше за цей час картки не чекають — беруть data.json
@@ -32,6 +32,7 @@ export async function loadData() {
           if (!data) throw error;
         }
       }
+      data = JSON.parse(shortDash(JSON.stringify(data)));
       if (!Array.isArray(data.routes) || !Array.isArray(data.regions)) throw new Error('Неправильний формат даних');
       // Звідки прийшли дані: 'api' — каталог може фільтрувати маршрути на сервері
       data.source = source;
@@ -57,14 +58,17 @@ export function el(tag, className = '', text = '') {
 }
 
 /**
- * Ставить фото з легкою копією для телефонів: для кожного фото з assets/img/photos є «-sm» (720 px) і «-md» (1080 px).
- * Браузер сам обирає: телефон бере малу копію, великий екран — повну.
+ * Ставить фото: для кожного з assets/img/photos є копії 800–2560 px (scripts/make-photos.mjs), браузер бере потрібну сам.
+ * sizes — ширина цілого кадру, а не рамки: коли рамка вища за фото, object-fit збільшує його, і мала копія розмилася б.
  */
-export function setPhoto(img, src, sizes = '100vw') {
+export const PHOTO_WIDTHS = [800, 1280, 1920, 2560];
+/** Картка: рамка близько 380×470 px на комп'ютері й 280×350 px на телефоні, кадр 16:9 у ній ширший. */
+const CARD_SIZES = '(min-width: 48em) 53rem, 110vw';
+export function setPhoto(img, src, sizes = '(max-aspect-ratio: 1) 150vw, 100vw') {
   img.src = src;
-  const match = /^(assets\/img\/photos\/.+?)(\.(?:jpe?g|webp))$/.exec(src || '');
+  const match = /^(assets\/img\/photos\/.+?)\.(?:jpe?g|webp)$/.exec(src || '');
   if (match) {
-    img.srcset = `${match[1]}-sm${match[2]} 720w, ${match[1]}-md${match[2]} 1080w, ${src} 1600w`;
+    img.srcset = PHOTO_WIDTHS.map((width) => `${match[1]}-${width}.webp ${width}w`).join(', ');
     img.sizes = sizes;
   } else {
     img.removeAttribute('srcset');
@@ -115,7 +119,7 @@ export function routeCard(route, regionNames = {}, { headingLevel = 'h3' } = {})
   const article = el('article', 'route-tile');
   const img = el('img');
   // 90vw, а не 100: телефони з екраном 2x беруть копію 720 px, 3x — 1080 px замість повного фото
-  setPhoto(img, route.image, '(min-width: 48em) 33vw, 90vw');
+  setPhoto(img, route.image, CARD_SIZES);
   img.alt = '';
   img.width = 480;
   img.height = 600;

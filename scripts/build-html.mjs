@@ -83,39 +83,35 @@ function parsePage(source) {
 
 const escapeAttr = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
 
-// Телефону — легка копія фото (-sm, 720 px), великому екрану — повна. Додається до кожного <img> з assets/img/photos,
-// якщо мала копія існує і srcset ще не задано вручну.
+// Фото беруть копію під розмір екрана (800–2560 px, scripts/make-photos.mjs). Додається до кожного <img> з assets/img/photos,
+// якщо копії існують і srcset ще не задано вручну.
 function withSrcset(html) {
-  return html.replace(/<img\b([^>]*?)\ssrc="(assets\/img\/photos\/([^"]+?)(\.(?:jpe?g|webp)))"([^>]*)>/g, (tag, before, src, name, ext, after) => {
+  return html.replace(/<img\b([^>]*?)\ssrc="(assets\/img\/photos\/([^"]+?)\.(?:jpe?g|webp))"([^>]*)>/g, (tag, before, src, name, after) => {
     if (/\ssrcset=/.test(tag)) return tag;
-    const small = `assets/img/photos/${name}-sm${ext}`;
-    const medium = `assets/img/photos/${name}-md${ext}`;
-    if (!existsSync(join(root, small))) return tag;
-    // -md (1080 px) — для телефонів зі щільним екраном, щоб не тягнути повне фото 1600 px
-    const mid = existsSync(join(root, medium)) ? `, ${medium} 1080w` : '';
-    const sizes = /\ssizes=/.test(tag) ? '' : ' sizes="100vw"';
-    return `<img${before} src="${src}" srcset="${small} 720w${mid}, ${src} 1600w"${sizes}${after}>`;
+    const copy = (width) => `assets/img/photos/${name}-${width}.webp`;
+    if (!existsSync(join(root, copy(800)))) return tag;
+    const srcset = [800, 1280, 1920, 2560].map((width) => `${copy(width)} ${width}w`).join(', ');
+    // На високому екрані фото ширше за рамку (object-fit: cover), тому просимо більшу копію
+    const sizes = /\ssizes=/.test(tag) ? '' : ' sizes="(max-aspect-ratio: 1) 150vw, 100vw"';
+    return `<img${before} src="${src}" srcset="${srcset}"${sizes}${after}>`;
   });
 }
 
 // Сторінка маршруту: з одного шаблону route.html — окремий файл route-<id>.html для кожного маршруту з data.json.
 // Назва, опис і фото вже в розмітці: їх бачать пошук і месенджери, а фото вантажиться, не чекаючи route.js.
-const catalog = JSON.parse(read('data/data.json'));
+const catalog = JSON.parse(read('data/data.json').replaceAll('—', '–')) /* коротке тире, як shortDash у src/js/api.js */;
 const escapeText = (s) => escapeAttr(s).replaceAll('<', '&lt;');
 
 /** Перший кадр 3D-сцени (scripts/make-posters.mjs): стоїть, доки вантажиться сама сцена, тож картинка не змінюється.
-    Чотири варіанти — широкий і високий екран, день і ніч; CSS показує один, решту браузер не вантажить (lazy + display: none).
-    Під кожним — його ж розмита мініатюра просто в HTML: вона видна з першої миті. */
+    Чотири варіанти — широкий і високий екран, день і ніч; CSS показує один, решту браузер не вантажить (lazy + display: none). */
 const POSTERS = ['wide-day', 'wide-night', 'tall-day', 'tall-night'];
-const tiny = JSON.parse(read('assets/img/posters/tiny.json'));
 function posterUrl(name, kind) {
   const path = `assets/img/posters/${name}-${kind}.webp`;
   // assets кешується на рік: інший вміст — інша адреса
   return `${path}?v=${createHash('sha256').update(readFileSync(join(root, path))).digest('hex').slice(0, 8)}`;
 }
 function posters(name) {
-  return POSTERS.map((kind) => `<img src="${tiny[`${name}-${kind}`]}" alt="" class="ascent-poster is-tiny is-${kind}">
-        <img src="${posterUrl(name, kind)}" alt="" loading="lazy" class="ascent-poster is-${kind}">`).join('\n        ');
+  return POSTERS.map((kind) => `<img src="${posterUrl(name, kind)}" alt="" loading="lazy" class="ascent-poster is-${kind}">`).join('\n        ');
 }
 
 /** Структуровані дані schema.org: Google показує за ними назву сайту й шлях до сторінки замість адреси. */
@@ -155,7 +151,7 @@ function routePage(template, route) {
     file: `route-${route.id}.html`,
     poster: route.id,
     ld: routeLd(route),
-    meta: { ...template.meta, title: `${route.name} — маршрут | Карпатський шлях`, description: route.description, image: hero, robots: '' },
+    meta: { ...template.meta, title: `${route.name} – маршрут | Карпатський шлях`, description: route.description, image: hero, robots: '' },
     body: fill(template.body, {
       routeId: route.id,
       routeRegion: region.name,

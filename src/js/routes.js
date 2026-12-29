@@ -80,7 +80,7 @@ function showEmpty() {
     status.tabIndex = -1; // кнопка зникає разом із карткою — фокус переходить на «Знайдено …»
     status.focus();
   });
-  empty.append(el('p', '', 'Спробуй іншу складність, тривалість чи бюджет — або подивись усі маршрути.'), reset);
+  empty.append(el('p', '', 'Спробуй іншу складність, тривалість чи бюджет – або подивись усі маршрути.'), reset);
   grid.replaceChildren(empty);
   more.hidden = true;
 }

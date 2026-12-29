@@ -26,7 +26,7 @@ function miniRoute(route) {
   const link = el('a', 'card card-hover flex items-center gap-3 p-2 pr-4');
   link.href = routeUrl(route);
   const img = el('img', 'h-14 w-20 shrink-0 rounded-lg object-cover');
-  setPhoto(img, route.image, '80px');
+  setPhoto(img, route.image, '100px');
   img.alt = '';
   img.width = 80;
   img.height = 56;

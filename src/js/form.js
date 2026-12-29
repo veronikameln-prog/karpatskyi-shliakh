@@ -51,7 +51,7 @@ export function validateField(name, value) {
   switch (name) {
     case 'name':
       if (!text) return 'Як до тебе звертатися?';
-      if (text.length < 2) return 'Ім\'я — щонайменше 2 літери.';
+      if (text.length < 2) return 'Ім\'я – щонайменше 2 літери.';
       if (!PATTERNS.name.test(text)) return 'Тільки літери, пробіл, апостроф або дефіс.';
       return '';
     case 'email':
@@ -66,8 +66,8 @@ export function validateField(name, value) {
     }
     case 'message':
       if (!text) return 'Напиши, з чим допомогти.';
-      if (text.length < MESSAGE.min) return `Трохи детальніше — щонайменше ${MESSAGE.min} символів.`;
-      if (text.length > MESSAGE.max) return `Занадто довго — максимум ${MESSAGE.max} символів.`;
+      if (text.length < MESSAGE.min) return `Трохи детальніше – щонайменше ${MESSAGE.min} символів.`;
+      if (text.length > MESSAGE.max) return `Занадто довго – максимум ${MESSAGE.max} символів.`;
       return '';
     case 'consent':
       return value ? '' : 'Потрібна згода на обробку повідомлення.';
@@ -178,7 +178,7 @@ if (form) {
         Object.entries(error.fields).forEach(([name, message]) => FIELDS.includes(name) && showError(name, message));
         form.querySelector('[aria-invalid="true"]')?.focus();
       }
-      if (formError) formError.textContent = error.fields ? 'Сервер знайшов помилки в полях — виправ їх, будь ласка.' : error.message;
+      if (formError) formError.textContent = error.fields ? 'Сервер знайшов помилки в полях – виправ їх, будь ласка.' : error.message;
       track('contact_form_error', { code: error.code });
       return;
     } finally {

@@ -1,7 +1,7 @@
 # Фото з Wikimedia Commons
 
 Частину світлин узято з [Wikimedia Commons](https://commons.wikimedia.org/) за вільними ліцензіями.
-Фото обрізано й стиснуто у WebP (1920 / 1400 / 900 px завширшки). Той самий перелік є на сторінці «Про нас».
+Фото обрізано й стиснуто: для кожного є копії WebP 800 / 1280 / 1920 / 2560 px, їх робить з оригіналів `scripts/make-photos.mjs`. Той самий перелік є на сторінці «Про нас».
 
 | Файл на сайті | Оригінал на Commons | Автор | Ліцензія |
 | --- | --- | --- | --- |
@@ -10,7 +10,6 @@
 | `see-sign.webp`, `hero-tips.webp` | Goverla 05.jpg | Visem | CC BY-SA 3.0 |
 | `alt-polonyna.webp` | Полонина Григорівка.jpg | Moahim | CC BY-SA 3.0 |
 | `alt-valley.webp`, `hero-regions.webp` | Панорама Чорногірського хребта зі схилів села Дземброня.jpg | Khoroshkov | CC BY-SA 4.0 |
-| `hero-routes.webp` | Панорама Чорногірського хребта туманним вечором.jpg | Khoroshkov | CC BY-SA 4.0 |
 | `hero-sunrise.webp` | Світанок на полонині Смотрич. Схили Чорногірського хребта.jpg | Khoroshkov | CC BY-SA 4.0 |
 | `route-chornohora-traverse*.webp` | Панорама Несамовитого та Туркула.jpg | Nata Mostova | CC BY-SA 4.0 |
 | `route-syvulia*.webp` | Сивуля Горгани 01.jpg | Nata Mostova | CC BY-SA 4.0 |
