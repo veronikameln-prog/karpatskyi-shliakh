@@ -417,7 +417,7 @@ export function startCamp(footer) {
   let logs = 0;
   let quiet = 0;
   let darkness = darknessAt(0, dark());
-  const show = { heat: 1, flare: 9, eager: 0, flies: 0, lantern: 1, way: 0, rest: 0, leaving: 1 };
+  const show = { heat: 1, flare: 9, eager: 0, flies: 0, lantern: 1, way: 0, rest: 0, leaving: 0 };
   const step = () => stepAfter(logs, dark());
 
   // Над кожним поліном лежить прозора кнопка: її тягнуть мишкою чи пальцем, а натиснуте чи обране з клавіатури поліно летить саме
@@ -576,7 +576,7 @@ export function startCamp(footer) {
     show.flies = near(show.flies, now >= 3 ? 1 : 0, 1.5);
     show.lantern = near(show.lantern, tent.getAttribute('aria-pressed') === 'true' ? 1 : 0, 0.15);
     const leave = now < 4;
-    show.leaving = near(show.leaving, leave ? 1 : 0, 0.25);
+    show.leaving = show.way && near(show.leaving, leave ? 1 : 0, 0.25); // з лісу виходить уже мордочкою до ватри
     show.rest = clamp(show.rest + (show.way === 1 && !leave ? dt : -dt) / 1.3, 0, 1);
     if (!leave || !show.rest) show.way = clamp(show.way + (leave ? -dt : dt) / 5, 0, 1);
   }

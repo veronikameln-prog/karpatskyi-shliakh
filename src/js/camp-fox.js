@@ -3,9 +3,9 @@
 import * as THREE from 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js';
 
 const FROM = new THREE.Vector3(8.8, 0, -2.6);
-const TO = new THREE.Vector3(2.75, 0, -0.25);
+const TO = new THREE.Vector3(3.3, 0, -0.45); // ніс не дістає до вогню
 const HEADING = Math.atan2(FROM.z - TO.z, TO.x - FROM.x); // від лісу до ватри
-const FACING = -2.15; // сидячи: між вогнем і глядачем
+const FACING = -2.4; // сидячи: між вогнем і глядачем
 const THICK = 1.06;
 const TALL = 0.78; // короткі лапки
 const { lerp, smoothstep } = THREE.MathUtils;
