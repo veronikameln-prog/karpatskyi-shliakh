@@ -329,7 +329,7 @@ function calculate({ scroll } = { scroll: false }) {
   if (scroll) keepInUrl(values);
 
   // На телефоні результат під формою — прокручуємо до нього
-  if (scroll && window.matchMedia('(max-width: 1023px)').matches) {
+  if (scroll && window.matchMedia('(max-width: 63.99em)').matches) {
     result.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   }
   return true;

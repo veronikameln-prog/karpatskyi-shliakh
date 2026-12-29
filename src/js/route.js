@@ -128,7 +128,7 @@ function render(route, data) {
       li.dataset.reveal = '';
       const fig = el('figure');
       const img = el('img', 'aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105');
-      setPhoto(img, g.src, '(min-width: 768px) 33vw, 100vw');
+      setPhoto(img, g.src, '(min-width: 48em) 33vw, 100vw');
       img.alt = g.caption;
       img.loading = 'lazy';
       img.width = 900;

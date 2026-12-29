@@ -59,7 +59,7 @@ async function startScene(section, canvas, progress, route) {
   let scene;
   try {
     const { createScene } = await import('./ascent-scene.js');
-    scene = await createScene(canvas, { small: window.matchMedia('(max-width: 767px)').matches, route });
+    scene = await createScene(canvas, { small: window.matchMedia('(max-width: 47.99em)').matches, route });
   } catch (error) {
     console.warn('3D-сцена не запустилася, лишаємо фото:', error);
     return;

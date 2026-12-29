@@ -9,7 +9,7 @@ import { estimatePerPerson } from './planner-calc.js';
 import { lang, t } from './i18n.js';
 
 // Телефон: дві колонки, тож одразу всі 12 маршрутів (6 рядків); ширший екран — по 9 (3 ряди по 3)
-const PAGE_SIZE = window.matchMedia('(max-width: 639.98px)').matches ? 12 : 9;
+const PAGE_SIZE = window.matchMedia('(max-width: 39.99em)').matches ? 12 : 9;
 const grid = document.getElementById('routes-grid');
 const status = document.getElementById('routes-status');
 const form = document.getElementById('route-filters');

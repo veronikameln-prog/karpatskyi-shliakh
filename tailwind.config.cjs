@@ -10,6 +10,8 @@ module.exports = {
   safelist: ['badge-easy', 'badge-medium', 'badge-hard'],
   darkMode: 'class',
   theme: {
+    // Межі розкладки в em: якщо в браузері вибрано великий шрифт, меню згортається раніше й не виїжджає за край
+    screens: { sm: '40em', md: '48em', lg: '64em', xl: '80em', '2xl': '96em' },
     extend: {
       colors: {
         bg: v('bg'),

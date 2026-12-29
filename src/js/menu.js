@@ -31,7 +31,7 @@ export function initMenu() {
   menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
 
   // Якщо вікно розширили до десктопа (xl — там кнопки меню вже немає) — меню закривається
-  window.matchMedia('(min-width: 1280px)').addEventListener('change', (e) => {
+  window.matchMedia('(min-width: 80em)').addEventListener('change', (e) => {
     if (e.matches) setOpen(false);
   });
 }

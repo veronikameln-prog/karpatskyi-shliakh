@@ -360,7 +360,7 @@
   bottom: 1rem;
   padding: 1rem 1.25rem;
 }
-@media (min-width: 640px) {
+@media (min-width: 40em) {
   .consent { right: auto; max-width: 24rem; }
 }
 
@@ -461,7 +461,7 @@
 }
 .chapter-body { max-width: 40rem; }
 .chapter .title-xl { font-size: clamp(min(2.5rem, 11.5vw), 5.5vw, 4.75rem); }
-@media (min-width: 1024px) {
+@media (min-width: 64em) {
   .chapter.is-right .chapter-body { margin-left: auto; }
   .chapter.is-right::before {
     background:
@@ -576,7 +576,7 @@
 }
 .relief-turn:hover { background: rgb(255 255 255 / 0.15); }
 /* Телефон: заголовок з легендою, модель і примітка — одне під одним, щоб підписи не лягали на легенду */
-@media (max-width: 767.98px) {
+@media (max-width: 47.99em) {
   .relief { display: flex; height: auto; flex-direction: column; padding-bottom: 1.5rem; }
   .relief[hidden] { display: none; }
   .relief-stage { position: relative; order: 1; height: clamp(18rem, 90vw, 26rem); }
@@ -741,7 +741,7 @@
 }
 .ascent-title {
   color: #fff;
-  font-size: clamp(3rem, min(8vw, 14vh), 6.5rem);
+  font-size: clamp(min(3rem, 15vw), min(8vw, 14vh), 6.5rem);
   line-height: 1;
 }
 .ascent-text {
@@ -755,7 +755,7 @@
 .ascent-rail { display: none; }
 .ascent :focus-visible { outline-color: #fff; }
 
-@media (min-width: 768px) {
+@media (min-width: 48em) {
   .ascent:not(.is-live) .ascent-panels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 2rem; }
   .ascent:not(.is-live) .ascent-intro { grid-column: 1 / -1; }
 }
@@ -855,7 +855,7 @@
 }
 .ascent-rail button:hover,
 .ascent-rail button[aria-current] { color: #ffd28a; }
-@media (max-width: 1023.98px) {
+@media (max-width: 63.99em) {
   .is-live .ascent-panel { justify-content: flex-end; padding-bottom: 7rem; }
   .ascent-backdrop::after { background: linear-gradient(0deg, rgb(8 24 20 / 0.88) 0%, rgb(8 24 20 / 0.55) 38%, rgb(8 24 20 / 0) 68%), linear-gradient(270deg, rgb(8 24 20 / 0.65) 0%, rgb(8 24 20 / 0) 45%); }
   .is-live .ascent-rail { top: 16%; bottom: 56%; }
@@ -869,7 +869,7 @@
 .ascent-skip { display: none; }
 .is-live .ascent-skip { display: block; margin-top: 1.5rem; }
 /* Телефон боком: місця по висоті обмаль, тож висота стоїть над назвою, а висотоміра внизу немає */
-@media (max-height: 479.98px) {
+@media (max-height: 29.99em) {
   .is-live .ascent-panel { justify-content: center; padding-block: 5.25rem 0.75rem; }
   .is-live .ascent-meter { display: none; }
   .is-live .ascent-kicker { display: block; }
@@ -879,11 +879,11 @@
   .is-live .ascent-skip { margin-top: 0.75rem; }
   .ascent-hint::before { height: 1.5rem; }
 }
-@media (max-height: 599.98px) {
+@media (max-height: 37.49em) {
   .ascent-route .ascent-hint { display: none; } /* інакше хлібні крихти ховаються під шапкою */
 }
 /* Найвужчі телефони: підписи шкали не мають місця поруч із назвою сайту */
-@media (max-width: 359.98px) {
+@media (max-width: 22.49em) {
   .ascent:has(.ascent-intro.is-active) .ascent-rail { visibility: hidden; }
 }
 
@@ -914,7 +914,7 @@
 .peak a::after { content: ''; position: absolute; inset: 0; }
 .peak-note { margin-top: 0.35rem; font-size: 0.9rem; }
 .peak-top { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.6rem; font-size: 0.85rem; font-weight: 600; color: #ffd28a; }
-@media (min-width: 768px) {
+@media (min-width: 48em) {
   .peaks { display: flex; gap: 0.75rem; }
   .peaks > li { min-width: 0; flex: 1 1 0; transition: flex-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.7s ease, transform 0.7s ease; }
   .peaks > li:hover,
@@ -922,7 +922,7 @@
   .peak { height: clamp(24rem, 62vh, 34rem); }
 }
 /* Планшет: п'ять вузьких карток поряд — довга назва (Chornohora) має вміститися */
-@media (min-width: 768px) and (max-width: 1023.98px) {
+@media (min-width: 48em) and (max-width: 63.99em) {
   .peak-body { padding-inline: 0.85rem; }
   .peak h3 { font-size: 1.1rem; }
   .ascent-panel .btn-cta,
@@ -935,7 +935,7 @@
   top: -1.375rem;
   box-shadow: 0 0 0 6px rgb(var(--bg));
 }
-@media (min-width: 768px) {
+@media (min-width: 48em) {
   .how-trail {
     position: relative;
   }
@@ -955,7 +955,7 @@
 /* ===== Горизонтальна стрічка карток на телефоні (.m-rail) =====
    До 768 px список гортається пальцем убік, наступна картка трохи визирає справа — видно, що є ще.
    Від 768 px діють звичайні класи сітки, тож планшет і десктоп не змінюються. Крапки під стрічкою — rail.js. */
-@media (max-width: 767.98px) {
+@media (max-width: 47.99em) {
   .m-rail {
     display: flex !important;
     gap: 0.875rem;
@@ -1002,7 +1002,7 @@
 }
 
 /* ===== Конструктор, «Як ми рахуємо»: на телефоні — компактні рядки (іконка ліворуч, текст праворуч) ===== */
-@media (max-width: 767.98px) {
+@media (max-width: 47.99em) {
   .cost-list > li {
     display: grid;
     grid-template-columns: 2rem 1fr;
@@ -1042,17 +1042,22 @@
 .filters-count {
   @apply grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-primary px-1 text-xs text-on-primary;
 }
-@media (max-width: 767.98px) {
+@media (max-width: 47.99em) {
   #route-filters:not(.is-open) .f-extra {
     display: none;
   }
 }
 /* Дві колонки карток до 640 px: менші відступи й шрифт */
-@media (max-width: 639.98px) {
+@media (max-width: 39.99em) {
   .rc-compact .route-tile-body { padding: 4rem 0.75rem 0.75rem; }
   .rc-compact .route-tile-title { font-size: 1.05rem; }
   .rc-compact .route-tile-stats { gap: 0.1rem 0.6rem; font-size: 0.75rem; }
   .rc-compact .badge { left: 0.5rem; top: 0.5rem; }
+}
+/* Великий шрифт на телефоні: дві колонки стають завузькими, назви обрізалися б */
+@media (max-width: 19.49em) {
+  .rc-compact { grid-template-columns: 1fr; }
+  .region-link { flex-wrap: wrap; gap: 0.25rem 1rem; }
 }
 
 /* Відгуки: безперервна стрічка, як на PrompterMind. Список повторено двічі, тож зсув на -50% замикає коло без стрибка */
