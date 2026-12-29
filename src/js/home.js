@@ -10,7 +10,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 // ---------- Регіони: 3D-карта, а де вона не потягне чи не запуститься — картки ----------
 const map = document.getElementById('regions-map');
 const cards = document.getElementById('regions-cards');
-const showMap = (on) => { map.hidden = !on; cards.hidden = on; };
+const showMap = (on) => { map.hidden = !on; cards.hidden = on; cards.classList.toggle('is-shown', !on); };
 
 /** Хребет із карток виростає, коли до нього догортали (рух — у input.css, .is-risen). */
 function raiseCards() {
@@ -42,6 +42,7 @@ if (hasFastWebGL() && !reduceMotion && !navigator.connection?.saveData) {
   // Розмите скло шапки над рухомою картою забирало третину кадрів
   new IntersectionObserver(([entry]) => document.documentElement.classList.toggle('over-map', entry.isIntersecting)).observe(map);
 } else {
+  showMap(false);
   raiseCards();
 }
 

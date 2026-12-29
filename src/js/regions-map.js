@@ -847,6 +847,37 @@ export async function startRegionsMap(section) {
     aim(i, how);
   }
   addEventListener('scroll', () => aim(stopAt()), { passive: true });
+  // Один рух коліщатка чи тачпада — один масив: далі не летимо, доки камера не долетіла й рука не зупинилася.
+  // На краях карти сторінка гортається далі як звичайно.
+  const wheel = { turned: 0, until: 0, inside: false };
+  section.addEventListener(
+    'wheel',
+    (e) => {
+      if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const box = section.getBoundingClientRect(),
+        inside = box.top <= 1 && box.bottom >= innerHeight - 1,
+        time = performance.now(),
+        paused = time - wheel.turned > 180;
+      if (inside && !wheel.inside) wheel.until = time + 500; // щойно догортали сюди: розгін лишаємо позаду
+      wheel.inside = inside;
+      wheel.turned = time;
+      if (!inside) return;
+      const next = goal + Math.sign(e.deltaY);
+      if (time < wheel.until || !paused) {
+        e.preventDefault();
+        return;
+      }
+      if (next < 0 || next > N) return;
+      e.preventDefault();
+      wheel.until = time + 1700;
+      // Першу й останню зупинку ставимо біля самого краю, щоб звідти не гортати порожнечу
+      const spot = next === 0 ? 0.02 : next === N ? N + 0.98 : next + 0.5;
+      scrollTo({ top: box.top + scrollY + (spot / (N + 1)) * travel(), behavior: 'instant' });
+    },
+    { passive: false },
+  );
+  // Пальцем так само: сторінка прилипає до кожного масиву (.map-stop у CSS)
+  for (let i = 0; i <= N; i += 1) node('i', 'map-stop', '', section).style.setProperty('--at', (i + 0.5) / (N + 1));
   let W = 1,
     H = 1; // розмір пам'ятаємо, щоб не читати розкладку в кожному кадрі
   function size() {

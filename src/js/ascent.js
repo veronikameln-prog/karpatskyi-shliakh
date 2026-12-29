@@ -75,7 +75,9 @@ async function startScene(section, canvas, progress, route) {
   let scene;
   try {
     const { createScene } = await import('./ascent-scene.js');
-    scene = await createScene(canvas, { small: window.matchMedia('(max-width: 47.99em)').matches, route });
+    const small = window.matchMedia('(max-width: 47.99em)').matches;
+    const weak = navigator.hardwareConcurrency < 4 || navigator.deviceMemory < 4;
+    scene = await createScene(canvas, { small, light: small || weak, route });
   } catch (error) {
     console.warn('3D-сцена не запустилася, лишаємо фото:', error);
     return;
@@ -89,37 +91,53 @@ async function startScene(section, canvas, progress, route) {
 
   // Читати розмітку в кожному кадрі дорого, тому місце прокрутки запам'ятовуємо
   let goal = progress();
-  const update = () => { goal = progress(); };
+  let moved = 0; // коли востаннє гортали
+  const update = () => { goal = progress(); moved = performance.now(); };
   window.addEventListener('scroll', update, { passive: true });
   window.addEventListener('resize', update);
   let eased = goal;
   let frame = 0;
   let last = 0;
+  let seen = 0;
   let lost = canvas.getContext('webgl2')?.isContextLost() ?? false; // відеокарта забрала сцену (сон комп'ютера, брак пам'яті): до повернення стоїть фото
   let pace = 1 / 60; // згладжений час кадру
   let settled = 0; // коли востаннє міняли чіткість або сцена знову з'явилася на екрані
   function draw(now) {
     frame = requestAnimationFrame(draw);
     if (lost) return;
-    const step = Math.min(0.1, (now - last) / 1000);
-    pace += (step - pace) * 0.05;
+    pace += (Math.min(0.1, (now - seen) / 1000) - pace) * 0.05;
+    seen = now;
     if (pace > 1 / 45 && now - settled > 700) {
-      scene.lighten();
-      settled = now;
+      const hard = pace > 1 / 30;
+      const lighter = scene.lighten(hard);
+      // Навіть найлегша сцена йде ривками: краще рівне гортання з фото, ніж 3D, що гальмує весь ноутбук
+      if (!lighter && pace > 1 / 18 && now - settled > 3000) return giveUp();
+      if (lighter) settled = now;
     }
+    // Ніхто не гортає — хмари й прапор пливуть повільно, тож половини кадрів досить, а ноутбук не гріється
+    if (now - moved > 1500 && Math.abs(goal - eased) < 0.001 && now - last < 30) return;
+    const step = Math.min(0.1, (now - last) / 1000);
     last = now;
     eased += (goal - eased) * (1 - Math.exp(-step * 4.5)); // камера плавно наздоганяє прокрутку
     scene.render(climbAt(eased), Math.min(1, eased / 0.1), now / 1000);
     section.classList.add('has-scene');
   }
   // Поза екраном сцена не малюється — батарея й процесор відпочивають
-  new IntersectionObserver(([entry]) => {
+  const onScreen = new IntersectionObserver(([entry]) => {
     cancelAnimationFrame(frame);
     if (!entry.isIntersecting) return;
     last = performance.now();
+    seen = last;
     settled = last;
+    pace = 1 / 60;
     frame = requestAnimationFrame(draw);
-  }).observe(section);
+  });
+  onScreen.observe(section);
+  function giveUp() {
+    cancelAnimationFrame(frame);
+    onScreen.disconnect();
+    section.classList.remove('has-scene');
+  }
   canvas.addEventListener('webglcontextlost', () => {
     lost = true;
     section.classList.remove('has-scene');

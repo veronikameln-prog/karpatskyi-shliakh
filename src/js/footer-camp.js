@@ -546,10 +546,10 @@ export async function startCamp(footer) {
   }
   const spot = new THREE.Vector3();
 
-  // Підказка: поліно саме піднімається й тягнеться до вогню, а кільце-дотик показує, що його можна взяти.
+  // Підказка: поліно саме піднімається й тягнеться до вогню, а намальована рука-курсор несе його.
   // Зникає, щойно людина спробувала сама
   const lured = pieces[1];
-  const [trail, touch] = hintArt.children;
+  const touch = hintArt.firstElementChild;
   let hint = 0;
   let lure = 0;
   /** Точка дуги від поліна (0) до вогню (1). */
@@ -563,9 +563,8 @@ export async function startCamp(footer) {
     hint = busy ? -1.5 : (hint + dt) % 5.5;
     lure = hint > 2.6 ? 0 : 0.72 * smoothstep(hint, 0.8, 2.2);
     hintArt.style.opacity = smoothstep(hint, 0, 0.4) * (1 - smoothstep(hint, 2.3, 2.6));
-    trail.setAttribute('points', Array.from({ length: 25 }, (_, i) => camp.locate(onArc(i / 24, spot)).map((v) => v.toFixed(1)).join()).join(' '));
     const [x, y] = camp.locate(lured.mesh.position);
-    touch.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(1.35 - 0.35 * smoothstep(hint, 0.4, 0.8)).toFixed(3)})`);
+    touch.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(2.1 - 0.3 * smoothstep(hint, 0.4, 0.8)).toFixed(3)}) translate(-10.75 -3)`);
   }
 
   tent.addEventListener('click', () => tent.setAttribute('aria-pressed', String(tent.getAttribute('aria-pressed') !== 'true')));

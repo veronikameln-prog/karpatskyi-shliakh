@@ -735,7 +735,6 @@
   "Петрос": "Petros",
   "Туркул": "Turkuł",
   "Ґимба": "Gymba",
-  "Дані 3D-карт:": "Dane map 3D:",
   "Вказівник": "Drogowskaz",
   "Карта місцевості": "Mapa okolicy",
   "Притулок": "Schronisko",
@@ -933,5 +932,9 @@
   "Пишемо поради для першого походу: що взяти, як одягнутися й коли повертати назад.": "Piszemy porady na pierwszą wyprawę: co zabrać, jak się ubrać i kiedy zawrócić.",
   "Скоро розкажемо, хто робить «Карпатський шлях» і навіщо.": "Wkrótce opowiemy, kto tworzy Karpacki Szlak i po co.",
   "Особистий кабінет": "Twoje konto",
-  "Готуємо місце, де зберігатимуться твої походи.": "Przygotowujemy miejsce na twoje wyprawy."
+  "Готуємо місце, де зберігатимуться твої походи.": "Przygotowujemy miejsce na twoje wyprawy.",
+  "Звідки дані 3D-карт": "Skąd pochodzą dane map 3D",
+  "Стежки й назви –": "Szlaki i nazwy –",
+  ", висоти –": ", wysokości –",
+  ", ліси й луки –": ", lasy i łąki –"
 }

@@ -271,7 +271,7 @@ const soonStub = ([title, text]) => `<section class="cta-band page-soon soon-onl
 
 for (const page of pages) {
   const { file, meta } = page;
-  const body = SOON[file] ? page.body.replace(/<main\b([^>]*)>/, (_, attrs) => `<main${attrs} data-soon>\n  ${soonStub(SOON[file])}`) : page.body;
+  const body = SOON[file] ? page.body.replace(/<main\b([^>]*)>/, '<main$1 data-soon>').replace('</main>', () => `  ${soonStub(SOON[file])}\n</main>`) : page.body;
   const libs = (meta.libs || '').split(',').map((s) => s.trim()).filter(Boolean);
   for (const lib of libs) if (!CDN[lib]) throw new Error(`${file}: невідома бібліотека ${lib}`);
 

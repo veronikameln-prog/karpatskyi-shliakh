@@ -671,18 +671,19 @@ function sky() {
 }
 
 /** Створює сцену. render(climb, intro, time): climb — частка підйому, intro — 0…1, наближення від загального плану до стежки. */
-export async function createScene(canvas, { small, route }) {
+/** small — телефон, light — слабкий комп'ютер: менше дерев, хмар і сніжинок, рідша сітка рельєфу. */
+export async function createScene(canvas, { small, light = small, route }) {
   const place = async () => {
     const res = await fetch(`data/relief/land-${route || 'home'}.json`);
     if (!res.ok) throw new Error(`land: HTTP ${res.status}`);
     return res.json();
   };
   // Без карти місцевості сцена теж працює: ліс тоді росте просто до верхньої межі
-  const [home, around] = await Promise.all([loadGround(route ? `climb-${route}` : 'home', small ? 361 : 451), place().catch(() => null), ready]);
+  const [home, around] = await Promise.all([loadGround(route ? `climb-${route}` : 'home', light ? 361 : 451), place().catch(() => null), ready]);
   land = around;
   await breathe();
   const stops = home.stops || [{ at: 1, kind: 'peak' }];
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !light, powerPreference: 'high-performance' });
   renderer.debug.checkShaderErrors = false; // перевірка змушує чекати на відеокарту
   const FINEST = Math.min(window.devicePixelRatio, 1.5);
   let ratio = FINEST;
@@ -804,7 +805,7 @@ export async function createScene(canvas, { small, route }) {
 
   await breathe();
   const nearTrees = Math.min(14000, Math.max(5000, length * 22));
-  const share = small ? 0.36 : 1;
+  const share = light ? 0.36 : 1;
   scene.add(...forest(Math.round(nearTrees * share), Math.round(15000 * share), samples, clear, home.beech));
   await breathe();
   const { material: waterMaterial, surfaces } = water();
@@ -842,7 +843,7 @@ export async function createScene(canvas, { small, route }) {
   if (cloth.length) scene.add(...cloth);
 
   const puff = softDot([[0, 0.55], [0.45, 0.28], [1, 0]]);
-  const clouds = Array.from({ length: small ? 16 : 38 }, () => {
+  const clouds = Array.from({ length: light ? 16 : 38 }, () => {
     const cloud = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, transparent: true, opacity: 0.55, depthWrite: false, fog: false }));
     const width = 50 + random() * 60;
     cloud.scale.set(width, width * 0.3, 1);
@@ -865,11 +866,11 @@ export async function createScene(canvas, { small, route }) {
     const r = Math.sqrt(1 - y * y);
     return [Math.cos(a) * r * 650, y * 650, Math.sin(a) * r * 650];
   }, new THREE.PointsMaterial({ color: '#dfe9ff', size: 1.7, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false }));
-  const motes = dots(small ? 160 : 420, () => [(random() - 0.5) * 70, (random() - 0.5) * 44, (random() - 0.5) * 70],
+  const motes = dots(light ? 160 : 420, () => [(random() - 0.5) * 70, (random() - 0.5) * 44, (random() - 0.5) * 70],
     new THREE.PointsMaterial({ map: glow, color: '#ffffff', size: 0.34, transparent: true, opacity: 0.6, depthWrite: false, fog: false }));
 
   // Негода біля вершини Говерли: сніжинки в кубі довкола камери, що повертаються згори, коли впадуть
-  const FLAKES = small ? 800 : 2200;
+  const FLAKES = light ? 800 : 2200;
   const ROOM = 26;
   const flakes = route ? null : dots(FLAKES, () => [random() * ROOM, random() * ROOM, random() * ROOM],
     new THREE.PointsMaterial({ map: softDot([[0, 1], [0.55, 0.9], [1, 0]]), color: '#ffffff', size: 0.15, transparent: true, opacity: 0, depthWrite: false, fog: false }));
@@ -1051,12 +1052,15 @@ export async function createScene(canvas, { small, route }) {
     walked.geometry.setAttribute('color', new THREE.BufferAttribute(paint, 3));
   }
 
-  /** Відеокарта не встигає — трохи менше пікселів. Кроки дрібні, тож ока не чіпляють. */
-  const lighten = () => {
-    if (ratio <= FINEST * 0.88) return;
-    ratio = Math.max(FINEST * 0.88, ratio - FINEST * 0.04);
+  /** Відеокарта не встигає — трохи менше пікселів. Кроки дрібні, тож ока не чіпляють; hard — для зовсім слабкої, далі й швидше.
+      Повертає false, коли полегшувати вже нікуди. */
+  const lighten = (hard) => {
+    const least = FINEST * (hard ? 0.6 : 0.88);
+    if (ratio <= least) return false;
+    ratio = Math.max(least, ratio - FINEST * (hard ? 0.1 : 0.04));
     renderer.setPixelRatio(ratio);
     resize();
+    return true;
   };
   setNight(false);
   // Прапорці й шейдери готові до першого показу — перше гортання без затримки

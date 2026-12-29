@@ -177,15 +177,6 @@
   </header>
 
 <main id="main" data-soon>
-  <section class="cta-band page-soon soon-only">
-    <img src="assets/img/photos/hero-sunrise.webp" srcset="assets/img/photos/hero-sunrise-800.webp 800w, assets/img/photos/hero-sunrise-1280.webp 1280w, assets/img/photos/hero-sunrise-1920.webp 1920w, assets/img/photos/hero-sunrise-2560.webp 2560w" sizes="(max-aspect-ratio: 1) 150vw, 100vw" alt="" width="1920" height="1280" class="cta-photo">
-    <div class="container-site relative py-16 text-center">
-      <span class="cta-pill">Скоро на сайті</span>
-      <h1 class="mt-6 text-4xl !text-white md:text-6xl">Регіони</h1>
-      <p class="mx-auto mt-4 max-w-xl text-lg text-white/85">Готуємо розповідь про п'ять масивів Карпат. Їхню 3D-карту вже можна роздивитися на головній.</p>
-      <a href="index.html" class="btn-outline-light mt-8">На головну</a>
-    </div>
-  </section>
   <section class="page-hero" aria-labelledby="page-title">
     <img src="assets/img/photos/hero-regions.webp" srcset="assets/img/photos/hero-regions-800.webp 800w, assets/img/photos/hero-regions-1280.webp 1280w, assets/img/photos/hero-regions-1920.webp 1920w, assets/img/photos/hero-regions-2560.webp 2560w" sizes="(max-aspect-ratio: 1) 150vw, 100vw" alt="" width="1920" height="989" fetchpriority="high" class="page-hero-photo object-[50%_40%]">
     <div class="container-site pb-16 pt-12 md:pb-20 md:pt-16">
@@ -221,6 +212,15 @@
   <div id="regions-list" class="mt-12" aria-busy="true">
     <p class="container-site pb-16 text-muted" role="status">Завантажуємо регіони…</p>
   </div>
+  <section class="cta-band page-soon soon-only">
+    <img src="assets/img/photos/hero-sunrise.webp" srcset="assets/img/photos/hero-sunrise-800.webp 800w, assets/img/photos/hero-sunrise-1280.webp 1280w, assets/img/photos/hero-sunrise-1920.webp 1920w, assets/img/photos/hero-sunrise-2560.webp 2560w" sizes="(max-aspect-ratio: 1) 150vw, 100vw" alt="" width="1920" height="1280" class="cta-photo">
+    <div class="container-site relative py-16 text-center">
+      <span class="cta-pill">Скоро на сайті</span>
+      <h1 class="mt-6 text-4xl !text-white md:text-6xl">Регіони</h1>
+      <p class="mx-auto mt-4 max-w-xl text-lg text-white/85">Готуємо розповідь про п'ять масивів Карпат. Їхню 3D-карту вже можна роздивитися на головній.</p>
+      <a href="index.html" class="btn-outline-light mt-8">На головну</a>
+    </div>
+  </section>
 </main>
 
   <!-- Футер: меню на тлі неба, а під ним — 3D-табір (footer-camp.js). Без відеокарти чи з «менше руху» лишається нерухомий кадр -->
@@ -247,7 +247,6 @@
       </div>
       <div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-sm text-heading sm:flex-row sm:justify-between">
         <p>© <span data-year>2026</span> Карпатський шлях. Всі права захищено.</p>
-        <p>Дані 3D-карт: <a class="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a class="underline underline-offset-2" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>, <a class="underline underline-offset-2" href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover</a></p>
         <p>Навчальний проєкт</p>
       </div>
     </div>
@@ -256,7 +255,7 @@
       <img class="hidden dark:block" src="assets/img/posters/camp-night.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
       <canvas aria-hidden="true"></canvas>
       <button type="button" class="camp-tent" data-camp-tent aria-pressed="true" aria-label="Ліхтар у наметі"></button>
-      <svg class="camp-hint" aria-hidden="true"><polyline/><circle r="17"/></svg>
+      <svg class="camp-hint" aria-hidden="true"><path d="M9 11V4.5a1.75 1.75 0 0 1 3.5 0V10a1.6 1.6 0 0 1 3.2.4 1.6 1.6 0 0 1 3.1.7 1.5 1.5 0 0 1 2.7 1V16c0 3.6-2.4 6-6 6h-1.6c-2 0-3.3-.8-4.3-2.3L5.7 15a1.6 1.6 0 0 1 2.6-1.9L9 14ZM12.5 10v3m3.2-2.6V13m3.1-1.9v2.2"/></svg>
     </div>
   </footer>
 
