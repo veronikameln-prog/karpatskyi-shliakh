@@ -83,18 +83,17 @@ function parsePage(source) {
 
 const escapeAttr = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
 
-// Телефону — легка копія фото (-sm, 720 px), великому екрану — повна. Додається до кожного <img> з assets/img/photos,
-// якщо мала копія існує і srcset ще не задано вручну.
+// Фото беруть копію під розмір екрана (800–2560 px, scripts/make-photos.mjs). Додається до кожного <img> з assets/img/photos,
+// якщо копії існують і srcset ще не задано вручну.
 function withSrcset(html) {
-  return html.replace(/<img\b([^>]*?)\ssrc="(assets\/img\/photos\/([^"]+?)(\.(?:jpe?g|webp)))"([^>]*)>/g, (tag, before, src, name, ext, after) => {
+  return html.replace(/<img\b([^>]*?)\ssrc="(assets\/img\/photos\/([^"]+?)\.(?:jpe?g|webp))"([^>]*)>/g, (tag, before, src, name, after) => {
     if (/\ssrcset=/.test(tag)) return tag;
-    const small = `assets/img/photos/${name}-sm${ext}`;
-    const medium = `assets/img/photos/${name}-md${ext}`;
-    if (!existsSync(join(root, small))) return tag;
-    // -md (1080 px) — для телефонів зі щільним екраном, щоб не тягнути повне фото 1600 px
-    const mid = existsSync(join(root, medium)) ? `, ${medium} 1080w` : '';
-    const sizes = /\ssizes=/.test(tag) ? '' : ' sizes="100vw"';
-    return `<img${before} src="${src}" srcset="${small} 720w${mid}, ${src} 1600w"${sizes}${after}>`;
+    const copy = (width) => `assets/img/photos/${name}-${width}.webp`;
+    if (!existsSync(join(root, copy(800)))) return tag;
+    const srcset = [800, 1280, 1920, 2560].map((width) => `${copy(width)} ${width}w`).join(', ');
+    // На високому екрані фото ширше за рамку (object-fit: cover), тому просимо більшу копію
+    const sizes = /\ssizes=/.test(tag) ? '' : ' sizes="(max-aspect-ratio: 1) 150vw, 100vw"';
+    return `<img${before} src="${src}" srcset="${srcset}"${sizes}${after}>`;
   });
 }
 
