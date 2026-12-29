@@ -200,3 +200,21 @@ test('рельєф на телефоні: легенда маркування н
   expect(legend.y + legend.height).toBeLessThanOrEqual(stage.y);
   expect(stage.y + stage.height).toBeLessThanOrEqual(foot.y + 1);
 });
+
+test('«Обери свою гору»: назва міняє фото й веде на маршрут', async ({ page }) => {
+  await page.goto('index.html');
+  const synevyr = page.getByRole('link', { name: /Синевирське озеро/ }).first();
+  await synevyr.scrollIntoViewIfNeeded();
+  await synevyr.focus();
+  await expect(page.locator('#popular-photos .is-active img')).toHaveAttribute('src', /synevyr/);
+  await synevyr.click();
+  await expect(page).toHaveURL(/route-synevyr/);
+});
+
+test('«Як мине похід»: години на картках, триденний маршрут поділено на дні', async ({ page }) => {
+  await page.goto('route-hoverla.html');
+  await expect(page.locator('.day-stop time').first()).toHaveText('08:00');
+  await expect(page.locator('.day-stop', { hasText: 'Говерла' })).toBeVisible();
+  await page.goto('route-chornohora-traverse.html');
+  await expect(page.getByRole('heading', { name: /^День \d$/ })).toHaveCount(3);
+});

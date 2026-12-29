@@ -46,7 +46,10 @@ script: home.js
           </p>
         </li>
       </ol>
-      <p class="ascent-meter" aria-hidden="true"><span data-ascent-height>1263</span><small>м</small></p>
+      <p class="ascent-meter" aria-hidden="true">
+        <span data-ascent-height>1263</span><small>м</small>
+        <span class="ascent-note"><span>+<b data-ascent-gain>0</b> м від старту</span><span data-ascent-weather>тихо, пахне смерекою</span></span>
+      </p>
       <nav class="ascent-rail" aria-label="Від Заросляка до вершини">
         <button type="button" data-ascent-go="4">Вершина</button>
         <button type="button" data-ascent-go="3">Полонина</button>
@@ -163,19 +166,17 @@ script: home.js
     </div>
   </section>
 
-  <!-- ===== Популярні маршрути (з data.json) ===== -->
-  <section class="section pt-4" aria-labelledby="popular-title">
+  <!-- ===== Обери свою гору: великі назви найпопулярніших маршрутів (з data.json), активна міняє фото (home.js) ===== -->
+  <section class="choose" aria-labelledby="popular-title">
     <div class="container-site">
       <div class="flex flex-wrap items-end justify-between gap-4">
-        <h2 id="popular-title" class="section-title flex-1">Популярні маршрути</h2>
-        <a href="routes.html" class="inline-block py-1 text-sm font-semibold text-accent underline-offset-4 hover:underline">Усі маршрути →</a>
+        <h2 id="popular-title" class="text-3xl !text-white md:text-4xl">Обери свою гору</h2>
+        <a href="routes.html" class="inline-block py-1 text-sm font-semibold text-white underline-offset-4 hover:underline">Усі маршрути →</a>
       </div>
-      <p id="popular-status" class="sr-only" role="status"></p>
-      <ul id="popular-routes" class="m-rail mt-6 grid gap-6 md:mt-8 md:grid-cols-3" aria-busy="true">
-        <li class="card aspect-[4/5] animate-pulse bg-surface-2"></li>
-        <li class="card aspect-[4/5] animate-pulse bg-surface-2"></li>
-        <li class="card aspect-[4/5] animate-pulse bg-surface-2"></li>
-      </ul>
+      <div class="choose-stage">
+        <div id="popular-photos" class="choose-photos" aria-hidden="true"></div>
+        <ul id="popular-routes" class="choose-names" aria-busy="true"></ul>
+      </div>
     </div>
   </section>
 

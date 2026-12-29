@@ -303,6 +303,34 @@
       </div>
     </section>
 
+    <!-- Як мине похід: години рахує збірка (scripts/day-plan.mjs) -->
+    <section class="section pt-0" aria-labelledby="day-title">
+      <div class="container-site">
+        <h2 id="day-title" class="section-title">Як мине похід</h2>
+        <p class="mt-4 max-w-2xl text-lg">Години орієнтовні: спокійний крок із перепочинками, вихід о 08:00. Негода, сніг і втома все змінюють, тож май запас до темряви.</p>
+        <ol class="day-row m-rail">
+          <li class="day-stop" style="--i:0">
+            <img src="assets/img/photos/region-beskydy.jpg" srcset="assets/img/photos/region-beskydy-800.webp 800w, assets/img/photos/region-beskydy-1280.webp 1280w, assets/img/photos/region-beskydy-1920.webp 1920w, assets/img/photos/region-beskydy-2560.webp 2560w" alt="" width="800" height="1000" loading="lazy" decoding="async" sizes="(min-width: 48em) 34rem, 120vw">
+            <time datetime="08:00">08:00</time>
+            <p class="day-place">Сколе</p>
+            <p class="day-height">439 м</p>
+          </li>
+          <li class="day-stop" style="--i:1">
+            <img src="assets/img/photos/route-kamianka.webp" srcset="assets/img/photos/route-kamianka-800.webp 800w, assets/img/photos/route-kamianka-1280.webp 1280w, assets/img/photos/route-kamianka-1920.webp 1920w, assets/img/photos/route-kamianka-2560.webp 2560w" alt="" width="800" height="1000" loading="lazy" decoding="async" sizes="(min-width: 48em) 34rem, 120vw">
+            <time datetime="10:45">10:45</time>
+            <p class="day-place">Водоспад Кам'янка</p>
+            <p class="day-height">550 м</p>
+          </li>
+          <li class="day-stop" style="--i:2">
+            <img src="assets/img/photos/alt-forest.webp" srcset="assets/img/photos/alt-forest-800.webp 800w, assets/img/photos/alt-forest-1280.webp 1280w, assets/img/photos/alt-forest-1920.webp 1920w, assets/img/photos/alt-forest-2560.webp 2560w" alt="" width="800" height="1000" loading="lazy" decoding="async" sizes="(min-width: 48em) 34rem, 120vw">
+            <time datetime="14:00">14:00</time>
+            <p class="day-place">Сколе</p>
+            <p class="day-height">439 м</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
     <!-- Поради -->
     <section class="section pt-0" aria-labelledby="tips-title">
       <div class="container-site">
@@ -439,6 +467,7 @@
       <img class="dark:hidden" src="assets/img/posters/footer-day.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
       <img class="hidden dark:block" src="assets/img/posters/footer-night.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
       <canvas></canvas>
+      <p class="footer-name"><span>Карпатський</span> <span>шлях</span></p>
     </div>
   </footer>
 

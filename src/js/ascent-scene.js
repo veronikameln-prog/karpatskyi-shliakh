@@ -835,6 +835,26 @@ export async function createScene(canvas, { small, route }) {
   const motes = dots(small ? 160 : 420, () => [(random() - 0.5) * 70, (random() - 0.5) * 44, (random() - 0.5) * 70],
     new THREE.PointsMaterial({ map: glow, color: '#ffffff', size: 0.34, transparent: true, opacity: 0.6, depthWrite: false, fog: false }));
 
+  // Негода біля вершини Говерли: сніжинки в кубі довкола камери, що повертаються згори, коли впадуть
+  const FLAKES = small ? 800 : 2200;
+  const ROOM = 26;
+  const flakes = route ? null : dots(FLAKES, () => [random() * ROOM, random() * ROOM, random() * ROOM],
+    new THREE.PointsMaterial({ map: softDot([[0, 1], [0.55, 0.9], [1, 0]]), color: '#ffffff', size: 0.15, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+  const flakesFrom = flakes && flakes.geometry.attributes.position.array.slice();
+  const wrap = (value) => ((value % ROOM) + ROOM) % ROOM - ROOM / 2;
+  function snow(storm, time) {
+    flakes.visible = storm > 0.01;
+    if (!flakes.visible) return;
+    flakes.material.opacity = storm * 0.9;
+    const { x, y, z } = camera.position;
+    const points = flakes.geometry.attributes.position;
+    for (let i = 0; i < FLAKES; i += 1) {
+      const drift = Math.sin(time * 0.8 + i) * 0.7;
+      points.setXYZ(i, x + wrap(flakesFrom[i * 3] + time * 2.6 + drift - x), y + wrap(flakesFrom[i * 3 + 1] - time * (2.2 + (i % 5) * 0.35) - y), z + wrap(flakesFrom[i * 3 + 2] + drift - z));
+    }
+    points.needsUpdate = true;
+  }
+
   const dome = sky();
   scene.add(dome);
   const hemisphere = new THREE.HemisphereLight();
@@ -939,6 +959,14 @@ export async function createScene(canvas, { small, route }) {
     scene.fog.color.lerpColors(colors.low[0], colors.low[1], climb);
     scene.fog.near = lerp(70, 130, climb) + (1 - k) * 90;
     scene.fog.far = lerp(620, 920, climb) + (1 - k) * 100;
+    if (flakes) {
+      // Туман густішає перед вершиною й розходиться на ній, щоб відкрити краєвид
+      const storm = smooth(0.66, 0.8, climb);
+      const veil = storm * (1 - smooth(0.9, 0.99, climb));
+      scene.fog.near = lerp(scene.fog.near, 2, veil);
+      scene.fog.far = lerp(scene.fog.far, 62, veil);
+      snow(storm * lerp(0.45, 1, veil), time);
+    }
     dome.material.uniforms.low.value.copy(scene.fog.color);
     dome.material.uniforms.top.value.lerpColors(colors.top[0], colors.top[1], climb);
     dome.position.copy(camera.position);

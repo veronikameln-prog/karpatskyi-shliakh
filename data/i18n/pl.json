@@ -858,5 +858,15 @@
   "План не знайдено.": "Nie znaleziono planu.",
   "Неправильний запит.": "Nieprawidłowe żądanie.",
   "Запит завеликий.": "Żądanie jest zbyt duże.",
-  "Невідомий регіон": "Nieznany region"
+  "Невідомий регіон": "Nieznany region",
+  "Обери свою гору": "Wybierz swoją górę",
+  "м від старту": "m ponad startem",
+  "тихо, пахне смерекою": "cicho, pachnie świerkiem",
+  "відкрито й вітряно": "otwarta przestrzeń i wiatr",
+  "туман і сніг": "mgła i śnieg",
+  "вітер розганяє туман": "wiatr rozwiewa mgłę",
+  "Як мине похід": "Jak minie wyprawa",
+  "День {0}": "Dzień {0}",
+  "Вирушаємо далі": "Ruszamy dalej",
+  "Години орієнтовні: спокійний крок із перепочинками, вихід о 08:00. Негода, сніг і втома все змінюють, тож май запас до темряви.": "Godziny są orientacyjne: spokojne tempo z odpoczynkami, wyjście o 08:00. Niepogoda, śnieg i zmęczenie wszystko zmieniają, więc zostaw zapas przed zmrokiem."
 }

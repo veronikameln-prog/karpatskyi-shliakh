@@ -309,6 +309,54 @@
       </div>
     </section>
 
+    <!-- Як мине похід: години рахує збірка (scripts/day-plan.mjs) -->
+    <section class="section pt-0" aria-labelledby="day-title">
+      <div class="container-site">
+        <h2 id="day-title" class="section-title">Як мине похід</h2>
+        <p class="mt-4 max-w-2xl text-lg">Години орієнтовні: спокійний крок із перепочинками, вихід о 08:00. Негода, сніг і втома все змінюють, тож май запас до темряви.</p>
+        <h3 class="day-name">День 1</h3>
+        <ol class="day-row m-rail">
+          <li class="day-stop" style="--i:0">
+            <img src="assets/img/photos/region-borzhava.jpg" srcset="assets/img/photos/region-borzhava-800.webp 800w, assets/img/photos/region-borzhava-1280.webp 1280w, assets/img/photos/region-borzhava-1920.webp 1920w, assets/img/photos/region-borzhava-2560.webp 2560w" alt="" width="800" height="1000" loading="lazy" decoding="async" sizes="(min-width: 48em) 34rem, 120vw">
+            <time datetime="08:00">08:00</time>
+            <p class="day-place">Пилипець</p>
+            <p class="day-height">613 м</p>
+          </li>
+          <li class="day-stop" style="--i:1">
+            <img src="assets/img/photos/see-meadow.webp" srcset="assets/img/photos/see-meadow-800.webp 800w, assets/img/photos/see-meadow-1280.webp 1280w, assets/img/photos/see-meadow-1920.webp 1920w, assets/img/photos/see-meadow-2560.webp 2560w" alt="" width="800" height="1000" loading="lazy" decoding="async" sizes="(min-width: 48em) 34rem, 120vw">
+            <time datetime="11:30">11:30</time>
+            <p class="day-place">Полонина</p>
+            <p class="day-height">1150 м</p>
+          </li>
+          <li class="day-stop" style="--i:2">
+            <img src="assets/img/photos/how-camp.jpg" srcset="assets/img/photos/how-camp-800.webp 800w, assets/img/photos/how-camp-1280.webp 1280w, assets/img/photos/how-camp-1920.webp 1920w, assets/img/photos/how-camp-2560.webp 2560w" alt="" width="800" height="1000" loading="lazy" decoding="async" sizes="(min-width: 48em) 34rem, 120vw">
+            <time datetime="15:15">15:15</time>
+            <p class="day-place">Ночівля</p>
+          </li>
+        </ol>
+        <h3 class="day-name">День 2</h3>
+        <ol class="day-row m-rail">
+          <li class="day-stop" style="--i:0">
+            <img src="assets/img/photos/hero-sunrise.webp" srcset="assets/img/photos/hero-sunrise-800.webp 800w, assets/img/photos/hero-sunrise-1280.webp 1280w, assets/img/photos/hero-sunrise-1920.webp 1920w, assets/img/photos/hero-sunrise-2560.webp 2560w" alt="" width="800" height="1000" loading="lazy" decoding="async" sizes="(min-width: 48em) 34rem, 120vw">
+            <time datetime="08:00">08:00</time>
+            <p class="day-place">Вирушаємо далі</p>
+          </li>
+          <li class="day-stop" style="--i:1">
+            <img src="assets/img/photos/route-stii.webp" srcset="assets/img/photos/route-stii-800.webp 800w, assets/img/photos/route-stii-1280.webp 1280w, assets/img/photos/route-stii-1920.webp 1920w, assets/img/photos/route-stii-2560.webp 2560w" alt="" width="800" height="1000" loading="lazy" decoding="async" sizes="(min-width: 48em) 34rem, 120vw">
+            <time datetime="08:30">08:30</time>
+            <p class="day-place">Стій</p>
+            <p class="day-height">1681 м</p>
+          </li>
+          <li class="day-stop" style="--i:2">
+            <img src="assets/img/photos/alt-forest.webp" srcset="assets/img/photos/alt-forest-800.webp 800w, assets/img/photos/alt-forest-1280.webp 1280w, assets/img/photos/alt-forest-1920.webp 1920w, assets/img/photos/alt-forest-2560.webp 2560w" alt="" width="800" height="1000" loading="lazy" decoding="async" sizes="(min-width: 48em) 34rem, 120vw">
+            <time datetime="15:15">15:15</time>
+            <p class="day-place">Пилипець</p>
+            <p class="day-height">613 м</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
     <!-- Поради -->
     <section class="section pt-0" aria-labelledby="tips-title">
       <div class="container-site">
@@ -445,6 +493,7 @@
       <img class="dark:hidden" src="assets/img/posters/footer-day.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
       <img class="hidden dark:block" src="assets/img/posters/footer-night.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
       <canvas></canvas>
+      <p class="footer-name"><span>Карпатський</span> <span>шлях</span></p>
     </div>
   </footer>
 

@@ -309,6 +309,40 @@
       </div>
     </section>
 
+    <!-- Як мине похід: години рахує збірка (scripts/day-plan.mjs) -->
+    <section class="section pt-0" aria-labelledby="day-title">
+      <div class="container-site">
+        <h2 id="day-title" class="section-title">Як мине похід</h2>
+        <p class="mt-4 max-w-2xl text-lg">Години орієнтовні: спокійний крок із перепочинками, вихід о 08:00. Негода, сніг і втома все змінюють, тож май запас до темряви.</p>
+        <ol class="day-row m-rail">
+          <li class="day-stop" style="--i:0">
+            <img src="assets/img/photos/see-sign.webp" srcset="assets/img/photos/see-sign-800.webp 800w, assets/img/photos/see-sign-1280.webp 1280w, assets/img/photos/see-sign-1920.webp 1920w, assets/img/photos/see-sign-2560.webp 2560w" alt="" width="800" height="1000" loading="lazy" decoding="async" sizes="(min-width: 48em) 34rem, 120vw">
+            <time datetime="08:00">08:00</time>
+            <p class="day-place">Заросляк</p>
+            <p class="day-height">1257 м</p>
+          </li>
+          <li class="day-stop" style="--i:1">
+            <img src="assets/img/photos/see-meadow.webp" srcset="assets/img/photos/see-meadow-800.webp 800w, assets/img/photos/see-meadow-1280.webp 1280w, assets/img/photos/see-meadow-1920.webp 1920w, assets/img/photos/see-meadow-2560.webp 2560w" alt="" width="800" height="1000" loading="lazy" decoding="async" sizes="(min-width: 48em) 34rem, 120vw">
+            <time datetime="09:15">09:15</time>
+            <p class="day-place">Полонина</p>
+            <p class="day-height">1500 м</p>
+          </li>
+          <li class="day-stop" style="--i:2">
+            <img src="assets/img/photos/see-summit.webp" srcset="assets/img/photos/see-summit-800.webp 800w, assets/img/photos/see-summit-1280.webp 1280w, assets/img/photos/see-summit-1920.webp 1920w, assets/img/photos/see-summit-2560.webp 2560w" alt="" width="800" height="1000" loading="lazy" decoding="async" sizes="(min-width: 48em) 34rem, 120vw">
+            <time datetime="11:45">11:45</time>
+            <p class="day-place">Говерла</p>
+            <p class="day-height">2061 м</p>
+          </li>
+          <li class="day-stop" style="--i:3">
+            <img src="assets/img/photos/alt-forest.webp" srcset="assets/img/photos/alt-forest-800.webp 800w, assets/img/photos/alt-forest-1280.webp 1280w, assets/img/photos/alt-forest-1920.webp 1920w, assets/img/photos/alt-forest-2560.webp 2560w" alt="" width="800" height="1000" loading="lazy" decoding="async" sizes="(min-width: 48em) 34rem, 120vw">
+            <time datetime="14:45">14:45</time>
+            <p class="day-place">Заросляк</p>
+            <p class="day-height">1257 м</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
     <!-- Поради -->
     <section class="section pt-0" aria-labelledby="tips-title">
       <div class="container-site">
@@ -445,6 +479,7 @@
       <img class="dark:hidden" src="assets/img/posters/footer-day.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
       <img class="hidden dark:block" src="assets/img/posters/footer-night.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
       <canvas></canvas>
+      <p class="footer-name"><span>Карпатський</span> <span>шлях</span></p>
     </div>
   </footer>
 

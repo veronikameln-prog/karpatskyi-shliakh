@@ -858,5 +858,15 @@
   "План не знайдено.": "Plan not found.",
   "Неправильний запит.": "Invalid request.",
   "Запит завеликий.": "The request is too large.",
-  "Невідомий регіон": "Unknown region"
+  "Невідомий регіон": "Unknown region",
+  "Обери свою гору": "Pick your mountain",
+  "м від старту": "m above the start",
+  "тихо, пахне смерекою": "quiet, smells of spruce",
+  "відкрито й вітряно": "open and windy",
+  "туман і сніг": "fog and snow",
+  "вітер розганяє туман": "the wind clears the fog",
+  "Як мине похід": "How the hike goes",
+  "День {0}": "Day {0}",
+  "Вирушаємо далі": "Setting off again",
+  "Години орієнтовні: спокійний крок із перепочинками, вихід о 08:00. Негода, сніг і втома все змінюють, тож май запас до темряви.": "Times are approximate: an easy pace with short breaks, starting at 08:00. Bad weather, snow and tiredness change everything, so leave a margin before dark."
 }

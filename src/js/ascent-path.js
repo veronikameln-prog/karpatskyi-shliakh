@@ -38,3 +38,10 @@ export function panelAt(climb, panels = PANELS) {
   });
   return index;
 }
+
+/** Погода дорогою на Говерлу: що вище, то суворіше. Сніг і туман у сцені з'являються на тих самих висотах (ascent-scene.js). */
+export function weatherAt(altitude) {
+  if (altitude < 1540) return 'тихо, пахне смерекою';
+  if (altitude < 1740) return 'відкрито й вітряно';
+  return altitude < 2000 ? 'туман і сніг' : 'вітер розганяє туман';
+}

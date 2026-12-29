@@ -1,6 +1,6 @@
 // Підйом стежкою (Говерла на головній і кожна сторінка маршруту): прокрутка секції керує висотоміром, текстами й 3D-сценою.
 // Без відеокарти підйом іде на фото замість 3D; без JS або з «менше руху» секція — фото й чотири пояси списком.
-import { PANELS, PROFILE, altitudeAt, climbAt, panelAt, progressForPanel } from './ascent-path.js';
+import { PANELS, PROFILE, weatherAt, altitudeAt, climbAt, panelAt, progressForPanel } from './ascent-path.js';
 import { hasFastWebGL } from './webgl.js';
 
 export function initAscent() {
@@ -11,6 +11,8 @@ export function initAscent() {
   const panels = [...section.querySelectorAll('[data-ascent-panel]')];
   const marks = [...section.querySelectorAll('[data-ascent-go]')];
   const height = section.querySelector('[data-ascent-height]');
+  const gain = section.querySelector('[data-ascent-gain]');
+  const weather = section.querySelector('[data-ascent-weather]');
   if (panels.length < 2) return; // route.html без маршруту
   // На сторінці маршруту відрізки й висоти записала збірка (scripts/climb-panels.mjs), на головній — ascent-path.js
   const id = section.dataset.ascent;
@@ -25,9 +27,17 @@ export function initAscent() {
   };
 
   let active = -1;
+  let sky = '';
   function showText(value) {
     const climb = climbAt(value);
-    height.textContent = String(altitudeAt(climb, profile));
+    const altitude = altitudeAt(climb, profile);
+    height.textContent = String(altitude);
+    if (gain) {
+      gain.textContent = String(altitude - profile[0]);
+      const now = weatherAt(altitude);
+      if (now !== sky) weather.textContent = now;
+      sky = now;
+    }
     section.style.setProperty('--climb', climb.toFixed(4));
     const index = panelAt(climb, parts);
     // Між далекими зупинками текст ховається, щоб не заступати краєвид

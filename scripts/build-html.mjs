@@ -15,6 +15,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { climbPanels } from './climb-panels.mjs';
+import { dayPlan } from './day-plan.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_URL = 'https://karpatskyi-shliakh.pages.dev';
@@ -143,6 +144,21 @@ function climbHtml(route) {
   };
 }
 
+/** «Як мине похід»: картки з годинами, окремий рядок на кожен день. */
+function dayHtml(route) {
+  const plan = dayPlan(route, JSON.parse(read(`data/relief/climb-${route.id}.json`)));
+  const row = (items) => `<ol class="day-row m-rail">
+          ${items.map(({ time, title, altitude, photo }, i) => `<li class="day-stop" style="--i:${i}">
+            <img src="${photo}" alt="" width="800" height="1000" loading="lazy" decoding="async" sizes="(min-width: 48em) 34rem, 120vw">
+            <time datetime="${time}">${time}</time>
+            <p class="day-place">${escapeText(title)}</p>${altitude ? `
+            <p class="day-height">${altitude} м</p>` : ''}
+          </li>`).join('\n          ')}
+        </ol>`;
+  return plan.map((items, i) => (plan.length > 1 ? `<h3 class="day-name">День ${i + 1}</h3>
+        ` : '') + row(items)).join('\n        ');
+}
+
 function routePage(template, route) {
   const climb = climbHtml(route);
   const region = catalog.regions.find((r) => r.id === route.region);
@@ -161,7 +177,7 @@ function routePage(template, route) {
       routeDescription: route.description,
       routeRedirect: '',
       routeProfile: climb.profile,
-    }).replace('{{routePosters}}', () => posters(route.id)).replace('{{routePanels}}', () => climb.panels).replace('{{routeRail}}', () => climb.rail),
+    }).replace('{{routePosters}}', () => posters(route.id)).replace('{{routePanels}}', () => climb.panels).replace('{{routeRail}}', () => climb.rail).replace('{{routeDay}}', () => dayHtml(route)),
   };
 }
 
@@ -180,6 +196,7 @@ function oldRoutePage(template) {
       routeProfile: '',
       routePanels: '',
       routeRail: '',
+      routeDay: '',
       routePosters: '',
     }).replace('{{routeRedirect}}', `<style>@view-transition { navigation: none; }</style><!-- перехід без анімації: сторінку ще не намальовано -->
     <script>
