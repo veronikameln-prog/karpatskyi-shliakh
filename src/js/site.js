@@ -41,8 +41,7 @@ export function revealOnScroll(root = document) {
 revealOnScroll();
 
 // ---------- Горизонтальні стрічки карток на телефоні (.m-rail) ----------
-// data-rail-autoplay="3000" — стрічка гортається сама кожні 3 с, доки людина її не торкнеться
-document.querySelectorAll('.m-rail').forEach((list) => initRail(list, { autoplay: Number(list.dataset.railAutoplay) || 0 }));
+document.querySelectorAll('.m-rail').forEach((list) => initRail(list));
 
 // ---------- 3D-табір у футері ----------
 // Вантажиться, коли до футера лишилося пів екрана. Без відеокарти чи з «менше руху» лишається нерухомий кадр.

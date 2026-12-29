@@ -1154,29 +1154,6 @@ main:has(.cta-band) + .site-footer .footer-night {
   .ascent-panel .btn-outline-light { padding-inline: 1rem; text-align: center; }
 }
 
-/* ===== «Як це працює»: три зупинки на стежці ===== */
-.how-num {
-  @apply absolute left-6 z-10 grid h-11 w-11 place-items-center rounded-full bg-primary font-display text-lg font-bold text-on-primary;
-  top: -1.375rem;
-  box-shadow: 0 0 0 6px rgb(var(--bg));
-}
-@media (min-width: 48em) {
-  .how-trail {
-    position: relative;
-  }
-  /* Пунктир між маркерами — як розмітка стежки */
-  .how-trail::before {
-    content: '';
-    position: absolute;
-    left: 3rem;
-    right: 0;
-    top: 0;
-    border-top: 2px dashed rgb(var(--primary) / 0.4);
-    -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent);
-    mask-image: linear-gradient(90deg, #000 78%, transparent);
-  }
-}
-
 /* ===== Горизонтальна стрічка карток на телефоні (.m-rail) =====
    До 768 px список гортається пальцем убік, наступна картка трохи визирає справа — видно, що є ще.
    Від 768 px діють звичайні класи сітки, тож планшет і десктоп не змінюються. Крапки під стрічкою — rail.js. */
@@ -1203,10 +1180,6 @@ main:has(.cta-band) + .site-footer .footer-night {
   .js .m-rail > [data-reveal] {
     opacity: 1;
     transform: none;
-  }
-  /* «Як це працює»: місце над карткою для маркера кроку — стрічка обрізає все, що за її краєм */
-  .m-rail.how-trail {
-    padding-top: 1.75rem;
   }
 }
 .rail-dots {
@@ -1399,9 +1372,6 @@ main:has(.cta-band) + .site-footer .footer-night {
 /* ===== Нічна тема: доопрацювання ===== */
 .dark .card {
   box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.7);
-}
-.dark .how-num {
-  box-shadow: 0 0 0 6px rgb(var(--bg));
 }
 /* Карта: плитки притлумлені, щоб не світили серед темної сторінки */
 .dark .leaflet-tile-pane {
