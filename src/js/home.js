@@ -3,18 +3,66 @@ import { loadData, el, daysLabel, routeUrl, loadError, setPhoto } from './data.j
 import { t } from './i18n.js';
 import { api } from './api.js';
 import { initAscent } from './ascent.js';
+import { hasFastWebGL } from './webgl.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ---------- Регіони: хребет виростає, коли до нього догортали (рух — у input.css, .is-risen) ----------
-const regions = document.getElementById('home-regions');
-if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  regions.classList.add('is-waiting');
+let popularDone;
+const popularReady = new Promise((done) => { popularDone = done; });
+
+// ---------- Регіони: 3D-карта, а де вона не потягне чи не запуститься — картки ----------
+const map = document.getElementById('regions-map');
+const cards = document.getElementById('regions-cards');
+const showMap = (on) => { map.hidden = !on; cards.hidden = on; };
+
+/** Хребет із карток виростає, коли до нього догортали (рух — у input.css, .is-risen). */
+function raiseCards() {
+  const list = document.getElementById('home-regions');
+  if (reduceMotion) return;
+  list.classList.add('is-waiting');
   new IntersectionObserver(([entry], observer) => {
     if (!entry.isIntersecting) return;
     observer.disconnect();
-    regions.classList.replace('is-waiting', 'is-risen');
-  }, { threshold: 0.4 }).observe(regions);
+    list.classList.replace('is-waiting', 'is-risen');
+  }, { threshold: 0.4 }).observe(list);
+}
+
+/** «Назад» і оновлення: браузер відновлює місце ще на короткій сторінці, без карти й маршрутів, і потрапляє не туди. Повертаємо самі. */
+function comeBack() {
+  const place = history.state?.scrollY;
+  if (!place) return;
+  const root = document.documentElement;
+  const jump = () => window.scrollTo({ top: place, behavior: 'instant' });
+  root.style.overflowAnchor = 'none'; // інакше маршрути, що додаються нижче, зсунули б екран
+  jump();
+  const reached = window.scrollY;
+  popularReady.then(() => {
+    if (Math.abs(window.scrollY - reached) < 5) jump(); // людина ще не гортала сама
+    root.style.overflowAnchor = '';
+  });
+}
+
+// Карта важить кілька мегабайтів, тож людям з економією трафіку лишаємо картки
+if (hasFastWebGL() && !reduceMotion && !navigator.connection?.saveData) {
+  showMap(true); // одразу, щоб висота сторінки не стрибала під час гортання
+  comeBack();
+  window.addEventListener('pagehide', () => history.replaceState({ ...history.state, scrollY: window.scrollY }, ''));
+  new IntersectionObserver(async ([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    try {
+      const { startRegionsMap } = await import('./regions-map.js');
+      await startRegionsMap(map);
+    } catch (error) {
+      console.warn('3D-карта не запустилася, показуємо картки:', error);
+      showMap(false);
+      raiseCards();
+    }
+  }, { rootMargin: '1200px' }).observe(map);
+  // Розмите скло шапки над рухомою картою забирало третину кадрів
+  new IntersectionObserver(([entry]) => document.documentElement.classList.toggle('over-map', entry.isIntersecting)).observe(map);
+} else {
+  raiseCards();
 }
 
 // ---------- Обери свою гору: великі назви, активна міняє фото ----------
@@ -164,5 +212,5 @@ reviewsList.addEventListener('focusout', (event) => {
 });
 
 initAscent();
-renderPopular();
+renderPopular().then(popularDone);
 renderReviews();

@@ -272,8 +272,23 @@
     </div>
   </section>
 
-  <!-- ===== Регіони коротко ===== -->
-  <section class="section pt-4" aria-labelledby="regions-title">
+  <!-- ===== Регіони: 3D-карта (regions-map.js), а без відеокарти чи з «менше руху» — картки ===== -->
+  <section id="regions-map" class="regions-map" aria-labelledby="map-title" hidden>
+    <div class="pin">
+      <canvas tabindex="0" role="img" aria-label="3D-карта Карпат. Стрілки пересувають її, плюс і мінус змінюють масштаб."></canvas>
+      <p class="hint" aria-hidden="true"><span class="mouse">Тягни – мандруй, щипок двома пальцями – ближче</span><span class="touch">Торкнися гори. Двома пальцями – ближче</span></p>
+      <h2 id="map-title" class="map-title">Регіони</h2>
+      <div class="shade"></div>
+      <div class="names"></div>
+      <div class="cards"><div class="card-spot"><figure><img alt="" width="640" height="480"><figcaption></figcaption></figure></div></div>
+      <div class="infos"></div>
+      <nav class="map-rail" aria-label="Регіони на карті"></nav>
+      <div class="map-foot">
+        <p class="meter off" aria-hidden="true"><span class="num">0</span><small>м</small><span class="meter-note"><b></b><span>найвища вершина</span></span></p>
+      </div>
+    </div>
+  </section>
+  <section id="regions-cards" class="section pt-4" aria-labelledby="regions-title">
     <div class="container-site">
       <h2 id="regions-title" class="section-title">Регіони</h2>
       <ul id="home-regions" class="peaks m-rail mt-6 md:mt-8">

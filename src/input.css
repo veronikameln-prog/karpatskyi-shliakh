@@ -1052,6 +1052,491 @@
   .peaks > li:focus-within { flex-grow: 2.2; }
   .peak { height: clamp(24rem, 62vh, 34rem); }
 }
+/* 3D-карта регіонів на головній (regions-map.js): прилипає до екрана, поки людина гортає масиви. Без неї — картки .peaks */
+.regions-map {
+  height: 760vh;
+  position: relative;
+  --edge: max(clamp(1rem, 4vw, 3rem), calc((100vw - 80rem) / 2 + 3rem));
+  --gold: #8a5200;
+}
+.dark .regions-map {
+  --gold: #ffd28a;
+}
+.regions-map .pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(60% 62% at 62% 54%, rgb(var(--sky) / 0.2), transparent 72%);
+}
+.regions-map .pin canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.regions-map .pin canvas.on {
+  opacity: 1;
+}
+.regions-map .pin canvas {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.regions-map .pin canvas.held {
+  cursor: grabbing;
+}
+.regions-map .pin canvas:focus-visible {
+  outline-offset: -6px;
+}
+.regions-map .hint {
+  white-space: nowrap;
+  position: absolute;
+  left: 67%;
+  bottom: 2.1rem;
+  z-index: 3;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 99px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: rgb(var(--heading));
+  background: rgb(var(--surface) / 0.86);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.regions-map.inside .hint {
+  opacity: 1;
+  transition-delay: 2.6s;
+}
+.regions-map.turned .hint {
+  opacity: 0 !important;
+  transition-delay: 0s !important;
+}
+.regions-map .pin::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(var(--bg)) 6%, rgb(var(--bg) / 0.72) 26%, transparent 44%);
+}
+.regions-map .map-title {
+  position: absolute;
+  left: var(--edge);
+  top: 7rem;
+  z-index: 3;
+  font-size: 1.875rem;
+}
+.regions-map .info {
+  position: absolute;
+  left: var(--edge);
+  top: 46%;
+  z-index: 3;
+  width: min(25rem, 29vw);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(calc(-50% + 1.5rem));
+  transition:
+    opacity 0.6s ease,
+    transform 0.9s ease,
+    visibility 0s 0.6s;
+}
+.regions-map .info.on {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%);
+  transition:
+    opacity 1s ease 0.55s,
+    transform 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.55s,
+    visibility 0s;
+}
+.regions-map .info h3 {
+  font-size: clamp(2.4rem, 4.4vw, 4.25rem);
+  line-height: 1.05;
+}
+.regions-map .info p {
+  margin-top: 1rem;
+  font-size: 1.15rem;
+  color: rgb(var(--text));
+}
+.regions-map .info .btn-primary {
+  margin-top: 1.6rem;
+}
+.regions-map .map-foot {
+  position: absolute;
+  left: var(--edge);
+  bottom: 1.75rem;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.regions-map .meter {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: clamp(3rem, 5.4vw, 5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--heading));
+  transition: opacity 0.8s ease;
+}
+.regions-map .meter small {
+  font-size: 0.4em;
+  letter-spacing: 0;
+  color: var(--gold);
+}
+.regions-map .meter-note {
+  margin-left: 0.75rem;
+  padding-left: 1rem;
+  border-left: 2px solid rgb(var(--heading) / 0.3);
+  align-self: center;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.regions-map .meter-note b {
+  display: block;
+  color: var(--gold);
+}
+.regions-map .meter.off {
+  opacity: 0;
+}
+.regions-map .map-rail {
+  position: absolute;
+  right: clamp(0.75rem, 3vw, 2.5rem);
+  top: 27%;
+  bottom: 22%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 2px solid rgb(var(--heading) / 0.22);
+}
+.regions-map .map-rail::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: #ffb84d;
+  transform: scaleY(var(--done, 0));
+  transform-origin: top;
+}
+.regions-map .map-rail button {
+  padding: 0.4rem 0.9rem;
+  text-align: right;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: rgb(var(--heading));
+  text-shadow:
+    0 0 8px rgb(var(--bg)),
+    0 0 3px rgb(var(--bg));
+  transition: color 0.4s ease;
+}
+.regions-map .map-rail button:hover,
+.regions-map .map-rail button[aria-current] {
+  color: var(--gold);
+}
+.regions-map.inside .info .btn-primary {
+  text-shadow: none;
+}
+.regions-map.inside .map-rail {
+  text-shadow:
+    0 0 6px rgb(var(--bg)),
+    0 0 14px rgb(var(--bg));
+}
+.regions-map.inside .map-title,
+.regions-map.inside .info,
+.regions-map.inside .map-foot {
+  text-shadow:
+    0 0 6px rgb(var(--bg)),
+    0 0 14px rgb(var(--bg)),
+    0 0 22px rgb(var(--bg));
+}
+.regions-map .shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  background:
+    linear-gradient(90deg, rgb(var(--bg) / 0.84), rgb(var(--bg) / 0.5) 24%, transparent 42%),
+    linear-gradient(270deg, rgb(var(--bg) / 0.85), rgb(var(--bg) / 0.6) 9%, transparent 21%),
+    linear-gradient(0deg, rgb(var(--bg) / 0.8), transparent 24%);
+}
+.regions-map.inside .shade {
+  opacity: 1;
+}
+@media (max-width: 47.99em) {
+  .regions-map .shade {
+    background: linear-gradient(0deg, rgb(var(--bg)) 34%, transparent 50%);
+  }
+}
+.regions-map .names,
+.regions-map .cards {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.regions-map .cards {
+  z-index: 4;
+}
+.regions-map .card-spot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(8.5rem, 11vw, 10.5rem);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.35s ease,
+    visibility 0s 0.35s;
+  will-change: transform;
+}
+.regions-map .card-spot.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s ease;
+}
+.regions-map .card-spot figure {
+  position: relative;
+  margin: 0;
+  transform: translate(calc(-50% + var(--shift, 0px)), var(--up, calc(-100% - 3.4rem)));
+  border-radius: 1rem;
+  overflow: hidden;
+  background: rgb(var(--surface));
+  box-shadow:
+    0 0 0 2px rgb(255 255 255/0.85),
+    0 18px 36px -12px rgb(8 24 20/0.7);
+}
+.regions-map .card-spot img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  scale: 1.08;
+  transition: scale 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.regions-map .card-spot.on img {
+  scale: 1;
+}
+.regions-map .card-spot figcaption {
+  padding: 0.45rem 0.7rem 0.55rem;
+  font-size: 0.85rem;
+  color: rgb(var(--heading));
+  font-weight: 600;
+  line-height: 1.25;
+}
+.regions-map .name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition:
+    opacity 0.7s ease,
+    visibility 0s;
+}
+.regions-map .name.big {
+  pointer-events: auto;
+}
+.regions-map .name.big span {
+  display: block;
+  transform: translate(-50%, -50%);
+  padding: 0.45rem 1rem;
+  border-radius: 99px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: rgb(var(--heading));
+  background: rgb(var(--surface) / 0.86);
+  box-shadow: 0 6px 18px -8px rgb(8 24 20/0.6);
+  transition:
+    background 0.3s,
+    color 0.3s,
+    scale 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.regions-map .name.big:hover span,
+.regions-map .name.big:focus-visible span {
+  scale: 1.08;
+  background: rgb(var(--primary));
+  color: rgb(var(--on-primary));
+}
+.regions-map .name.spot {
+  pointer-events: none;
+  color: #fff;
+  text-align: center;
+  text-shadow:
+    0 0 3px rgb(0 0 0/0.95),
+    0 1px 7px rgb(0 0 0/0.9);
+}
+.regions-map .name.spot span {
+  display: block;
+  white-space: nowrap;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.15;
+  transform: translate(-50%, calc(-100% - 0.62rem));
+}
+.regions-map .name.spot small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 400;
+  opacity: 0.85;
+}
+.regions-map .name.spot i {
+  position: absolute;
+  left: -0.3rem;
+  top: -0.42rem;
+  border: 0.3rem solid transparent;
+  border-top: 0;
+  border-bottom: 0.5rem solid #fff;
+  filter: drop-shadow(0 0 2px rgb(0 0 0/0.8));
+}
+.regions-map .name.main i {
+  border-bottom-color: #ffd28a;
+}
+.regions-map .name.spot span {
+  text-shadow:
+    0 0 3px rgb(8 24 20/0.95),
+    0 0 9px rgb(8 24 20/0.85),
+    0 1px 14px rgb(8 24 20/0.7);
+}
+.regions-map .name.spot span,
+.regions-map .name.spot i {
+  transition:
+    color 0.25s,
+    scale 0.25s;
+}
+.regions-map .name.spot.bare span {
+  opacity: 0;
+}
+.regions-map .name.spot.hot {
+  color: #ffd28a;
+  z-index: 1;
+}
+.regions-map .name.spot.hot i {
+  scale: 1.35;
+}
+.regions-map .name.lake {
+  color: #c8ecff;
+}
+.regions-map .name.lake i {
+  width: 0.45rem;
+  height: 0.45rem;
+  border: 0;
+  top: -0.22rem;
+  left: -0.22rem;
+  border-radius: 50%;
+  background: #7fd4fa;
+}
+.regions-map .name.off {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.5s ease,
+    visibility 0s 0.5s;
+}
+@media (min-width: 48em) and (max-width: 63.99em) {
+  .regions-map .map-rail {
+    display: none;
+  }
+}
+.regions-map .hint .touch {
+  display: none;
+}
+@media (hover: none) {
+  .regions-map .hint .touch {
+    display: inline;
+  }
+  .regions-map .hint .mouse {
+    display: none;
+  }
+}
+@media (max-width: 47.99em) {
+  .regions-map .pin {
+    background: radial-gradient(90% 40% at 50% 34%, rgb(var(--sky) / 0.22), transparent 75%);
+  }
+  .regions-map .pin::before {
+    background: linear-gradient(0deg, rgb(var(--bg)) 33%, transparent 46%);
+  }
+  .regions-map .map-title {
+    top: 5.75rem;
+    font-size: 1.5rem;
+  }
+  .regions-map .info {
+    right: var(--edge);
+    width: auto;
+    top: auto;
+    bottom: 7.6rem;
+    transform: translateY(1.25rem);
+  }
+  .regions-map .info.on {
+    transform: none;
+  }
+  .regions-map .info p {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+  }
+  .regions-map .info .btn-primary {
+    margin-top: 0.9rem;
+  }
+  .regions-map .map-foot {
+    right: var(--edge);
+    bottom: 2.4rem;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .regions-map .meter {
+    font-size: 2.5rem;
+  }
+  .regions-map .meter-note {
+    margin-left: 0.25rem;
+    padding-left: 0.7rem;
+    font-size: 0.85rem;
+  }
+  .regions-map .map-rail {
+    display: none;
+  }
+  .regions-map .hint {
+    left: 50%;
+    bottom: auto;
+    top: 57%;
+    white-space: nowrap;
+    font-size: 0.8rem;
+  }
+  .regions-map .map-title {
+    transition: opacity 0.6s ease;
+  }
+  .regions-map.inside .map-title {
+    opacity: 0;
+  }
+  .regions-map .name.big span {
+    font-size: 0.78rem;
+    padding: 0.3rem 0.7rem;
+  }
+  .regions-map .name.spot span {
+    font-size: 0.72rem;
+  }
+  .regions-map .name.spot small {
+    font-size: 0.62rem;
+  }
+}
+.regions-map[hidden] { display: none; }
+.over-map header * { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.over-map header .bg-surface\/85 { background-color: rgb(var(--surface) / 0.95); }
 /* Регіони виростають, як гори: спершу спільний хребет із вершинами в масштабі справжніх висот (--h), потім він розкривається у фото.
    .is-waiting і .is-risen ставить home.js; без скрипта й без руху картки просто на місці. */
 @property --meters {

@@ -219,8 +219,17 @@ test('«Як мине похід»: години на картках, триде
   await expect(page.getByRole('heading', { name: /^День \d$/ })).toHaveCount(3);
 });
 
-test('Регіони: хребет виростає під час гортання й лишає звичайні картки', async ({ page }) => {
+// Без відеокарти сайт показує картки замість 3D-карти: вдаємо, що її немає
+const withoutWebGL = (page) => page.addInitScript(() => {
+  const original = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function getContext(type, ...rest) {
+    return type.startsWith('webgl') ? null : original.call(this, type, ...rest);
+  };
+});
+
+test('Регіони: без відеокарти хребет із карток виростає під час гортання', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await withoutWebGL(page);
   await page.goto('index.html');
   const regions = page.locator('#home-regions');
   await expect(regions).toHaveClass(/is-waiting/);
@@ -230,4 +239,33 @@ test('Регіони: хребет виростає під час гортанн
   await expect(regions.locator('.peak').first()).toHaveCSS('clip-path', 'none');
   await regions.getByRole('link', { name: 'Горгани' }).click();
   await expect(page).toHaveURL(/regions.*#gorgany/);
+});
+
+test('Регіони: якщо 3D-карта не завантажилася, лишаються картки', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.route('**/assets/regions-map/map-all.bin', (route) => route.fulfill({ status: 404 }));
+  await page.goto('index.html');
+  if (await page.locator('#regions-map').isVisible()) await page.locator('#regions-map').evaluate((map) => map.scrollIntoView({ behavior: 'instant' }));
+  await expect(page.locator('#regions-cards')).toBeVisible();
+  await expect(page.locator('#regions-map')).toBeHidden();
+});
+
+test('Регіони: 3D-карта веде до масиву, показує фото гори й посилання на маршрути', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('index.html');
+  const map = page.locator('#regions-map');
+  test.skip(!(await map.isVisible()), 'тут немає відеокарти, карту замінюють картки');
+  await map.evaluate((section) => section.scrollIntoView({ behavior: 'instant' }));
+  // Одразу, поки детальна земля ще вантажиться: сусідній масив не має перехопити політ
+  await map.getByRole('button', { name: 'Боржава' }).first().click();
+  await expect.poll(() => map.evaluate((section) => section.regionsMap?.busy)).toBe(false);
+  await expect(map.getByRole('heading', { name: 'Боржава' })).toBeVisible();
+  await map.locator('.map-rail').getByRole('button', { name: 'Чорногора' }).click();
+  await expect(map.getByRole('heading', { name: 'Чорногора' })).toBeVisible();
+  await expect.poll(() => map.evaluate((section) => section.regionsMap.busy)).toBe(false);
+  await map.getByRole('button', { name: 'Говерла' }).focus();
+  await expect(map.locator('.card-spot')).toContainText('Говерла · 2061 м');
+  await expectNoA11yViolations(page, 'карта регіонів');
+  await map.getByRole('link', { name: 'Маршрути регіону' }).click();
+  await expect(page).toHaveURL(/regions.*#chornohora/);
 });
