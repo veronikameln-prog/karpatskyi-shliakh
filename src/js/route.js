@@ -171,6 +171,16 @@ function render(route, data) {
   revealOnScroll();
 }
 
+/** Тримає сторінку на місці з адреси (#reviews), поки вище домальовуються вміст, шрифт і 3D-рельєф; рух людини це спиняє. */
+function stayAt(place) {
+  if (!place) return;
+  const watch = new ResizeObserver(() => place.scrollIntoView({ behavior: 'instant' }));
+  watch.observe(main);
+  const stop = () => watch.disconnect();
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((type) => window.addEventListener(type, stop, { once: true, passive: true }));
+  setTimeout(stop, 4000);
+}
+
 async function init() {
   const id = main.dataset.route || new URLSearchParams(location.search).get('id');
   try {
@@ -188,8 +198,7 @@ async function init() {
     render(route, data);
     initReviews(route.id);
     initRelief(route);
-    // Вміст домальовано після того, як браузер перейшов до #reviews, — стаємо на це місце ще раз
-    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    if (location.hash) stayAt(document.getElementById(location.hash.slice(1)));
   } catch (error) {
     console.warn('Не вдалося завантажити маршрут:', error);
     $('route-title').textContent = 'Не вдалося завантажити маршрут';

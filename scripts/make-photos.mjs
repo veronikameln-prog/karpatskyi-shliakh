@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const out = join(dirname(fileURLToPath(import.meta.url)), '../assets/img/photos');
 // Ширина: якість. Що більша копія, то дрібніші її точки на екрані, тож сильніше стиснення непомітне
-const SIZES = { 800: 80, 1280: 76, 1920: 72, 2560: 66 };
+const SIZES = { 800: 76, 1280: 66, 1920: 72, 2560: 66 };
 // Назва на сайті: [файл на Commons, пропорції кадру (без них — увесь кадр)]
 const PHOTOS = {
   'region-chornohora': ['Говерла та Чорногора.jpg', 4 / 3],
