@@ -6,14 +6,14 @@
 // результат конструктора, помилки форм). Тому окремих ключів у розмітці немає.
 // Рядки з числами («8 км», «3 з 14 готово») шукаються за шаблоном: «{0} км», «{0} з {1} готово».
 
-export const LANGS = { uk: 'Українська', en: 'English', pl: 'Polski' };
-export const LANG_KEY = 'ks-lang';
+const LANGS = { uk: 'Українська', en: 'English', pl: 'Polski' };
+const LANG_KEY = 'ks-lang';
 const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
 const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'CODE', 'TEXTAREA']);
 const CYRILLIC = /[А-Яа-яІіЇїЄєҐґ]/;
 const NUMBER = /\d(?:[\d  ]*\d)?(?:[.,]\d+)?/g;
 
-export function getLang() {
+function getLang() {
   try {
     const saved = localStorage.getItem(LANG_KEY);
     return LANGS[saved] ? saved : 'uk';
@@ -154,7 +154,7 @@ async function start() {
 export const ready = start();
 
 // ---------- Перемикач мови в шапці ----------
-export function setLang(next) {
+function setLang(next) {
   if (!LANGS[next] || next === lang) return;
   try {
     localStorage.setItem(LANG_KEY, next);

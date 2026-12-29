@@ -1,35 +1,49 @@
-// Головна: популярні маршрути з data.json, відгуки з API (запасний варіант — data.json), безперервна стрічка відгуків, підйом на вершину (ascent.js).
-import { loadData, el, routeCard, routeUrl, loadError } from './data.js';
-import { revealOnScroll } from './site.js';
+// Головна: карта регіонів, відгуки з API (запасний варіант — data.json), безперервна стрічка відгуків, підйом на вершину (ascent.js).
+import { loadData, el, routeUrl } from './data.js';
 import { t } from './i18n.js';
 import { api } from './api.js';
 import { initAscent } from './ascent.js';
+import { hasFastWebGL } from './webgl.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ---------- Популярні маршрути ----------
-const popular = document.getElementById('popular-routes');
+// ---------- Регіони: 3D-карта, а де вона не потягне чи не запуститься — картки ----------
+const map = document.getElementById('regions-map');
+const cards = document.getElementById('regions-cards');
+const showMap = (on) => { map.hidden = !on; cards.hidden = on; cards.classList.toggle('is-shown', !on); };
 
-async function renderPopular() {
-  popular.setAttribute('aria-busy', 'true');
-  try {
-    const data = await loadData();
-    const top = [...data.routes].sort((a, b) => b.popularity - a.popularity).slice(0, 3);
-    popular.replaceChildren(
-      ...top.map((route) => {
-        const item = el('li');
-        item.dataset.reveal = '';
-        item.append(routeCard(route, data.regionNames));
-        return item;
-      }),
-    );
-    revealOnScroll(popular);
-  } catch (error) {
-    console.warn('Не вдалося завантажити маршрути:', error);
-    popular.replaceChildren(loadError(renderPopular));
-  } finally {
-    popular.setAttribute('aria-busy', 'false');
-  }
+/** Хребет із карток виростає, коли до нього догортали (рух — у input.css, .is-risen). */
+function raiseCards() {
+  const list = document.getElementById('home-regions');
+  if (reduceMotion) return;
+  list.classList.add('is-waiting');
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    list.classList.replace('is-waiting', 'is-risen');
+  }, { threshold: 0.4 }).observe(list);
+}
+
+// Карта важить кілька мегабайтів, тож людям з економією трафіку лишаємо картки
+if (hasFastWebGL() && !reduceMotion && !navigator.connection?.saveData) {
+  showMap(true); // одразу, щоб висота сторінки не стрибала під час гортання
+  new IntersectionObserver(async ([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    try {
+      const { startRegionsMap } = await import('./regions-map.js');
+      await startRegionsMap(map);
+    } catch (error) {
+      console.warn('3D-карта не запустилася, показуємо картки:', error);
+      showMap(false);
+      raiseCards();
+    }
+  }, { rootMargin: '1200px' }).observe(map);
+  // Розмите скло шапки над рухомою картою забирало третину кадрів
+  new IntersectionObserver(([entry]) => document.documentElement.classList.toggle('over-map', entry.isIntersecting)).observe(map);
+} else {
+  showMap(false);
+  raiseCards();
 }
 
 // ---------- Відгуки: безперервна стрічка ----------
@@ -102,12 +116,15 @@ async function renderReviews() {
 // Фокус із клавіатури: картка може стояти за краєм екрана — підсуваємо її, а після виходу повертаємо стрічку на місце
 const marquee = reviewsList.parentElement;
 reviewsList.addEventListener('focusin', (event) => {
-  if (event.target.matches(':focus-visible')) event.target.closest('li').scrollIntoView({ inline: 'center', block: 'nearest' });
+  if (!event.target.matches(':focus-visible')) return;
+  reviewsList.style.animation = 'none'; // стрічка вже поїхала ліворуч, а туди прокрутка не дістає
+  event.target.closest('li').scrollIntoView({ inline: 'center', block: 'nearest' });
 });
 reviewsList.addEventListener('focusout', (event) => {
-  if (!reduceMotion && !reviewsList.contains(event.relatedTarget)) marquee.scrollLeft = 0;
+  if (reduceMotion || reviewsList.contains(event.relatedTarget)) return;
+  marquee.scrollLeft = 0;
+  reviewsList.style.animation = '';
 });
 
-initAscent();
-renderPopular();
+initAscent(); // після showMap: підйом повертає місце прокрутки, а висота сторінки вже має бути повна
 renderReviews();

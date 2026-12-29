@@ -19,17 +19,17 @@ const STOPS = {
 };
 
 /** Панелі після заголовка: { from, at, to, altitude, title, text }; from — з якої частки стежки видно, to — доки. */
-export function climbPanels({ start, distanceKm }, { stops, profile, treeline, lengthKm, oneWay, rocky }) {
+export function climbPanels({ start, distanceKm, text }, { stops, profile, treeline, lengthKm, oneWay, rocky }) {
   const last = profile.length - 1;
   const heightAt = (share) => profile[Math.round(share * last)];
   const first = stops[0].at;
   const cross = profile.findIndex((h) => h > treeline) / last; // де стежка вперше виходить із лісу; від'ємне – ніде
-  const open = cross >= 0 && first - cross > 0.12;
+  const open = cross >= 0 && first - cross > 0.13;
   const panels = [{
     from: 0.02,
     altitude: profile[0],
     title: start.replace(/\s*\(.*\)/, ''),
-    text: oneWay ? `Старт маршруту. До мети й назад – ${distanceKm} км.` : `Старт маршруту. Увесь перехід – ${Math.round(lengthKm)} км.`,
+    text: oneWay ? `Старт маршруту. До мети й назад – ${distanceKm ?? Math.round(lengthKm * 2)} км.` : `Старт маршруту. Увесь перехід – ${Math.round(lengthKm)} км.`,
   }];
   if (cross < 0 || cross > 0.18) {
     const from = cross < 0 ? 0.2 : Math.min(0.2, cross * 0.4);
@@ -40,8 +40,8 @@ export function climbPanels({ start, distanceKm }, { stops, profile, treeline, l
       ? { from: cross, altitude: treeline, title: 'Кам\'яні розсипи', text: 'Вище лісу – каміння в лишайниках і гірська сосна.' }
       : { from: cross, altitude: treeline, title: 'Полонина', text: 'Ліс закінчується, далі – відкриті гірські луки.' });
   }
-  for (const { name, altitude, at, kind } of stops) {
-    panels.push({ from: at - (at === 1 ? 0.09 : 0.045), at, altitude, title: name, text: kind === 'village' ? 'Тут маршрут закінчується.' : STOPS[name] });
+  for (const { name, altitude, at, kind, goal } of stops) {
+    panels.push({ from: at - (at === 1 ? 0.09 : 0.045), at, altitude, title: name, text: kind === 'village' ? 'Тут маршрут закінчується.' : (goal && text) || STOPS[name] });
   }
   return panels.map((panel, i) => {
     const next = panels[i + 1];

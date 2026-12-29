@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Карпатський шлях – плануй свій перший похід у Карпати</title>
-  <meta name="description" content="Маршрути Карпатами для новачків, конструктор походу з розрахунком бюджету і поради перед виходом. Мандруй Україною.">
+  <meta name="description" content="Маршрути Карпатами для новачків, конструктор, що складає план походу, і поради перед виходом. Мандруй Україною.">
   <meta name="theme-color" content="#ECF3E6">
   <link rel="canonical" href="https://karpatskyi-shliakh.pages.dev/">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
   <meta property="og:locale" content="uk_UA">
   <meta property="og:site_name" content="Карпатський шлях">
   <meta property="og:title" content="Карпатський шлях – плануй свій перший похід у Карпати">
-  <meta property="og:description" content="Маршрути Карпатами для новачків, конструктор походу з розрахунком бюджету і поради перед виходом. Мандруй Україною.">
+  <meta property="og:description" content="Маршрути Карпатами для новачків, конструктор, що складає план походу, і поради перед виходом. Мандруй Україною.">
   <meta property="og:url" content="https://karpatskyi-shliakh.pages.dev/">
   <meta property="og:image" content="https://karpatskyi-shliakh.pages.dev/assets/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
@@ -26,9 +26,19 @@
   <!-- Тема ставиться до відмальовки сторінки, щоб не було «спалаху» -->
   <script>
     document.documentElement.classList.add('js');
+    // Недороблене ховають заглушки (клас soon, стилі — в input.css). Повну версію вмикає адреса з ?view=full, вимикає ?view=public;
+    // вибір пам'ятає браузер. На localhost одразу повна.
+    var full = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    try {
+      var v = new URLSearchParams(location.search).get('view');
+      if (v === 'full' || v === 'public') localStorage.setItem('ks-view', v);
+      v = localStorage.getItem('ks-view');
+      if (v) full = v === 'full';
+    } catch (e) {}
+    if (!full) document.documentElement.classList.add('soon');
     try {
       var t = localStorage.getItem('ks-theme');
-      if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
+      if (full && (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches))) {
         document.documentElement.classList.add('dark');
       }
       // Іншу мову підставляє i18n.js; до того сторінку не показуємо, щоб не «мигав» український текст
@@ -108,11 +118,11 @@
 
       <div class="flex items-center gap-1.5">
         <!-- Лупа веде туди ж, що й «Маршрути»: показуємо її, лише коли меню сховане й місця досить -->
-        <a href="routes.html" class="hidden h-10 w-10 place-items-center rounded-full text-heading transition-colors hover:bg-surface-2 lg:grid xl:hidden" aria-label="Пошук маршруту">
+        <a href="routes.html" data-unready class="hidden h-10 w-10 place-items-center rounded-full text-heading transition-colors hover:bg-surface-2 lg:grid xl:hidden" aria-label="Пошук маршруту">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         </a>
         <span class="mx-1 hidden h-6 w-px bg-line lg:block xl:hidden" aria-hidden="true"></span>
-        <button type="button" data-theme-toggle aria-pressed="false" aria-label="Нічна тема"
+        <button type="button" data-unready data-theme-toggle aria-pressed="false" aria-label="Нічна тема"
           class="grid h-10 w-10 place-items-center rounded-full text-heading transition-colors hover:bg-surface-2">
           <svg class="h-5 w-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 13.5A8.5 8.5 0 1 1 10.5 3a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
           <svg class="hidden h-5 w-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -132,12 +142,12 @@
             <li><button type="button" class="lang-option" data-lang="pl" lang="pl">Polski</button></li>
           </ul>
         </div>
-        <a href="account.html" data-account-link aria-label="Увійти або зареєструватися"
+        <a href="account.html" data-unready data-account-link aria-label="Увійти або зареєструватися"
           class="hidden h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-heading transition-colors hover:bg-surface-2 aria-[current=page]:bg-surface-2 sm:inline-flex">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
           <span data-account-label class="max-w-[7rem] truncate">Увійти</span>
         </a>
-        <a href="planner.html" class="btn-primary btn-sm ml-1 hidden whitespace-nowrap md:inline-flex">Склади похід</a>
+        <a href="planner.html" data-unready class="btn-primary btn-sm ml-1 hidden whitespace-nowrap md:inline-flex">Склади похід</a>
         <button type="button" data-menu-toggle aria-controls="mobile-menu" aria-expanded="false" aria-label="Відкрити меню"
           class="grid h-10 w-10 place-items-center rounded-full text-heading hover:bg-surface-2 xl:hidden">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -153,10 +163,10 @@
         <li><a class="nav-link block text-base" href="planner.html">Конструктор походу</a></li>
         <li><a class="nav-link block text-base" href="tips.html">Поради</a></li>
         <li><a class="nav-link block text-base" href="about.html">Про нас</a></li>
-        <li class="sm:hidden"><a class="nav-link flex items-center gap-2 text-base" href="account.html" data-account-link aria-label="Увійти або зареєструватися">
+        <li data-unready class="sm:hidden"><a class="nav-link flex items-center gap-2 text-base" href="account.html" data-account-link aria-label="Увійти або зареєструватися">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
           <span data-account-label>Увійти</span></a></li>
-        <li class="pt-2 md:hidden"><a class="btn-primary w-full" href="planner.html">Склади похід</a></li>
+        <li data-unready class="pt-2 md:hidden"><a class="btn-primary w-full" href="planner.html">Склади похід</a></li>
         <li class="flex gap-2 pt-2 sm:hidden" translate="no">
           <button type="button" class="lang-option flex-1 justify-center border border-line" data-lang="uk" lang="uk">UK</button>
           <button type="button" class="lang-option flex-1 justify-center border border-line" data-lang="en" lang="en">EN</button>
@@ -211,7 +221,10 @@
           </p>
         </li>
       </ol>
-      <p class="ascent-meter" aria-hidden="true"><span data-ascent-height>1263</span><small>м</small></p>
+      <p class="ascent-meter" aria-hidden="true">
+        <span data-ascent-height>1263</span><small>м</small>
+        <span class="ascent-note"><span>+<b data-ascent-gain>0</b> м від старту</span><span data-ascent-weather>тихо, пахне смерекою</span></span>
+      </p>
       <nav class="ascent-rail" aria-label="Від Заросляка до вершини">
         <button type="button" data-ascent-go="4">Вершина</button>
         <button type="button" data-ascent-go="3">Полонина</button>
@@ -221,12 +234,12 @@
     </div>
   </section>
 
-  <!-- ===== Швидкий пошук: веде в каталог із вибраними фільтрами (routes.html?difficulty=…&days=…&budget=…) ===== -->
-  <section class="section pb-4" aria-labelledby="search-title">
+  <!-- ===== Швидкий пошук: веде в каталог із вибраними фільтрами (routes.html?difficulty=…&days=…) ===== -->
+  <section data-unready class="section pb-4" aria-labelledby="search-title">
     <div class="container-site">
       <h2 id="search-title" class="section-title mb-8">Знайти маршрут</h2>
       <form action="routes.html" method="get" role="search" aria-label="Швидкий пошук маршруту"
-        class="mx-auto grid w-full max-w-5xl gap-5 rounded-[2rem] border border-line bg-surface/85 p-5 text-left shadow-[0_20px_50px_-20px_rgb(15_36_25/0.45)] backdrop-blur-md md:grid-cols-2 lg:grid-cols-[auto_1fr_1fr_auto] md:items-end md:p-[clamp(1rem,2.5vh,1.5rem)]">
+        class="mx-auto grid w-full max-w-5xl gap-5 rounded-[2rem] border border-line bg-surface/85 p-5 text-left shadow-[0_20px_50px_-20px_rgb(15_36_25/0.45)] backdrop-blur-md md:grid-cols-[auto_1fr] lg:grid-cols-[auto_1fr_auto] md:items-end md:p-[clamp(1rem,2.5vh,1.5rem)]">
         <fieldset>
           <legend class="mb-2 text-sm font-semibold">Складність маршруту</legend>
           <div class="flex flex-wrap gap-2 lg:flex-nowrap">
@@ -252,16 +265,7 @@
             <option value="2-3">2–3 дні</option>
           </select>
         </div>
-        <div>
-          <label for="hs-budget" class="mb-2 block text-sm font-semibold">Бюджет на особу</label>
-          <select id="hs-budget" name="budget" class="w-full rounded-full border-0 bg-surface-2 px-4 py-2.5 text-sm text-ink focus:ring-2 focus:ring-accent">
-            <option value="all">Будь-який</option>
-            <option value="2000">до 2 000 грн</option>
-            <option value="3500">до 3 500 грн</option>
-            <option value="5000" selected>до 5 000 грн</option>
-          </select>
-        </div>
-        <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-[clamp(0.75rem,1.8vh,1rem)] font-semibold text-on-primary shadow-md transition hover:-translate-y-0.5 hover:brightness-95 hover:shadow-lg">
+        <button type="submit" class="md:col-span-2 lg:col-span-1 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-[clamp(0.75rem,1.8vh,1rem)] font-semibold text-on-primary shadow-md transition hover:-translate-y-0.5 hover:brightness-95 hover:shadow-lg">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           Знайти маршрут
         </button>
@@ -269,12 +273,29 @@
     </div>
   </section>
 
-  <!-- ===== Регіони коротко ===== -->
-  <section class="section pt-4" aria-labelledby="regions-title">
+  <!-- ===== Регіони: 3D-карта (regions-map.js), а без відеокарти чи з «менше руху» — картки ===== -->
+  <div id="regiony"></div>
+  <section id="regions-map" class="regions-map" aria-labelledby="map-title" hidden>
+    <div class="pin">
+      <canvas tabindex="0" role="img" aria-label="3D-карта Карпат. Стрілки пересувають її, плюс і мінус змінюють масштаб."></canvas>
+      <p class="hint" aria-hidden="true"><span class="mouse">Тягни – мандруй, щипок двома пальцями – ближче</span><span class="touch">Торкнися гори. Двома пальцями – ближче</span></p>
+      <h2 id="map-title" class="map-title">Регіони та гори</h2>
+      <p class="map-wait">Завантажуємо карту…</p>
+      <div class="shade"></div>
+      <div class="names"></div>
+      <div class="cards"><div class="card-spot"><figure><a><img alt="" width="640" height="480"><figcaption><span></span><small>Піднятися стежкою&nbsp;→</small></figcaption></a></figure></div></div>
+      <div class="infos"></div>
+      <nav class="map-rail" aria-label="Регіони на карті"></nav>
+      <div class="map-foot">
+        <p class="meter off" aria-hidden="true"><span class="num">0</span><small>м</small><span class="meter-note"><b></b><span>найвища вершина</span></span></p>
+      </div>
+    </div>
+  </section>
+  <section id="regions-cards" class="section pt-4" aria-labelledby="regions-title">
     <div class="container-site">
-      <h2 id="regions-title" class="section-title">Регіони</h2>
+      <h2 id="regions-title" class="section-title">Регіони та гори</h2>
       <ul id="home-regions" class="peaks m-rail mt-6 md:mt-8">
-        <li data-reveal>
+        <li style="--h:2061;--a:58%;--b:72%;--c:70%;--d:52%">
           <article class="peak">
             <img src="assets/img/photos/region-chornohora.jpg" srcset="assets/img/photos/region-chornohora-800.webp 800w, assets/img/photos/region-chornohora-1280.webp 1280w, assets/img/photos/region-chornohora-1920.webp 1920w, assets/img/photos/region-chornohora-2560.webp 2560w" alt="" width="1200" height="900" loading="lazy" sizes="(min-width: 48em) 46rem, 110vw">
             <div class="peak-body">
@@ -284,7 +305,7 @@
             </div>
           </article>
         </li>
-        <li data-reveal>
+        <li style="--h:1836;--a:64%;--b:60%;--c:68%;--d:46%">
           <article class="peak">
             <img src="assets/img/photos/region-gorgany.jpg" srcset="assets/img/photos/region-gorgany-800.webp 800w, assets/img/photos/region-gorgany-1280.webp 1280w, assets/img/photos/region-gorgany-1920.webp 1920w, assets/img/photos/region-gorgany-2560.webp 2560w" alt="" width="1200" height="900" loading="lazy" sizes="(min-width: 48em) 46rem, 110vw">
             <div class="peak-body">
@@ -294,7 +315,7 @@
             </div>
           </article>
         </li>
-        <li data-reveal>
+        <li style="--h:1881;--a:50%;--b:71%;--c:74%;--d:57%">
           <article class="peak">
             <img src="assets/img/photos/region-svydovets.jpg" srcset="assets/img/photos/region-svydovets-800.webp 800w, assets/img/photos/region-svydovets-1280.webp 1280w, assets/img/photos/region-svydovets-1920.webp 1920w, assets/img/photos/region-svydovets-2560.webp 2560w" alt="" width="1200" height="900" loading="lazy" sizes="(min-width: 48em) 46rem, 110vw">
             <div class="peak-body">
@@ -304,7 +325,7 @@
             </div>
           </article>
         </li>
-        <li data-reveal>
+        <li style="--h:1681;--a:56%;--b:66%;--c:67%;--d:58%">
           <article class="peak">
             <img src="assets/img/photos/region-borzhava.jpg" srcset="assets/img/photos/region-borzhava-800.webp 800w, assets/img/photos/region-borzhava-1280.webp 1280w, assets/img/photos/region-borzhava-1920.webp 1920w, assets/img/photos/region-borzhava-2560.webp 2560w" alt="" width="1200" height="900" loading="lazy" sizes="(min-width: 48em) 46rem, 110vw">
             <div class="peak-body">
@@ -314,7 +335,7 @@
             </div>
           </article>
         </li>
-        <li data-reveal>
+        <li style="--h:1268;--a:42%;--b:49%;--c:47%;--d:40%">
           <article class="peak">
             <img src="assets/img/photos/region-beskydy.jpg" srcset="assets/img/photos/region-beskydy-800.webp 800w, assets/img/photos/region-beskydy-1280.webp 1280w, assets/img/photos/region-beskydy-1920.webp 1920w, assets/img/photos/region-beskydy-2560.webp 2560w" alt="" width="1200" height="900" loading="lazy" sizes="(min-width: 48em) 46rem, 110vw">
             <div class="peak-body">
@@ -328,73 +349,13 @@
     </div>
   </section>
 
-  <!-- ===== Популярні маршрути (з data.json) ===== -->
-  <section class="section pt-4" aria-labelledby="popular-title">
-    <div class="container-site">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <h2 id="popular-title" class="section-title flex-1">Популярні маршрути</h2>
-        <a href="routes.html" class="inline-block py-1 text-sm font-semibold text-accent underline-offset-4 hover:underline">Усі маршрути →</a>
-      </div>
-      <p id="popular-status" class="sr-only" role="status"></p>
-      <ul id="popular-routes" class="m-rail mt-6 grid gap-6 md:mt-8 md:grid-cols-3" aria-busy="true">
-        <li class="card aspect-[4/5] animate-pulse bg-surface-2"></li>
-        <li class="card aspect-[4/5] animate-pulse bg-surface-2"></li>
-        <li class="card aspect-[4/5] animate-pulse bg-surface-2"></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- ===== Як це працює ===== -->
-  <!-- Три кроки як три «зупинки» на стежці: номер-маркер, фото, короткий опис; під ними одна кнопка в конструктор -->
-  <section class="section pt-4" aria-labelledby="how-title">
-    <div class="container-site">
-      <h2 id="how-title" class="section-title">Як це працює</h2>
-      <ol id="how-steps" data-rail-autoplay="3000" class="how-trail m-rail mt-5 grid gap-10 md:mt-12 md:grid-cols-3 md:gap-7">
-        <li class="how-card relative" data-reveal>
-          <span class="how-num" aria-hidden="true">1</span>
-          <article class="card relative flex h-full flex-col overflow-hidden">
-            <img src="assets/img/photos/how-regions.jpg" srcset="assets/img/photos/how-regions-800.webp 800w, assets/img/photos/how-regions-1280.webp 1280w, assets/img/photos/how-regions-1920.webp 1920w, assets/img/photos/how-regions-2560.webp 2560w" alt="Хребет Чорногори з полонинами" width="1600" height="900" loading="lazy" sizes="(min-width: 48em) 27rem, 90vw" class="aspect-[16/10] w-full object-cover">
-            <div class="flex flex-1 flex-col p-6">
-              <p class="text-xs font-semibold uppercase tracking-wider text-accent">Крок 1</p>
-              <h3 class="mt-1.5 font-sans text-xl">Обери регіон</h3>
-              <p class="mt-2 flex-1 text-sm text-muted">Високогірна Чорногора, кам'яні Горгани, дикий Свидовець, лагідна Боржава чи лісові Бескиди – п'ять масивів із різним характером.</p>
-            </div>
-          </article>
-        </li>
-        <li class="how-card relative" data-reveal>
-          <span class="how-num" aria-hidden="true">2</span>
-          <article class="card relative flex h-full flex-col overflow-hidden">
-            <img src="assets/img/photos/how-group.jpg" srcset="assets/img/photos/how-group-800.webp 800w, assets/img/photos/how-group-1280.webp 1280w, assets/img/photos/how-group-1920.webp 1920w, assets/img/photos/how-group-2560.webp 2560w" alt="Група мандрівників на гірській стежці" width="1600" height="900" loading="lazy" sizes="(min-width: 48em) 27rem, 90vw" class="aspect-[16/10] w-full object-cover">
-            <div class="flex flex-1 flex-col p-6">
-              <p class="text-xs font-semibold uppercase tracking-wider text-accent">Крок 2</p>
-              <h3 class="mt-1.5 font-sans text-xl">Вкажи дні й людей</h3>
-              <p class="mt-2 flex-1 text-sm text-muted">Скажи, скільки маєш часу й хто йде з тобою, – конструктор лишить тільки ті маршрути, які вам під силу.</p>
-            </div>
-          </article>
-        </li>
-        <li class="how-card relative" data-reveal>
-          <span class="how-num" aria-hidden="true">3</span>
-          <article class="card relative flex h-full flex-col overflow-hidden">
-            <img src="assets/img/photos/how-camp.jpg" srcset="assets/img/photos/how-camp-800.webp 800w, assets/img/photos/how-camp-1280.webp 1280w, assets/img/photos/how-camp-1920.webp 1920w, assets/img/photos/how-camp-2560.webp 2560w" alt="Намети на полонині ввечері" width="1600" height="900" loading="lazy" sizes="(min-width: 48em) 27rem, 90vw" class="aspect-[16/10] w-full object-cover">
-            <div class="flex flex-1 flex-col p-6">
-              <p class="text-xs font-semibold uppercase tracking-wider text-accent">Крок 3</p>
-              <h3 class="mt-1.5 font-sans text-xl">Отримай маршрут і бюджет</h3>
-              <p class="mt-2 flex-1 text-sm text-muted">Дорога, ночівлі, їжа та спорядження – одразу бачиш план походу й орієнтовний кошторис на людину.</p>
-            </div>
-          </article>
-        </li>
-      </ol>
-      <p class="mt-8 text-center md:mt-10"><a href="planner.html" class="btn-primary">Склади похід</a></p>
-    </div>
-  </section>
-
   <!-- ===== Відгуки (data.json, безперервна стрічка) ===== -->
-  <section class="section pt-4" aria-labelledby="reviews-title">
+  <section data-unready class="section pt-4" aria-labelledby="reviews-title">
     <div class="container-site">
       <h2 id="reviews-title" class="section-title">Відгуки мандрівників</h2>
       <p class="mt-3 max-w-2xl text-muted">Що кажуть ті, хто вже сходив у свій перший похід. Назва маршруту у відгуку веде на його опис.</p>
       <!-- Безперервна стрічка відгуків (як на PrompterMind): список продубльовано, CSS зсуває його на -50% по колу; пауза при наведенні/фокусі -->
-      <div class="reviews-marquee mt-8 overflow-hidden" data-reviews-slider>
+      <div class="reviews-marquee mt-8 overflow-hidden">
         <ul id="reviews-list" class="reviews-track flex w-max py-3" aria-label="Відгуки мандрівників"></ul>
       </div>
       <p id="reviews-status" class="mt-2 text-xs text-muted" role="status"></p>
@@ -403,7 +364,7 @@
 
   <!-- ===== Заклик до дії ===== -->
   <!-- Світанок над полониною під темно-зеленим шаром: заголовок, дві кнопки й посилання на поради -->
-  <section class="cta-band" aria-labelledby="cta-title">
+  <section data-unready class="cta-band" aria-labelledby="cta-title">
     <img src="assets/img/photos/hero-sunrise.webp" srcset="assets/img/photos/hero-sunrise-800.webp 800w, assets/img/photos/hero-sunrise-1280.webp 1280w, assets/img/photos/hero-sunrise-1920.webp 1920w, assets/img/photos/hero-sunrise-2560.webp 2560w" sizes="(max-aspect-ratio: 1) 150vw, 100vw" alt="" width="1920" height="1280" loading="lazy" class="cta-photo">
     <div class="container-site relative py-12 text-center md:py-24" data-reveal>
       <span class="cta-pill">
@@ -411,7 +372,7 @@
         Безкоштовно і без реєстрації
       </span>
       <h2 id="cta-title" class="mt-6 text-4xl !text-white md:text-6xl">Склади свій маршрут</h2>
-      <p class="mx-auto mt-4 max-w-xl text-lg text-white/85">Обери складність, кількість днів і бюджет – конструктор підбере маршрут і порахує витрати.</p>
+      <p class="mx-auto mt-4 max-w-xl text-lg text-white/85">Обери складність і кількість днів – конструктор підбере маршрут і складе план на кожен день.</p>
       <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row md:mt-9 md:gap-4">
         <a href="planner.html" class="btn-cta">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 20 6-11 4 6 3-4 5 9z"/><path d="M9 9V4l4 1.5L9 7"/></svg>
@@ -422,10 +383,24 @@
       <a href="tips.html" class="cta-link mt-8">Вперше в горах? Почни з порад для новачків <span aria-hidden="true">→</span></a>
     </div>
   </section>
+
+  <!-- ===== Замість пошуку, відгуків і конструктора, поки їх доробляємо (див. клас soon у head.html) ===== -->
+  <section class="cta-band soon-only" aria-labelledby="soon-title">
+    <img src="assets/img/photos/hero-sunrise.webp" srcset="assets/img/photos/hero-sunrise-800.webp 800w, assets/img/photos/hero-sunrise-1280.webp 1280w, assets/img/photos/hero-sunrise-1920.webp 1920w, assets/img/photos/hero-sunrise-2560.webp 2560w" sizes="(max-aspect-ratio: 1) 150vw, 100vw" alt="" width="1920" height="1280" loading="lazy" class="cta-photo">
+    <div class="container-site relative py-16 text-center md:py-28">
+      <span class="cta-pill">Скоро на сайті</span>
+      <h2 id="soon-title" class="mt-6 text-4xl !text-white md:text-6xl">Стежка ще будується</h2>
+      <p class="mx-auto mt-4 max-w-xl text-lg text-white/85">Готуємо пошук маршрутів, конструктор походу й відгуки мандрівників. А поки – піднімись на Говерлу й роздивись масиви на 3D-карті.</p>
+      <a href="#regiony" class="btn-outline-light mt-8">До карти</a>
+    </div>
+  </section>
 </main>
 
   <!-- Футер: меню на тлі неба, а під ним — 3D-табір (footer-camp.js). Без відеокарти чи з «менше руху» лишається нерухомий кадр -->
   <footer class="site-footer mt-auto text-ink">
+    <div class="footer-dusk" aria-hidden="true"></div>
+    <div class="footer-night dark" aria-hidden="true"></div>
+    <div class="footer-stars" aria-hidden="true"></div>
     <div class="container-site pb-4 pt-8 md:pt-10">
       <div class="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
         <a href="index.html" class="flex items-center gap-4 md:border-r md:border-line md:pr-10" aria-label="Карпатський шлях – на головну">
@@ -445,14 +420,15 @@
       </div>
       <div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-sm text-heading sm:flex-row sm:justify-between">
         <p>© <span data-year>2026</span> Карпатський шлях. Всі права захищено.</p>
-        <p>Дані 3D-карт: <a class="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a class="underline underline-offset-2" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>, <a class="underline underline-offset-2" href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover</a></p>
-        <p>Навчальний проєкт · ціни в конструкторі орієнтовні</p>
+        <p>Навчальний проєкт</p>
       </div>
     </div>
-    <div class="footer-camp" aria-hidden="true">
-      <img class="dark:hidden" src="assets/img/posters/footer-day.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
-      <img class="hidden dark:block" src="assets/img/posters/footer-night.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
-      <canvas></canvas>
+    <div class="footer-camp">
+      <img class="dark:hidden" src="assets/img/posters/camp-day.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
+      <img class="hidden dark:block" src="assets/img/posters/camp-night.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
+      <canvas aria-hidden="true"></canvas>
+      <button type="button" class="camp-tent" data-camp-tent aria-pressed="true" aria-label="Ліхтар у наметі"></button>
+      <svg class="camp-hint" aria-hidden="true"><path d="M9 11V4.5a1.75 1.75 0 0 1 3.5 0V10a1.6 1.6 0 0 1 3.2.4 1.6 1.6 0 0 1 3.1.7 1.5 1.5 0 0 1 2.7 1V16c0 3.6-2.4 6-6 6h-1.6c-2 0-3.3-.8-4.3-2.3L5.7 15a1.6 1.6 0 0 1 2.6-1.9L9 14ZM12.5 10v3m3.2-2.6V13m3.1-1.9v2.2"/></svg>
     </div>
   </footer>
 

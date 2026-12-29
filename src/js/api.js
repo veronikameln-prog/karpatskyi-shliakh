@@ -14,7 +14,7 @@ export const API_BASE = LOCAL_HOSTS.includes(globalThis.location?.hostname)
 /** На сайті скрізь коротке тире, а дані й повідомлення сервера написано з довгим. */
 export const shortDash = (text) => text.replaceAll('—', '–');
 
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor(status, code, message, fields = null) {
     super(message);
     this.status = status;

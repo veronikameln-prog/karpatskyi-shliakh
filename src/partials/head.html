@@ -22,9 +22,19 @@
 {{ld}}{{poster}}  <!-- Тема ставиться до відмальовки сторінки, щоб не було «спалаху» -->
   <script>
     document.documentElement.classList.add('js');
+    // Недороблене ховають заглушки (клас soon, стилі — в input.css). Повну версію вмикає адреса з ?view=full, вимикає ?view=public;
+    // вибір пам'ятає браузер. На localhost одразу повна.
+    var full = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    try {
+      var v = new URLSearchParams(location.search).get('view');
+      if (v === 'full' || v === 'public') localStorage.setItem('ks-view', v);
+      v = localStorage.getItem('ks-view');
+      if (v) full = v === 'full';
+    } catch (e) {}
+    if (!full) document.documentElement.classList.add('soon');
     try {
       var t = localStorage.getItem('ks-theme');
-      if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
+      if (full && (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches))) {
         document.documentElement.classList.add('dark');
       }
       // Іншу мову підставляє i18n.js; до того сторінку не показуємо, щоб не «мигав» український текст

@@ -45,6 +45,16 @@ let ground; // сітка висот: { size, reach, heights } — reach і heig
 let land = null; // покрив і орієнтири з land-<назва>.json (scripts/make-land.mjs)
 let lakes = []; // { y, shore: [[x, z], …], box }
 
+/** Між великими кроками побудови віддаємо хід сторінці: гортання й меню не чекають на 3D. */
+const breathe = () => new Promise((done) => { setTimeout(done, 0); });
+/** Те саме всередині довгого циклу: пауза, лише коли крок триває вже понад 12 мс. */
+let busySince = 0;
+async function breatheIfLong() {
+  if (performance.now() - busySince < 12) return;
+  await breathe();
+  busySince = performance.now();
+}
+
 async function loadGround(file, size) {
   const [home, buffer] = await Promise.all([`${file}.json`, `${file}.bin`].map(async (name, i) => {
     const res = await fetch(`data/relief/${name}`);
@@ -53,8 +63,10 @@ async function loadGround(file, size) {
   }));
   if (home.unit) [UNIT, BASE, TREELINE] = [home.unit, home.base, home.treeline];
   const source = new Int16Array(buffer);
+  await breathe();
   const heights = refine(source, home.size, size).map((h) => ((h - BASE) / UNIT) * LIFT);
   ground = { size, reach: (home.reach * 1000) / UNIT, heights };
+  await breathe();
   lakes = (home.water || []).map(digLake);
   return home;
 }
@@ -160,8 +172,11 @@ function headings(trail, count, lakeFrom, lake) {
 /** Місце камери, поки стежка обходить озеро: стоїть над берегом, куди прийшла стежка, де схил найнижчий. */
 function lakeView({ middle: [cx, cz], radius, y }, arrival) {
   const back = Math.atan2(arrival.z - cz, arrival.x - cx);
-  const views = [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9].map((turn) => {
-    const point = new THREE.Vector3(cx + Math.cos(back + turn) * (radius + 36), y + 22, cz + Math.sin(back + turn) * (radius + 36));
+  const off = Math.min(36, 13 + radius); // до малого озера підходимо ближче, інакше його майже не видно
+  // До малого озера стежка часто спускається зі схилу: дивимося з будь-якого боку, звідки видно не згори
+  const turns = [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, ...(off < 36 ? [1.3, -1.3, 1.7, -1.7, 2.2, -2.2, 2.7, -2.7] : [])];
+  const views = turns.map((turn) => {
+    const point = new THREE.Vector3(cx + Math.cos(back + turn) * (radius + off), y + off * 0.6, cz + Math.sin(back + turn) * (radius + off));
     for (let k = 0.4; k <= 1; k += 0.05) point.y = Math.max(point.y, y + (heightAt(lerp(cx, point.x, k), lerp(cz, point.z, k)) + 4 - y) / k);
     return point;
   });
@@ -183,7 +198,9 @@ function cameraPath(trail, count, ways, orbit) {
       const clear = heightAt(lerp(here.x, point.x, k), lerp(here.z, point.z, k)) + 5 * k;
       point.y = Math.max(point.y, here.y + (clear - here.y) / k);
     }
-    if (orbit) point.lerp(shoreView, smooth(orbit.from - 0.12, orbit.from, climb));
+    // Де озеро — кінець стежки, стаємо раніше: згладжування нижче бере сусідні точки й відтягнуло б камеру назад на схил
+    const arrive = orbit && Math.min(orbit.from, 0.93);
+    if (orbit) point.lerp(shoreView, smooth(arrive - 0.12, arrive, climb));
     return point;
   });
   // Згладжуємо, щоб камера не смикалася на кожному горбку
@@ -255,12 +272,13 @@ function woodAt(x, z) {
   return sum;
 }
 
-function terrain(rocky) {
+async function terrain(rocky) {
   const { size, heights } = ground;
   const geometry = new THREE.PlaneGeometry(2, 2, size - 1, size - 1).rotateX(-Math.PI / 2);
   const position = geometry.attributes.position;
   const point = new THREE.Vector3();
   for (let i = 0; i < position.count; i += 1) position.setXYZ(i, nodeAt(i % size), heights[i], nodeAt(Math.floor(i / size)));
+  await breathe();
   geometry.computeVertexNormals();
 
   // Приблизні висотні пояси Карпат, м
@@ -275,6 +293,7 @@ function terrain(rocky) {
   const colors = new Float32Array(position.count * 3);
   const color = new THREE.Color();
   for (let i = 0; i < position.count; i += 1) {
+    if (i % size === 0) await breatheIfLong();
     const x = position.getX(i);
     const z = position.getZ(i);
     const f = Math.min(2061, Math.max(400, belt(metres(position.getY(i))) + (noise(x * 0.16, z * 0.16) - 0.5) * 130));
@@ -305,6 +324,7 @@ function terrain(rocky) {
   const step = Math.ceil((size - 1) / 10);
   for (let row = 0; row < size - 1; row += step) {
     for (let col = 0; col < size - 1; col += step) {
+      await breatheIfLong();
       const index = [];
       const box = new THREE.Box3();
       const [bottom, right] = [Math.min(size - 1, row + step), Math.min(size - 1, col + step)];
@@ -651,17 +671,19 @@ function sky() {
 }
 
 /** Створює сцену. render(climb, intro, time): climb — частка підйому, intro — 0…1, наближення від загального плану до стежки. */
-export async function createScene(canvas, { small, route }) {
+/** small — телефон, light — слабкий комп'ютер: менше дерев, хмар і сніжинок, рідша сітка рельєфу. */
+export async function createScene(canvas, { small, light = small, route }) {
   const place = async () => {
     const res = await fetch(`data/relief/land-${route || 'home'}.json`);
     if (!res.ok) throw new Error(`land: HTTP ${res.status}`);
     return res.json();
   };
   // Без карти місцевості сцена теж працює: ліс тоді росте просто до верхньої межі
-  const [home, around] = await Promise.all([loadGround(route ? `climb-${route}` : 'home', small ? 361 : 451), place().catch(() => null), ready]);
+  const [home, around] = await Promise.all([loadGround(route ? `climb-${route}` : 'home', light ? 361 : 451), place().catch(() => null), ready]);
   land = around;
+  await breathe();
   const stops = home.stops || [{ at: 1, kind: 'peak' }];
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !light, powerPreference: 'high-performance' });
   renderer.debug.checkShaderErrors = false; // перевірка змушує чекати на відеокарту
   const FINEST = Math.min(window.devicePixelRatio, 1.5);
   let ratio = FINEST;
@@ -683,7 +705,9 @@ export async function createScene(canvas, { small, route }) {
   const sampleAt = (climb) => samples[Math.round(climb * LAST)];
   const goal = stops.find((stop) => stop.goal) || stops[0];
   const count = Math.max(80, Math.round(length / 6));
-  const lake = goal.kind === 'lake' && lakes.reduce((best, item) => (!best || item.radius > best.radius ? item : best), null);
+  // Озер дорогою буває кілька — мета те, чий берег найближче до кінця підйому
+  const fromShore = ({ middle, radius }) => Math.hypot(middle[0] - sampleAt(goal.at).x, middle[1] - sampleAt(goal.at).z) - radius;
+  const lake = goal.kind === 'lake' && lakes.reduce((best, item) => (!best || fromShore(item) < fromShore(best) ? item : best), null);
   samples.at(-1).far = length;
   const ways = route ? headings(samples, count, goal.at, lake) : null;
   const cameraSamples = cameraPath(samples, count, ways, lake && { lake, from: goal.at });
@@ -700,7 +724,9 @@ export async function createScene(canvas, { small, route }) {
     scene.add(falls.group);
     for (let k = 0; k <= 1; k += 0.1) clear.push([new THREE.Vector3().lerpVectors(falls.group.position, cameraSamples.at(-1), k), 7 - k * 3]);
   }
-  scene.add(terrain(home.rocky));
+  await breathe();
+  scene.add(await terrain(home.rocky));
+  await breathe();
 
   // Хати: справжня забудова, а де її на карті немає — кілька умовних біля старту й фінішу
   const { spots, meshes } = houses(samples);
@@ -722,7 +748,11 @@ export async function createScene(canvas, { small, route }) {
     scene.add(sprite);
     labels.push({ sprite, reach });
   };
-  const nameOf = ({ name, en }) => (lang !== 'uk' && en) || t(name || '');
+  // Назва зі словника сайту, далі англійська з карти; без перекладу — запасний підпис («Укриття»)
+  const nameOf = ({ name, en }, spare) => {
+    const own = t(name || '');
+    return lang === 'uk' || own !== name ? own : en || spare || own;
+  };
   const taken = stops.filter((stop) => stop.kind === 'peak').map((stop) => sampleAt(stop.at));
   const spotOf = ([east, north], apart) => {
     const point = new THREE.Vector3((east * 1000) / UNIT, 0, (north * -1000) / UNIT);
@@ -738,7 +768,7 @@ export async function createScene(canvas, { small, route }) {
   };
   (land?.things || []).forEach((thing) => {
     const { point, nearest } = spotOf(thing.at, true);
-    if (lakeAt(point.x, point.z, 0.5) || (falls && falls.group.position.distanceTo(point) < 14)) return;
+    if (lakeAt(point.x, point.z, 3.5) || (falls && falls.group.position.distanceTo(point) < 14)) return;
     let model;
     if (thing.kind === 'waterfall') {
       const small = waterfall(point, nearest, 0.55);
@@ -752,7 +782,7 @@ export async function createScene(canvas, { small, route }) {
     scene.add(model);
     clear.push([point, 3]);
     const title = { guidepost: 'Вказівник', board: 'Карта місцевості', hut: 'Притулок', shelter: 'Укриття', camp: 'Місце для намету', viewpoint: 'Краєвид', spring: 'Джерело', waterfall: 'Водоспад', cross: 'Хрест', memorial: 'Пам\'ятний знак' }[thing.kind];
-    addLabel(thing.name ? nameOf(thing) : t(title), point.clone().setY(point.y + 3.6), 34);
+    addLabel(thing.name ? nameOf(thing, t(title)) : t(title), point.clone().setY(point.y + 3.6), 34);
   });
   // Назви довколишніх вершин
   (land?.peaks || []).forEach((peak) => {
@@ -773,15 +803,18 @@ export async function createScene(canvas, { small, route }) {
     scene.add(flock);
   }
 
+  await breathe();
   const nearTrees = Math.min(14000, Math.max(5000, length * 22));
-  const share = small ? 0.36 : 1;
+  const share = light ? 0.36 : 1;
   scene.add(...forest(Math.round(nearTrees * share), Math.round(15000 * share), samples, clear, home.beech));
+  await breathe();
   const { material: waterMaterial, surfaces } = water();
   if (surfaces.length) scene.add(...surfaces);
   scene.add(streams(waterMaterial));
   stops.filter((stop) => stop.name === 'Піп Іван').forEach((stop) => scene.add(observatory(sampleAt(stop.at))));
 
   // Стежка: тьмяна попереду, світиться там, де вже пройдено
+  await breathe();
   const curve = new THREE.CatmullRomCurve3(samples);
   curve.arcLengthDivisions = LAST * 3;
   const TUBE = Math.max(900, LAST * 2);
@@ -790,6 +823,7 @@ export async function createScene(canvas, { small, route }) {
   // Колір — як маркування: на Говерлу стежка зелена
   const walked = tube(0.18, new THREE.MeshBasicMaterial({ color: route ? '#ffffff' : '#4dff88', vertexColors: Boolean(route), fog: false }));
   scene.add(walked);
+  await breathe();
   const glow = softDot([[0, 1], [0.12, 0.9], [0.3, 0.3], [1, 0]]);
   const marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#ffd28a', blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
   scene.add(marker);
@@ -809,7 +843,7 @@ export async function createScene(canvas, { small, route }) {
   if (cloth.length) scene.add(...cloth);
 
   const puff = softDot([[0, 0.55], [0.45, 0.28], [1, 0]]);
-  const clouds = Array.from({ length: small ? 16 : 38 }, () => {
+  const clouds = Array.from({ length: light ? 16 : 38 }, () => {
     const cloud = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, transparent: true, opacity: 0.55, depthWrite: false, fog: false }));
     const width = 50 + random() * 60;
     cloud.scale.set(width, width * 0.3, 1);
@@ -832,8 +866,32 @@ export async function createScene(canvas, { small, route }) {
     const r = Math.sqrt(1 - y * y);
     return [Math.cos(a) * r * 650, y * 650, Math.sin(a) * r * 650];
   }, new THREE.PointsMaterial({ color: '#dfe9ff', size: 1.7, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false }));
-  const motes = dots(small ? 160 : 420, () => [(random() - 0.5) * 70, (random() - 0.5) * 44, (random() - 0.5) * 70],
+  const motes = dots(light ? 160 : 420, () => [(random() - 0.5) * 70, (random() - 0.5) * 44, (random() - 0.5) * 70],
     new THREE.PointsMaterial({ map: glow, color: '#ffffff', size: 0.34, transparent: true, opacity: 0.6, depthWrite: false, fog: false }));
+
+  // Негода біля вершини Говерли: сніжинки в кубі довкола камери, що повертаються згори, коли впадуть
+  const FLAKES = light ? 800 : 2200;
+  const ROOM = 26;
+  const flakes = route ? null : dots(FLAKES, () => [random() * ROOM, random() * ROOM, random() * ROOM],
+    new THREE.PointsMaterial({ map: softDot([[0, 1], [0.55, 0.9], [1, 0]]), color: '#ffffff', size: 0.15, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+  const flakesFrom = flakes && flakes.geometry.attributes.position.array.slice();
+  const wrap = (value) => ((value % ROOM) + ROOM) % ROOM - ROOM / 2;
+  let fallen = 0;
+  function snow(storm, time, step) {
+    // Сніг розходиться за часом, а не за прокруткою: спершу поодинокі сніжинки, далі густіше, навіть коли гортають швидко
+    fallen += (storm - fallen) * (1 - Math.exp(-step * 0.9));
+    flakes.visible = fallen > 0.004;
+    if (!flakes.visible) return;
+    flakes.geometry.setDrawRange(0, Math.ceil(FLAKES * fallen ** 1.5));
+    flakes.material.opacity = 0.9 * smooth(0, 0.35, fallen);
+    const { x, y, z } = camera.position;
+    const points = flakes.geometry.attributes.position;
+    for (let i = 0; i < FLAKES; i += 1) {
+      const drift = Math.sin(time * 0.8 + i) * 0.7;
+      points.setXYZ(i, x + wrap(flakesFrom[i * 3] + time * 1.5 + drift - x), y + wrap(flakesFrom[i * 3 + 1] - time * (1.3 + (i % 5) * 0.25) - y), z + wrap(flakesFrom[i * 3 + 2] + drift - z));
+    }
+    points.needsUpdate = true;
+  }
 
   const dome = sky();
   scene.add(dome);
@@ -896,7 +954,10 @@ export async function createScene(canvas, { small, route }) {
     overview.lerpVectors(samples[0], summit, away < 380 ? 0.6 : 0.85).y = lerp(samples[0].y, summit.y, 0.46);
   }
 
+  let drawnAt = 0;
   function render(climb, intro, time) {
+    const step = Math.min(0.1, Math.max(0, time - drawnAt));
+    drawnAt = time;
     along(samples, climb, here);
     along(cameraSamples, climb, position);
     if (route) {
@@ -924,10 +985,13 @@ export async function createScene(canvas, { small, route }) {
       // Підписи, що налізли б один на одного, показуємо по одному
       const { x, y } = screen.copy(sprite.position).project(camera);
       const half = sprite.scale.x / camera.aspect;
+      // …і не лізли на текст ліворуч, на позначки висоти праворуч чи за край екрана
+      const onText = small ? x + half > 0.6 && y > -0.15 && y < 0.7 : (x - half < -0.1 && y < 0.25) || (x + half > 0.8 && Math.abs(y) < 0.6);
+      if (onText || Math.abs(x) + half > 0.98) target = 0;
       if (shown.some((other) => Math.abs(other.x - x) < (other.half + half) * 1.15 && Math.abs(other.y - y) < 0.075)) target = 0;
       if (target) shown.push({ x, y, half });
       // З'являються й зникають поступово, а не блимають
-      sprite.material.opacity += (target - sprite.material.opacity) * 0.1;
+      sprite.material.opacity += (target - sprite.material.opacity) * (1 - Math.exp(-step * 6));
       sprite.visible = sprite.material.opacity > 0.01;
     });
 
@@ -939,6 +1003,14 @@ export async function createScene(canvas, { small, route }) {
     scene.fog.color.lerpColors(colors.low[0], colors.low[1], climb);
     scene.fog.near = lerp(70, 130, climb) + (1 - k) * 90;
     scene.fog.far = lerp(620, 920, climb) + (1 - k) * 100;
+    if (flakes) {
+      // Туман густішає перед вершиною й розходиться на ній, щоб відкрити краєвид
+      const storm = smooth(0.58, 0.88, climb);
+      const veil = storm * (1 - smooth(0.88, 1, climb));
+      scene.fog.near = lerp(scene.fog.near, 2, veil);
+      scene.fog.far *= (62 / scene.fog.far) ** veil; // густішає рівно, без стрибка наприкінці
+      snow(storm * lerp(0.45, 1, veil), time, step);
+    }
     dome.material.uniforms.low.value.copy(scene.fog.color);
     dome.material.uniforms.top.value.lerpColors(colors.top[0], colors.top[1], climb);
     dome.position.copy(camera.position);
@@ -980,12 +1052,15 @@ export async function createScene(canvas, { small, route }) {
     walked.geometry.setAttribute('color', new THREE.BufferAttribute(paint, 3));
   }
 
-  /** Відеокарта не встигає — трохи менше пікселів. Кроки дрібні, тож ока не чіпляють. */
-  const lighten = () => {
-    if (ratio <= FINEST * 0.88) return;
-    ratio = Math.max(FINEST * 0.88, ratio - FINEST * 0.04);
+  /** Відеокарта не встигає — трохи менше пікселів. Кроки дрібні, тож ока не чіпляють; hard — для зовсім слабкої, далі й швидше.
+      Повертає false, коли полегшувати вже нікуди. */
+  const lighten = (hard) => {
+    const least = FINEST * (hard ? 0.6 : 0.88);
+    if (ratio <= least) return false;
+    ratio = Math.max(least, ratio - FINEST * (hard ? 0.1 : 0.04));
     renderer.setPixelRatio(ratio);
     resize();
+    return true;
   };
   setNight(false);
   // Прапорці й шейдери готові до першого показу — перше гортання без затримки

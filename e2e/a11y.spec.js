@@ -1,4 +1,4 @@
-// Доступність: axe-core перевіряє кожну сторінку й відкриті стани (меню, результат конструктора, діалог заявки)
+// Доступність: axe-core перевіряє кожну сторінку й відкриті стани (меню, результат конструктора)
 // за WCAG 2.1 A/AA — у денній і нічній темі. Вигляд акаунта після входу перевіряє account.spec.js
 // (там уже є реєстрація, тож окремий акаунт для цього не створюємо — API дозволяє 5 реєстрацій на годину).
 import { test, expect } from './fixtures.js';
@@ -8,6 +8,7 @@ const PAGES = [
   ['головна', 'index.html'],
   ['каталог маршрутів', 'routes.html'],
   ['маршрут Говерла', 'route-hoverla.html'],
+  ['озеро Несамовите', 'place-nesamovyte.html'],
   ['регіони', 'regions.html'],
   ['поради', 'tips.html'],
   ['про нас', 'about.html'],
@@ -51,22 +52,12 @@ for (const theme of ['light', 'dark']) {
       await expectNoA11yViolations(page, `мобільне меню (${theme})`);
     });
 
-    test('конструктор: результат розрахунку і діалог заявки', async ({ page }) => {
+    test('конструктор: готовий план', async ({ page }) => {
       await page.goto('planner.html');
       await page.locator('#p-region').selectOption('chornohora');
       await page.locator('#planner-form [type="submit"]').click();
-      await expect(page.locator('#planner-result')).toContainText('орієнтовно з особи');
+      await expect(page.locator('#planner-result')).toContainText('День за годинами');
       await expectNoA11yViolations(page, `конструктор: результат (${theme})`);
-
-      await page.getByRole('button', { name: 'Надіслати заявку' }).click();
-      const dialog = page.getByRole('dialog', { name: 'Заявка на похід' });
-      await expect(dialog).toBeVisible();
-      await expectNoA11yViolations(page, `конструктор: діалог заявки (${theme})`);
-
-      // Помилки полів теж мають бути читабельні й пов'язані з полями
-      await dialog.getByRole('button', { name: 'Надіслати заявку' }).click();
-      await expect(dialog.locator('[aria-invalid="true"]').first()).toBeVisible();
-      await expectNoA11yViolations(page, `конструктор: діалог заявки з помилками (${theme})`);
     });
   });
 }

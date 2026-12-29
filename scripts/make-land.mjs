@@ -1,10 +1,11 @@
 // Місцевість довкола 3D-підйомів: data/relief/land-<назва>.json — де ліс, полонина, каміння й хати та що є біля стежки.
-// Запуск вручну, після make-climbs.mjs: node scripts/make-land.mjs [назва …] (без назв — головна й усі маршрути)
+// Запуск вручну, після make-climbs.mjs: node scripts/make-land.mjs [назва …] (без назв — головна, усі маршрути й місця)
 // Покрив — ESA WorldCover 2021 (© ESA WorldCover project, CC BY 4.0, супутник, 10 м), решта — © учасники OpenStreetMap, ODbL.
 import { inflateSync } from 'node:zlib';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { climbs } from './climb-list.mjs';
 import { overpass } from './osm-trails.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -140,7 +141,7 @@ if (wanted('home')) {
   const line = relation.members.filter((m) => m.type === 'way').flatMap((m) => m.geometry);
   await makeLand('home', read('data/relief/home.json').trail, [(line[0].lat + line.at(-1).lat) / 2, (line[0].lon + line.at(-1).lon) / 2]);
 }
-for (const { id } of read('data/data.json').routes) {
+for (const { id } of climbs) {
   if (!wanted(id)) continue;
   const line = read(`data/relief/${id}.json`).parts.flatMap((part) => part.line);
   const middle = (axis) => (Math.min(...line.map((p) => p[axis])) + Math.max(...line.map((p) => p[axis]))) / 2;

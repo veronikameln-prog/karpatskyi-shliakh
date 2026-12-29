@@ -151,10 +151,11 @@ function render(route, data) {
     }),
   );
 
-  const cost = $('route-cost');
-  cost.elements.region.value = route.region;
-  cost.elements.difficulty.value = route.difficulty;
-  cost.elements.days.value = String(route.days);
+  const plan = $('route-plan');
+  plan.elements.region.value = route.region;
+  plan.elements.difficulty.value = route.difficulty;
+  plan.elements.route.value = route.id;
+  plan.elements.days.value = String(route.days);
 
   const similar = data.routes
     .filter((r) => r.id !== route.id)

@@ -200,3 +200,96 @@ test('рельєф на телефоні: легенда маркування н
   expect(legend.y + legend.height).toBeLessThanOrEqual(stage.y);
   expect(stage.y + stage.height).toBeLessThanOrEqual(foot.y + 1);
 });
+
+test('«Як мине похід»: години на картках, триденний маршрут поділено на дні', async ({ page }) => {
+  await page.goto('route-hoverla.html');
+  await expect(page.locator('.day-stop time').first()).toHaveText('08:00');
+  await expect(page.locator('.day-stop', { hasText: 'Говерла' })).toBeVisible();
+  await page.goto('route-chornohora-traverse.html');
+  await expect(page.getByRole('heading', { name: /^День \d$/ })).toHaveCount(3);
+});
+
+// Без відеокарти сайт показує картки замість 3D-карти: вдаємо, що її немає
+const withoutWebGL = (page) => page.addInitScript(() => {
+  const original = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function getContext(type, ...rest) {
+    return type.startsWith('webgl') ? null : original.call(this, type, ...rest);
+  };
+});
+
+test('Регіони: без відеокарти хребет із карток виростає під час гортання', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await withoutWebGL(page);
+  await page.goto('index.html');
+  const regions = page.locator('#home-regions');
+  await expect(regions).toHaveClass(/is-waiting/);
+  await page.locator('#regions-title').evaluate((title) => title.scrollIntoView({ behavior: 'instant' }));
+  await expect(regions).toHaveClass(/is-risen/);
+  await regions.evaluate((list) => Promise.all(list.getAnimations({ subtree: true }).map((move) => move.finished)));
+  await expect(regions.locator('.peak').first()).toHaveCSS('clip-path', 'none');
+  await regions.getByRole('link', { name: 'Горгани' }).click();
+  await expect(page).toHaveURL(/regions.*#gorgany/);
+});
+
+test('Регіони: якщо 3D-карта не завантажилася, лишаються картки', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.route('**/assets/regions-map/map-all.bin', (route) => route.fulfill({ status: 404 }));
+  await page.goto('index.html');
+  if (await page.locator('#regions-map').isVisible()) await page.locator('#regions-map').evaluate((map) => map.scrollIntoView({ behavior: 'instant' }));
+  await expect(page.locator('#regions-cards')).toBeVisible();
+  await expect(page.locator('#regions-map')).toBeHidden();
+});
+
+test('Регіони: 3D-карта веде до масиву, показує фото гори, а озеро відкриває свою сторінку', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('index.html');
+  const map = page.locator('#regions-map');
+  test.skip(!(await map.isVisible()), 'тут немає відеокарти, карту замінюють картки');
+  await map.evaluate((section) => section.scrollIntoView({ behavior: 'instant' }));
+  // Одразу, поки детальна земля ще вантажиться: сусідній масив не має перехопити політ
+  await map.getByRole('button', { name: 'Боржава' }).first().click();
+  await expect.poll(() => map.evaluate((section) => section.regionsMap?.busy)).toBe(false);
+  await expect(map.getByRole('heading', { name: 'Боржава' })).toBeVisible();
+  await map.locator('.map-rail').getByRole('button', { name: 'Чорногора' }).click();
+  await expect(map.getByRole('heading', { name: 'Чорногора' })).toBeVisible();
+  await expect.poll(() => map.evaluate((section) => section.regionsMap.busy)).toBe(false);
+  await map.getByRole('link', { name: 'Говерла' }).focus();
+  await expect(map.locator('.card-spot')).toContainText('Говерла · 2061 м');
+  await expectNoA11yViolations(page, 'карта регіонів');
+  // Клік по озеру відкриває його сторінку з підйомом
+  await map.getByRole('link', { name: 'озеро Несамовите' }).press('Enter');
+  await expect(page).toHaveURL(/place-nesamovyte/);
+  await expect(page.locator('h1')).toHaveText('Озеро Несамовите');
+  await expect(page.locator('[data-ascent-height]')).toBeVisible();
+});
+
+test('каталог: сортування діє одразу, а «Назад» повертає ті самі картки', async ({ page }) => {
+  await page.goto('routes.html');
+  const cards = page.locator('#routes-grid > li');
+  await expect(cards).toHaveCount(9);
+  await page.locator('#f-sort').selectOption('peak');
+  await expect(page).toHaveURL(/sort=peak/);
+  await expect(cards.first()).toContainText('Говерла');
+
+  await page.getByRole('button', { name: 'Показати ще' }).click();
+  await expect(cards).not.toHaveCount(9);
+  const total = await cards.count();
+  const last = cards.last().getByRole('link').first();
+  await last.scrollIntoViewIfNeeded();
+  await last.click();
+  await expect(page).toHaveURL(/route-[a-z-]+\.html$/);
+  await page.goBack();
+  await expect(cards).toHaveCount(total);
+  await expect(cards.last()).toBeInViewport();
+});
+
+test('маршрут: оновлення посеред підйому лишає на тому самому місці', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('route-hoverla.html');
+  await expect(page.locator('#route-content')).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 1600, behavior: 'instant' }));
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => Math.abs(window.scrollY - 1600) < 5)).toBe(true);
+  await page.waitForTimeout(800); // відгуки й карта догружаються — місце не має зрушити
+  expect(await page.evaluate(() => Math.abs(window.scrollY - 1600))).toBeLessThan(5);
+});

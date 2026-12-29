@@ -2,7 +2,7 @@
 // Правила — ті самі, що в API (src/schemas/trip.ts): до 80 символів, без керівних символів; порожня — без назви.
 import { el } from './data.js';
 
-export const TRIP_TITLE_MAX = 80;
+const TRIP_TITLE_MAX = 80;
 let fieldCount = 0;
 
 export function checkTripTitle(value) {

@@ -14,7 +14,10 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { places } from './climb-list.mjs';
+import { distanceKm } from './osm-trails.mjs';
 import { climbPanels } from './climb-panels.mjs';
+import { dayPlan } from './day-plan.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_URL = 'https://karpatskyi-shliakh.pages.dev';
@@ -124,8 +127,7 @@ const routeLd = (route) => jsonLd({
 });
 
 /** Панелі й шкала 3D-підйому: зупинки маршруту — звичайний HTML, видно й без JS. */
-function climbHtml(route) {
-  const climb = JSON.parse(read(`data/relief/climb-${route.id}.json`));
+function climbHtml(route, climb = JSON.parse(read(`data/relief/climb-${route.id}.json`))) {
   const panels = climbPanels(route, climb);
   const items = panels.map(({ from, at, to, altitude, title, text }) => `<li class="ascent-panel" data-ascent-panel data-from="${from}"${at === undefined ? '' : ` data-at="${at}"`}${to ? ` data-to="${to}"` : ''}>
           <p class="ascent-kicker">${altitude} м</p>
@@ -141,6 +143,21 @@ function climbHtml(route) {
         ${buttons.join('\n        ')}
       </nav>`,
   };
+}
+
+/** «Як мине похід»: картки з годинами, окремий рядок на кожен день. */
+function dayHtml(route) {
+  const plan = dayPlan(route, JSON.parse(read(`data/relief/climb-${route.id}.json`)));
+  const row = (items) => `<ol class="day-row m-rail">
+          ${items.map(({ time, title, altitude, photo }, i) => `<li class="day-stop" style="--i:${i}">
+            <img src="${photo}" alt="" width="800" height="1000" loading="lazy" decoding="async" sizes="(min-width: 48em) 34rem, 120vw">
+            <time datetime="${time}">${time}</time>
+            <p class="day-place">${escapeText(title)}</p>${altitude ? `
+            <p class="day-height">${altitude} м</p>` : ''}
+          </li>`).join('\n          ')}
+        </ol>`;
+  return plan.map((items, i) => (plan.length > 1 ? `<h3 class="day-name">День ${i + 1}</h3>
+        ` : '') + row(items)).join('\n        ');
 }
 
 function routePage(template, route) {
@@ -161,7 +178,39 @@ function routePage(template, route) {
       routeDescription: route.description,
       routeRedirect: '',
       routeProfile: climb.profile,
-    }).replace('{{routePosters}}', () => posters(route.id)).replace('{{routePanels}}', () => climb.panels).replace('{{routeRail}}', () => climb.rail),
+    }).replace('{{routePosters}}', () => posters(route.id)).replace('{{routePanels}}', () => climb.panels).replace('{{routeRail}}', () => climb.rail).replace('{{routeDay}}', () => dayHtml(route)),
+  };
+}
+
+/** Скільки метрів угору набирається: дрібне тремтіння даних висот (до 10 м) не рахуємо. */
+function climbGain(profile) {
+  let gain = 0;
+  let turn = profile[0];
+  for (const h of profile) {
+    if (h > turn + 10) { gain += h - turn; turn = h; } else if (h < turn) turn = h;
+  }
+  return Math.round(gain / 10) * 10;
+}
+
+/** Сторінка вершини, озера чи водоспаду з 3D-карти регіонів: такий самий підйом, як у маршруту, і коротка довідка. */
+function placePage(template, place) {
+  const climb = JSON.parse(read(`data/relief/climb-${place.id}.json`));
+  const km = (n) => String(n).replace('.', ',');
+  const { profile, panels, rail } = climbHtml(place, climb);
+  const region = catalog.regions.find((r) => r.id === place.region);
+  // Маршрути, чия стежка проходить не далі як за 600 м
+  const near = catalog.routes.filter(({ id }) => JSON.parse(read(`data/relief/${id}.json`)).parts.some(({ line }) => line.some((point) => distanceKm(point, place.at) < 0.6)));
+  return {
+    file: `${place.id}.html`,
+    poster: place.id,
+    meta: { ...template.meta, title: `${place.name} – підйом стежкою | Карпатський шлях`, description: `${place.text} Стежка ${km(climb.lengthKm)} км, старт – ${place.start}.`, image: `assets/regions-map/peak-${place.photo}.webp` },
+    body: fill(template.body, {
+      placeId: place.id, placeName: place.name, placeText: place.text, placePhoto: place.photo, placeStart: place.start, placeProfile: profile,
+      placeRegion: region.name, placeRegionId: region.id,
+      placeAltitude: climb.stops.find((stop) => stop.goal).altitude, placeKm: km(climb.lengthKm), placeGain: climbGain(climb.profile),
+    }).replace('{{placePosters}}', () => posters(place.id)).replace('{{placePanels}}', () => panels).replace('{{placeRail}}', () => rail)
+      .replace('{{placeRoutes}}', () => (near.length ? `<h3 class="mt-8 font-display text-lg text-heading">Маршрути поруч</h3>
+        <ul class="mt-2">${near.map(({ id, name }) => `<li><a class="inline-block py-1 font-semibold text-accent underline underline-offset-4" href="route-${id}.html">${escapeText(name)}</a></li>`).join('')}</ul>` : '')),
   };
 }
 
@@ -180,6 +229,7 @@ function oldRoutePage(template) {
       routeProfile: '',
       routePanels: '',
       routeRail: '',
+      routeDay: '',
       routePosters: '',
     }).replace('{{routeRedirect}}', `<style>@view-transition { navigation: none; }</style><!-- перехід без анімації: сторінку ще не намальовано -->
     <script>
@@ -191,15 +241,37 @@ function oldRoutePage(template) {
   };
 }
 
-const fill = (html, values) => Object.entries(values).reduce((out, [key, value]) => out.replaceAll(`{{${key}}}`, () => escapeText(value)), html);
+const fill = (html, values) => Object.entries(values).reduce((out, [key, value]) => out.replaceAll(`{{${key}}}`, () => escapeText(String(value))), html);
 
 const pages = readdirSync(join(root, 'src/pages')).filter((f) => f.endsWith('.html')).flatMap((file) => {
   const page = parsePage(read(`src/pages/${file}`));
-  if (file !== 'route.html') return [{ file, ...page, poster: file === 'index.html' ? 'home' : '', ld: file === 'index.html' ? SITE_LD : '', body: page.body.replace('{{posters:home}}', () => posters('home')) }];
+  if (file === 'place.html') return places.map((place) => placePage(page, place));
+  if (file !== 'route.html') return [{ file, ...page, poster: file === 'index.html' ? 'home' : '', ld: file === 'index.html' ? SITE_LD : '', body: page.body.replace('{{posters:home}}', () => posters('home'))
+    .replace('{{routeLinks}}', () => catalog.routes.map(({ id, name }) => `<li><a class="inline-block py-1 font-semibold text-accent underline" href="route-${id}.html">${escapeText(name)}</a></li>`).join('')) }];
   return [oldRoutePage(page), ...catalog.routes.map((route) => routePage(page, route))];
 });
+/** Заглушки сторінок, які ще доробляємо: видно їх, доки <html> має клас soon (head.html). Готову сторінку прибери звідси. */
+const SOON = {
+  'routes.html': ['Маршрути', 'Збираємо каталог маршрутів: від прогулянки до озера до триденного траверсу хребтом.'],
+  'regions.html': ['Регіони', 'Готуємо розповідь про п\'ять масивів Карпат. Їхню 3D-карту вже можна роздивитися на головній.'],
+  'planner.html': ['Конструктор походу', 'Незабаром тут можна буде скласти план походу на кожен день: стежка, вода, їжа й речі.'],
+  'tips.html': ['Поради', 'Пишемо поради для першого походу: що взяти, як одягнутися й коли повертати назад.'],
+  'about.html': ['Про нас', 'Скоро розкажемо, хто робить «Карпатський шлях» і навіщо.'],
+  'account.html': ['Особистий кабінет', 'Готуємо місце, де зберігатимуться твої походи.'],
+};
+const soonStub = ([title, text]) => `<section class="cta-band page-soon soon-only">
+    <img src="assets/img/photos/hero-sunrise.webp" alt="" width="1920" height="1280" class="cta-photo">
+    <div class="container-site relative py-16 text-center">
+      <span class="cta-pill">Скоро на сайті</span>
+      <h1 class="mt-6 text-4xl !text-white md:text-6xl">${title}</h1>
+      <p class="mx-auto mt-4 max-w-xl text-lg text-white/85">${text}</p>
+      <a href="index.html" class="btn-outline-light mt-8">На головну</a>
+    </div>
+  </section>`;
+
 for (const page of pages) {
-  const { file, meta, body } = page;
+  const { file, meta } = page;
+  const body = SOON[file] ? page.body.replace(/<main\b([^>]*)>/, '<main$1 data-soon>').replace('</main>', () => `  ${soonStub(SOON[file])}\n</main>`) : page.body;
   const libs = (meta.libs || '').split(',').map((s) => s.trim()).filter(Boolean);
   for (const lib of libs) if (!CDN[lib]) throw new Error(`${file}: невідома бібліотека ${lib}`);
 
@@ -236,3 +308,11 @@ for (const page of pages) {
   writeFileSync(join(root, file), html);
   console.log(`✓ ${file}`);
 }
+
+// Розклад кожного маршруту для конструктора походу (src/js/planner.js) — той самий, що на сторінці маршруту
+const dayPlans = Object.fromEntries(catalog.routes.map((route) => [
+  route.id,
+  dayPlan(route, JSON.parse(read(`data/relief/climb-${route.id}.json`)))
+    .map((items) => items.map(({ time, title, altitude }) => ({ time, title, altitude }))),
+]));
+writeFileSync(join(root, 'data/day-plans.json'), `${JSON.stringify(dayPlans)}\n`);

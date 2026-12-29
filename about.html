@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Про нас – «Карпатський шлях»</title>
-  <meta name="description" content="Навіщо ми створили «Карпатський шлях»: чесний бюджет, маршрути для новачків і безпека понад усе. Напиши нам – відповімо протягом доби.">
+  <meta name="description" content="Навіщо ми створили «Карпатський шлях»: план на кожен день, маршрути для новачків і безпека понад усе. Напиши нам – відповімо протягом доби.">
   <meta name="theme-color" content="#ECF3E6">
   <link rel="canonical" href="https://karpatskyi-shliakh.pages.dev/about">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
   <meta property="og:locale" content="uk_UA">
   <meta property="og:site_name" content="Карпатський шлях">
   <meta property="og:title" content="Про нас – «Карпатський шлях»">
-  <meta property="og:description" content="Навіщо ми створили «Карпатський шлях»: чесний бюджет, маршрути для новачків і безпека понад усе. Напиши нам – відповімо протягом доби.">
+  <meta property="og:description" content="Навіщо ми створили «Карпатський шлях»: план на кожен день, маршрути для новачків і безпека понад усе. Напиши нам – відповімо протягом доби.">
   <meta property="og:url" content="https://karpatskyi-shliakh.pages.dev/about">
   <meta property="og:image" content="https://karpatskyi-shliakh.pages.dev/assets/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
@@ -24,9 +24,19 @@
   <!-- Тема ставиться до відмальовки сторінки, щоб не було «спалаху» -->
   <script>
     document.documentElement.classList.add('js');
+    // Недороблене ховають заглушки (клас soon, стилі — в input.css). Повну версію вмикає адреса з ?view=full, вимикає ?view=public;
+    // вибір пам'ятає браузер. На localhost одразу повна.
+    var full = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    try {
+      var v = new URLSearchParams(location.search).get('view');
+      if (v === 'full' || v === 'public') localStorage.setItem('ks-view', v);
+      v = localStorage.getItem('ks-view');
+      if (v) full = v === 'full';
+    } catch (e) {}
+    if (!full) document.documentElement.classList.add('soon');
     try {
       var t = localStorage.getItem('ks-theme');
-      if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
+      if (full && (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches))) {
         document.documentElement.classList.add('dark');
       }
       // Іншу мову підставляє i18n.js; до того сторінку не показуємо, щоб не «мигав» український текст
@@ -106,11 +116,11 @@
 
       <div class="flex items-center gap-1.5">
         <!-- Лупа веде туди ж, що й «Маршрути»: показуємо її, лише коли меню сховане й місця досить -->
-        <a href="routes.html" class="hidden h-10 w-10 place-items-center rounded-full text-heading transition-colors hover:bg-surface-2 lg:grid xl:hidden" aria-label="Пошук маршруту">
+        <a href="routes.html" data-unready class="hidden h-10 w-10 place-items-center rounded-full text-heading transition-colors hover:bg-surface-2 lg:grid xl:hidden" aria-label="Пошук маршруту">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         </a>
         <span class="mx-1 hidden h-6 w-px bg-line lg:block xl:hidden" aria-hidden="true"></span>
-        <button type="button" data-theme-toggle aria-pressed="false" aria-label="Нічна тема"
+        <button type="button" data-unready data-theme-toggle aria-pressed="false" aria-label="Нічна тема"
           class="grid h-10 w-10 place-items-center rounded-full text-heading transition-colors hover:bg-surface-2">
           <svg class="h-5 w-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 13.5A8.5 8.5 0 1 1 10.5 3a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
           <svg class="hidden h-5 w-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -130,12 +140,12 @@
             <li><button type="button" class="lang-option" data-lang="pl" lang="pl">Polski</button></li>
           </ul>
         </div>
-        <a href="account.html" data-account-link aria-label="Увійти або зареєструватися"
+        <a href="account.html" data-unready data-account-link aria-label="Увійти або зареєструватися"
           class="hidden h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-heading transition-colors hover:bg-surface-2 aria-[current=page]:bg-surface-2 sm:inline-flex">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
           <span data-account-label class="max-w-[7rem] truncate">Увійти</span>
         </a>
-        <a href="planner.html" class="btn-primary btn-sm ml-1 hidden whitespace-nowrap md:inline-flex">Склади похід</a>
+        <a href="planner.html" data-unready class="btn-primary btn-sm ml-1 hidden whitespace-nowrap md:inline-flex">Склади похід</a>
         <button type="button" data-menu-toggle aria-controls="mobile-menu" aria-expanded="false" aria-label="Відкрити меню"
           class="grid h-10 w-10 place-items-center rounded-full text-heading hover:bg-surface-2 xl:hidden">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -151,10 +161,10 @@
         <li><a class="nav-link block text-base" href="planner.html">Конструктор походу</a></li>
         <li><a class="nav-link block text-base" href="tips.html">Поради</a></li>
         <li><a class="nav-link block text-base" href="about.html" aria-current="page">Про нас</a></li>
-        <li class="sm:hidden"><a class="nav-link flex items-center gap-2 text-base" href="account.html" data-account-link aria-label="Увійти або зареєструватися">
+        <li data-unready class="sm:hidden"><a class="nav-link flex items-center gap-2 text-base" href="account.html" data-account-link aria-label="Увійти або зареєструватися">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
           <span data-account-label>Увійти</span></a></li>
-        <li class="pt-2 md:hidden"><a class="btn-primary w-full" href="planner.html">Склади похід</a></li>
+        <li data-unready class="pt-2 md:hidden"><a class="btn-primary w-full" href="planner.html">Склади похід</a></li>
         <li class="flex gap-2 pt-2 sm:hidden" translate="no">
           <button type="button" class="lang-option flex-1 justify-center border border-line" data-lang="uk" lang="uk">UK</button>
           <button type="button" class="lang-option flex-1 justify-center border border-line" data-lang="en" lang="en">EN</button>
@@ -164,7 +174,7 @@
     </nav>
   </header>
 
-<main id="main">
+<main id="main" data-soon>
   <section class="page-hero" aria-labelledby="page-title">
     <img src="assets/img/photos/how-group.jpg" srcset="assets/img/photos/how-group-800.webp 800w, assets/img/photos/how-group-1280.webp 1280w, assets/img/photos/how-group-1920.webp 1920w, assets/img/photos/how-group-2560.webp 2560w" sizes="(max-aspect-ratio: 1) 150vw, 100vw" alt="" width="1600" height="900" fetchpriority="high" class="page-hero-photo object-[50%_30%]">
     <div class="container-site pb-16 pt-12 md:pb-24 md:pt-20">
@@ -177,8 +187,8 @@
     <div class="container-site grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
       <div data-reveal>
         <h2 id="mission-title" class="text-3xl md:text-4xl">Навіщо ми це зробили</h2>
-        <p class="mt-5 text-lg">Перший похід зазвичай починається з десятка відкритих вкладок: де старт, скільки йти, що брати і скільки це коштує. Ми зібрали відповіді в одному місці.</p>
-        <p class="mt-4 text-lg">Тут маршрути з чесною складністю, поради без зайвого й конструктор, який рахує бюджет до гривні.</p>
+        <p class="mt-5 text-lg">Перший похід зазвичай починається з десятка відкритих вкладок: де старт, скільки йти, що брати і де ночувати. Ми зібрали відповіді в одному місці.</p>
+        <p class="mt-4 text-lg">Тут маршрути з чесною складністю, поради без зайвого й конструктор, який складає план походу за годинами.</p>
         <dl class="mt-8 grid grid-cols-3 gap-4 border-t border-line pt-6">
           <div class="flex flex-col-reverse"><dt class="text-sm text-muted">регіонів</dt><dd class="font-display text-4xl font-bold text-heading md:text-5xl">5</dd></div>
           <div class="flex flex-col-reverse"><dt class="text-sm text-muted">маршрутів</dt><dd class="font-display text-4xl font-bold text-heading md:text-5xl">12</dd></div>
@@ -193,10 +203,10 @@
     <h2 id="values-title" class="section-title">Наші принципи</h2>
     <ul class="m-rail mt-5 grid gap-5 md:mt-8 md:grid-cols-3">
       <li class="card p-5 md:p-7" data-reveal>
-        <span class="icon-circle"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg></span>
-        <h3 class="mt-4 font-sans text-lg">Чесний бюджет</h3>
-        <p class="mt-1.5 text-sm text-muted">Показуємо, з чого складається кожна гривня: дорога, їжа, ночівля, спорядження.</p>
-        <a href="planner.html" class="mt-3 inline-block py-1 text-sm font-semibold text-accent underline-offset-4 hover:underline">Порахувати похід →</a>
+        <span class="icon-circle"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <h3 class="mt-4 font-sans text-lg">План на кожен день</h3>
+        <p class="mt-1.5 text-sm text-muted">Показуємо, о котрій ти де будеш, скільки взяти води та їжі й що покласти в рюкзак.</p>
+        <a href="planner.html" class="mt-3 inline-block py-1 text-sm font-semibold text-accent underline-offset-4 hover:underline">Скласти план →</a>
       </li>
       <li class="card p-5 md:p-7" data-reveal>
         <span class="icon-circle"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m2 20 7-12 4 6 3-4 6 10H2Z"/></svg></span>
@@ -276,7 +286,6 @@
         <li><span class="text-heading">Говерла (герой маршруту, висотна шкала)</span> – <span translate="no">Olexdj</span>, <span translate="no">суспільне надбання</span></li>
         <li><span class="text-heading">Стежка на Говерлу, прапор на вершині, смерековий ліс</span> – <span translate="no">Dmytro Petishkin</span>, <span translate="no">CC BY 4.0</span></li>
         <li><span class="text-heading">Вказівник «На г. Говерла»</span> – <span translate="no">Visem</span>, <span translate="no">CC BY-SA 3.0</span></li>
-        <li><span class="text-heading">Полонина Григорівка</span> – <span translate="no">Moahim</span>, <span translate="no">CC BY-SA 3.0</span></li>
         <li><span class="text-heading">Чорногірський хребет і село Дземброня, світанок на полонині Смотрич</span> – <span translate="no">Khoroshkov</span>, <span translate="no">CC BY-SA 4.0</span></li>
         <li><span class="text-heading">Озеро Несамовите, Сивуля</span> – <span translate="no">Nata Mostova</span>, <span translate="no">CC BY-SA 4.0</span></li>
         <li><span class="text-heading">Хом'як із хребта Синяк</span> – <span translate="no">Volodymyr Tomyn</span>, <span translate="no">CC BY-SA 4.0</span></li>
@@ -287,6 +296,36 @@
         <li><span class="text-heading">Боржава, перед Великим Верхом</span> – <span translate="no">Julia Red</span>, <span translate="no">CC BY-SA 4.0</span></li>
         <li><span class="text-heading">Намети під Попом Іваном</span> – <span translate="no">Zysko serhii</span>, <span translate="no">CC BY-SA 4.0</span></li>
       </ul>
+      <p class="mt-4 text-sm text-muted">Місця на 3D-карті регіонів:</p>
+      <ul class="mt-3 grid gap-x-8 gap-y-1.5 text-sm sm:grid-cols-2">
+        <li><span class="text-heading">Говерла</span> – <span translate="no">Olexdj</span>, <span translate="no">суспільне надбання</span></li>
+        <li><span class="text-heading">Петрос</span> – <span translate="no">Юрій Максименко</span>, <span translate="no">CC0</span></li>
+        <li><span class="text-heading">Піп Іван</span> – <span translate="no">Khoroshkov</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Бребенескул, Ворожеські озера</span> – <span translate="no">Wereskowa</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">озеро Несамовите, озеро Бребенескул, озеро Марічейка</span> – <span translate="no">Nata Mostova</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Близниця</span> – <span translate="no">Robert-Erik</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">озеро Апшинець</span> – <span translate="no">Tanya Troyan</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">озеро Герешаска</span> – <span translate="no">Mariia Nasypana</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Стіг</span> – <span translate="no">Birczanin</span>, <span translate="no">суспільне надбання</span></li>
+        <li><span class="text-heading">Унгаряска, Татарука, Догяска</span> – <span translate="no">MSha</span>, <span translate="no">суспільне надбання</span></li>
+        <li><span class="text-heading">Трояска</span> – <span translate="no">Vitalii Slyuzar (Віталій Слюзар)</span>, <span translate="no">CC BY-SA 3.0</span></li>
+        <li><span class="text-heading">Великий Котел</span> – <span translate="no">Yestaxiy</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Стій, Ґимба</span> – <span translate="no">Julia Burlachenko</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Великий Верх</span> – <span translate="no">Каїра Федір</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Плай</span> – <span translate="no">ЯдвигаВереск</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Темнатик, Молода</span> – <span translate="no">Rbrechko</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">водоспад Шипіт</span> – <span translate="no">Pafnutevich</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Парашка</span> – <span translate="no">Zerrosasha</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">водоспад Кам'янка</span> – <span translate="no">Бондар Володимир</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Зелемінь</span> – <span translate="no">Сергій Криниця (Haidamac)</span>, <span translate="no">CC BY-SA 3.0</span></li>
+        <li><span class="text-heading">водоспад Гуркало</span> – <span translate="no">Igor Luzhanov</span>, <span translate="no">CC BY-SA 3.0</span></li>
+        <li><span class="text-heading">Сивуля</span> – <span translate="no">DmitrOst</span>, <span translate="no">CC BY-SA 3.0</span></li>
+        <li><span class="text-heading">озеро Синевир</span> – <span translate="no">Misha Reme</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Ґрофа, Попадя</span> – <span translate="no">Tomasz Kuran aka Meteor2017</span>, <span translate="no">CC BY 2.5</span></li>
+        <li><span class="text-heading">Стримба</span> – <span translate="no">Клочко Ігор</span>, <span translate="no">CC BY-SA 4.0</span></li>
+        <li><span class="text-heading">Ігровець</span> – <span translate="no">EugeneB</span>, <span translate="no">CC BY-SA 3.0</span></li>
+      </ul>
+      <p class="mt-4 text-sm text-muted"><span>Знімок землі на цій карті:</span> <a href="https://s2maps.eu" target="_blank" rel="noopener" class="font-semibold text-accent underline underline-offset-4" translate="no">EOxCloudless 2016</a> – <span translate="no">EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016), CC BY 4.0</span></p>
     </details>
   </div>
 
@@ -295,10 +334,22 @@
     <p class="mt-3" data-success-text></p>
     <form method="dialog" class="mt-6"><button class="btn-primary">Добре</button></form>
   </dialog>
+  <section class="cta-band page-soon soon-only">
+    <img src="assets/img/photos/hero-sunrise.webp" srcset="assets/img/photos/hero-sunrise-800.webp 800w, assets/img/photos/hero-sunrise-1280.webp 1280w, assets/img/photos/hero-sunrise-1920.webp 1920w, assets/img/photos/hero-sunrise-2560.webp 2560w" sizes="(max-aspect-ratio: 1) 150vw, 100vw" alt="" width="1920" height="1280" class="cta-photo">
+    <div class="container-site relative py-16 text-center">
+      <span class="cta-pill">Скоро на сайті</span>
+      <h1 class="mt-6 text-4xl !text-white md:text-6xl">Про нас</h1>
+      <p class="mx-auto mt-4 max-w-xl text-lg text-white/85">Скоро розкажемо, хто робить «Карпатський шлях» і навіщо.</p>
+      <a href="index.html" class="btn-outline-light mt-8">На головну</a>
+    </div>
+  </section>
 </main>
 
   <!-- Футер: меню на тлі неба, а під ним — 3D-табір (footer-camp.js). Без відеокарти чи з «менше руху» лишається нерухомий кадр -->
   <footer class="site-footer mt-auto text-ink">
+    <div class="footer-dusk" aria-hidden="true"></div>
+    <div class="footer-night dark" aria-hidden="true"></div>
+    <div class="footer-stars" aria-hidden="true"></div>
     <div class="container-site pb-4 pt-8 md:pt-10">
       <div class="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
         <a href="index.html" class="flex items-center gap-4 md:border-r md:border-line md:pr-10" aria-label="Карпатський шлях – на головну">
@@ -318,14 +369,15 @@
       </div>
       <div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-sm text-heading sm:flex-row sm:justify-between">
         <p>© <span data-year>2026</span> Карпатський шлях. Всі права захищено.</p>
-        <p>Дані 3D-карт: <a class="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a class="underline underline-offset-2" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>, <a class="underline underline-offset-2" href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover</a></p>
-        <p>Навчальний проєкт · ціни в конструкторі орієнтовні</p>
+        <p>Навчальний проєкт</p>
       </div>
     </div>
-    <div class="footer-camp" aria-hidden="true">
-      <img class="dark:hidden" src="assets/img/posters/footer-day.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
-      <img class="hidden dark:block" src="assets/img/posters/footer-night.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
-      <canvas></canvas>
+    <div class="footer-camp">
+      <img class="dark:hidden" src="assets/img/posters/camp-day.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
+      <img class="hidden dark:block" src="assets/img/posters/camp-night.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
+      <canvas aria-hidden="true"></canvas>
+      <button type="button" class="camp-tent" data-camp-tent aria-pressed="true" aria-label="Ліхтар у наметі"></button>
+      <svg class="camp-hint" aria-hidden="true"><path d="M9 11V4.5a1.75 1.75 0 0 1 3.5 0V10a1.6 1.6 0 0 1 3.2.4 1.6 1.6 0 0 1 3.1.7 1.5 1.5 0 0 1 2.7 1V16c0 3.6-2.4 6-6 6h-1.6c-2 0-3.3-.8-4.3-2.3L5.7 15a1.6 1.6 0 0 1 2.6-1.9L9 14ZM12.5 10v3m3.2-2.6V13m3.1-1.9v2.2"/></svg>
     </div>
   </footer>
 
