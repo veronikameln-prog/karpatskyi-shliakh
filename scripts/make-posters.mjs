@@ -1,5 +1,5 @@
 // Знімає перший кадр 3D-сцени для головної й кожного маршруту: assets/img/posters/<назва>-<wide|tall>-<day|night>.webp,
-// а також 3D-табір футера (назва footer): footer-<day|night>.webp з прозорим небом.
+// а також 3D-табір футера (назва footer): camp-<day|night>.webp з прозорим небом.
 // Запуск вручну після зміни сцени чи рельєфу: npm run dev у сусідньому вікні, потім node scripts/make-posters.mjs [назва …]
 // Потрібна відеокарта: без неї сцена не запускається. Після зйомки — npm run build.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const site = `http://localhost:${process.env.PORT || 5173}`; // інший порт, якщо 5173 зайнятий: PORT=5174
 const out = join(root, 'assets/img/posters');
 const { routes } = JSON.parse(readFileSync(join(root, 'data/data.json'), 'utf8'));
 const names = process.argv.length > 2 ? process.argv.slice(2) : ['home', 'footer', ...routes.map((route) => route.id)];
@@ -19,7 +20,7 @@ const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'
 if (names.includes('footer')) {
   names.splice(names.indexOf('footer'), 1);
   const page = await browser.newPage({ viewport: { width: 2160, height: 600 } });
-  await page.goto('http://localhost:5173/privacy.html', { waitUntil: 'domcontentloaded' });
+  await page.goto(`${site}/privacy.html`, { waitUntil: 'domcontentloaded' });
   const frames = await page.evaluate(async () => {
     const canvas = document.createElement('canvas');
     canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh';
@@ -35,7 +36,7 @@ if (names.includes('footer')) {
       return [mood, canvas.toDataURL('image/webp', 0.86)];
     });
   });
-  for (const [mood, url] of frames) writeFileSync(join(out, `footer-${mood}.webp`), Buffer.from(url.split(',')[1], 'base64'));
+  for (const [mood, url] of frames) writeFileSync(join(out, `camp-${mood}.webp`), Buffer.from(url.split(',')[1], 'base64'));
   await page.close();
   console.log('✓ footer');
 }
@@ -43,7 +44,7 @@ for (const [shape, [width, height]] of Object.entries(SHAPES)) {
   if (!names.length) break;
   const page = await browser.newPage({ viewport: { width, height } });
   for (const name of names) {
-    await page.goto('http://localhost:5173/privacy.html', { waitUntil: 'domcontentloaded' }); // легка сторінка без власної сцени
+    await page.goto(`${site}/privacy.html`, { waitUntil: 'domcontentloaded' }); // легка сторінка без власної сцени
     const frames = await page.evaluate(async ({ route, small }) => {
       const canvas = document.createElement('canvas');
       canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh';

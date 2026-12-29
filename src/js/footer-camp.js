@@ -1,6 +1,7 @@
 // 3D-табір у футері: намет, ватра, ліс і хребти. Тло прозоре — небо малює CSS (.site-footer), тож сцена пасує обом темам.
 // Модуль вантажиться окремо (import() у site.js), коли людина догортала до футера. Нерухомий кадр знімає scripts/make-posters.mjs.
 import * as THREE from 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js';
+import { makeFox, turned } from './camp-fox.js';
 import { darknessAt, QUIET, stepAfter } from './evening.js';
 
 const MOODS = {
@@ -10,8 +11,8 @@ const MOODS = {
 };
 const FIRE = new THREE.Vector3(1.4, 0, 1);
 const TENT = new THREE.Vector3(-2.4, 1, 0);
-const FOX_FROM = new THREE.Vector3(8.6, 0, -3);
-const FOX_TO = new THREE.Vector3(3.3, 0, -0.7);
+/** Поліна на землі: [x, z, поворот]. Відстань між ними — щоб на телефоні влучити пальцем. */
+const LOGS = [[-3, 2.4, 0.35], [-1.5, 3, -0.3], [-0.1, 2.5, 0.6], [3.4, 2.9, -0.45], [1.5, 3.5, 0.15], [-4.4, 1.3, -0.5], [4.5, 1.4, 0.5]];
 const LANTERN = new THREE.Color('#ffd98a');
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
 
@@ -19,6 +20,18 @@ const { clamp, lerp, smoothstep } = THREE.MathUtils;
 let seed = 11;
 const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const matte = (color) => new THREE.MeshLambertMaterial({ color, flatShading: true });
+const soft = (color) => new THREE.MeshLambertMaterial({ color });
+
+/** Поліно: темна кора й світлі зрізи. */
+const timber = (radius, length) => [new THREE.CylinderGeometry(radius, radius, length, 20), [soft('#7a5238'), soft('#d9b07c'), soft('#d9b07c')]];
+
+/** Коробка з округлими ребрами. */
+function pillow(width, height, depth, round) {
+  const [x, y, r] = [width / 2 - round, height / 2 - round, round / 2];
+  const shape = new THREE.Shape();
+  shape.absarc(x, y, r, 0, Math.PI / 2).absarc(-x, y, r, Math.PI / 2, Math.PI).absarc(-x, -y, r, Math.PI, Math.PI * 1.5).absarc(x, -y, r, Math.PI * 1.5, Math.PI * 2);
+  return new THREE.ExtrudeGeometry(shape, { depth: depth - round, bevelSize: r, bevelThickness: r, bevelSegments: 4, curveSegments: 6 }).translate(0, 0, (round - depth) / 2);
+}
 
 function add(parent, geometry, material, [x, y, z], [rx, ry, rz] = [0, 0, 0]) {
   const mesh = new THREE.Mesh(geometry, material);
@@ -43,16 +56,19 @@ function softDot() {
   return new THREE.CanvasTexture(canvas);
 }
 
+/** Висота галявини в точці; біля намету рівно. */
+const ground = (x, z) => Math.min(1, Math.hypot(x, z) / 8) * (Math.sin(x * 0.35 + z * 0.2) * 0.25 + Math.sin(x * 0.13 - z * 0.3 + 2) * 0.4);
+
 function meadow() {
   const geometry = new THREE.PlaneGeometry(110, 26, 130, 30).rotateX(-Math.PI / 2);
   const { position } = geometry.attributes;
   for (let i = 0; i < position.count; i += 1) {
     const x = position.getX(i);
     const z = position.getZ(i);
-    const away = Math.min(1, Math.hypot(x, z) / 8); // біля намету рівно
-    position.setY(i, away * (Math.sin(x * 0.35 + z * 0.2) * 0.25 + Math.sin(x * 0.13 - z * 0.3 + 2) * 0.4) + random() * 0.1 - 0.06);
+    position.setY(i, ground(x, z) + random() * 0.05 - 0.03);
   }
-  const mesh = new THREE.Mesh(geometry, matte('#648f4e'));
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, soft('#648f4e'));
   mesh.receiveShadow = true;
   return mesh;
 }
@@ -60,8 +76,8 @@ function meadow() {
 function ridge(z, base, height, stretch, color) {
   const shape = new THREE.Shape();
   shape.moveTo(-70, -8);
-  for (let x = -70; x <= 70; x += 1) {
-    shape.lineTo(x, base + height * (Math.abs(Math.sin(x * 0.17 * stretch + z)) + Math.abs(Math.sin(x * 0.41 * stretch + z * 2)) * 0.45) + random() * 0.35);
+  for (let x = -70; x <= 70; x += 0.25) {
+    shape.lineTo(x, base + height * (Math.abs(Math.sin(x * 0.17 * stretch + z)) + Math.abs(Math.sin(x * 0.41 * stretch + z * 2)) * 0.45 + Math.sin(x * 1.3 + z) * 0.03));
   }
   shape.lineTo(70, -8);
   const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 1.5, bevelEnabled: false }), matte(color));
@@ -78,16 +94,19 @@ function forest() {
     const size = 1 + random() * 1.15;
     if (Math.abs(x) > 5.4 + Math.max(0, z) * 0.6 || z < -9.5) places.push([x, z, size, random() * 6, random()]);
   }
+  // Ярус гілля: м'яко розходиться донизу й закруглюється під край
+  const tier = (radius, height) => turned([[radius * 0.55, 0.05], [radius * 0.97, 0], [radius * 0.66, height * 0.27], [radius * 0.3, height * 0.62], [0, height]], 16, 12);
   const group = new THREE.Group();
   const spot = new THREE.Object3D();
   const tint = new THREE.Color();
   [
-    [new THREE.CylinderGeometry(0.08, 0.11, 0.5, 5).translate(0, 0.1, 0), '#5a4030'],
-    [new THREE.ConeGeometry(0.66, 0.95, 8).translate(0, 0.6, 0), '#2f6349'],
-    [new THREE.ConeGeometry(0.51, 0.85, 8).translate(0, 1.1, 0), '#34704f'],
-    [new THREE.ConeGeometry(0.34, 0.8, 8).translate(0, 1.6, 0), '#3b7a57'],
+    [new THREE.CylinderGeometry(0.08, 0.11, 0.5, 10).translate(0, 0.1, 0), '#5a4030'],
+    [tier(0.68, 0.95).translate(0, 0.14, 0), '#2f6349'],
+    [tier(0.55, 0.85).translate(0, 0.58, 0), '#326a4c'],
+    [tier(0.41, 0.75).translate(0, 0.99, 0), '#367251'],
+    [tier(0.27, 0.68).translate(0, 1.36, 0), '#3b7a57'],
   ].forEach(([geometry, color]) => {
-    const trees = new THREE.InstancedMesh(geometry, matte('#ffffff'), places.length);
+    const trees = new THREE.InstancedMesh(geometry, soft('#ffffff'), places.length);
     places.forEach(([x, z, size, turn, shade], i) => {
       spot.position.set(x, -0.05, z);
       spot.rotation.y = turn;
@@ -105,8 +124,8 @@ function forest() {
 
 function camp() {
   const group = new THREE.Group();
-  const wood = matte('#7a5238');
-  const stone = matte('#8f918a');
+  const wood = soft('#7a5238');
+  const stone = soft('#8f918a');
 
   const tent = new THREE.Group();
   tent.position.set(-2.6, 0, -0.5);
@@ -122,7 +141,7 @@ function camp() {
     const cloth = matte('#c96a26');
     cloth.side = THREE.DoubleSide;
     add(tent, new THREE.ShapeGeometry(flap), cloth, [0, 0, 1.6]);
-    [-1.4, 1.4].forEach((z) => add(tent, new THREE.CylinderGeometry(0.03, 0.03, 0.4, 5), wood, [side * 1.75, 0.12, z], [0, 0, side * 0.4]));
+    [-1.4, 1.4].forEach((z) => add(tent, new THREE.CylinderGeometry(0.03, 0.03, 0.4, 10), wood, [side * 1.75, 0.12, z], [0, 0, side * 0.4]));
   });
   group.add(tent);
 
@@ -130,77 +149,26 @@ function camp() {
   const pack = new THREE.Group();
   pack.position.set(-0.75, 0, 0.75);
   pack.rotation.set(-0.12, 0.5, 0);
-  add(pack, new THREE.BoxGeometry(0.55, 0.8, 0.36), matte('#2f7d86'), [0, 0.42, 0]);
-  add(pack, new THREE.BoxGeometry(0.42, 0.34, 0.16), matte('#25646c'), [0, 0.3, 0.24]);
-  add(pack, new THREE.CylinderGeometry(0.13, 0.13, 0.72, 8), matte('#e3c26a'), [0, 0.93, 0], [0, 0, Math.PI / 2]);
+  add(pack, pillow(0.55, 0.8, 0.36, 0.2), soft('#2f7d86'), [0, 0.42, 0]);
+  add(pack, pillow(0.42, 0.34, 0.16, 0.1), soft('#25646c'), [0, 0.3, 0.24]);
+  add(pack, new THREE.CapsuleGeometry(0.13, 0.5, 6, 18), soft('#e3c26a'), [0, 0.93, 0], [0, 0, Math.PI / 2]);
   group.add(pack);
 
   // Кострище: камені, дрова й дві колоди, щоб сісти
   for (let i = 0; i < 9; i += 1) {
     const angle = (i / 9) * Math.PI * 2;
-    add(group, new THREE.DodecahedronGeometry(0.15 + (i % 3) * 0.03), stone, [FIRE.x + Math.cos(angle) * 0.68, 0.06, FIRE.z + Math.sin(angle) * 0.68], [i, i, 0]);
+    add(group, new THREE.SphereGeometry(0.17 + (i % 3) * 0.03, 18, 14).scale(1, 0.72, 0.85), stone, [FIRE.x + Math.cos(angle) * 0.68, 0.06, FIRE.z + Math.sin(angle) * 0.68], [0, i, 0.15]);
   }
-  for (let i = 0; i < 5; i += 1) add(group, new THREE.CylinderGeometry(0.07, 0.07, 1, 6), wood, [FIRE.x, 0.18, FIRE.z], [0, i * 1.25, 1.25]);
-  add(group, new THREE.CylinderGeometry(0.21, 0.21, 1.7, 8), wood, [FIRE.x + 0.1, 0.2, FIRE.z + 1.65], [0, 0.15, Math.PI / 2]);
-  add(group, new THREE.CylinderGeometry(0.21, 0.21, 1.5, 8), wood, [FIRE.x + 1.85, 0.2, FIRE.z + 0.1], [0, 1.35, Math.PI / 2]);
+  for (let i = 0; i < 5; i += 1) add(group, ...timber(0.07, 1), [FIRE.x, 0.18, FIRE.z], [0, i * 1.25, 1.25]);
+  add(group, ...timber(0.21, 1.7), [FIRE.x + 0.1, 0.2, FIRE.z + 1.65], [0, 0.15, Math.PI / 2]);
+  add(group, ...timber(0.21, 1.5), [FIRE.x + 1.85, 0.2, FIRE.z + 0.1], [0, 1.35, Math.PI / 2]);
   return group;
-}
-
-/** Лис дивиться вздовж +x. Лапи й хвіст — окремі частини, бо рухаються. */
-function makeFox() {
-  const fox = new THREE.Group();
-  const body = new THREE.Group();
-  const fur = matte('#d9692b');
-  const cream = matte('#f6e6d0');
-  const dark = matte('#3a2a24');
-  const part = (parent, ...rest) => {
-    const mesh = add(parent, ...rest);
-    mesh.castShadow = false; // карта тіней нерухома, а лис ходить
-    return mesh;
-  };
-  part(body, new THREE.CylinderGeometry(0.17, 0.2, 0.8, 7), fur, [0, 0, 0], [0, 0, Math.PI / 2]);
-  part(body, new THREE.IcosahedronGeometry(0.19), cream, [0.38, -0.03, 0]);
-  const head = new THREE.Group();
-  head.position.set(0.55, 0.24, 0);
-  part(head, new THREE.IcosahedronGeometry(0.21), fur, [0, 0, 0]);
-  part(head, new THREE.ConeGeometry(0.11, 0.3, 6), cream, [0.24, -0.05, 0], [0, 0, -Math.PI / 2]);
-  part(head, new THREE.IcosahedronGeometry(0.035), dark, [0.39, -0.05, 0]);
-  [-1, 1].forEach((side) => {
-    part(head, new THREE.ConeGeometry(0.08, 0.22, 4), fur, [-0.03, 0.24, side * 0.11]);
-    part(head, new THREE.IcosahedronGeometry(0.028), dark, [0.17, 0.05, side * 0.1]);
-  });
-  const tail = new THREE.Group();
-  tail.position.set(-0.4, 0.02, 0);
-  part(tail, new THREE.ConeGeometry(0.15, 0.6, 7), fur, [-0.28, 0, 0], [0, 0, -Math.PI / 2]);
-  part(tail, new THREE.ConeGeometry(0.13, 0.26, 7), cream, [-0.68, 0, 0], [0, 0, Math.PI / 2]);
-  body.add(head, tail);
-  const legs = [[0.28, 0.1], [0.28, -0.1], [-0.28, 0.1], [-0.28, -0.1]].map(([x, z]) => part(fox, new THREE.CylinderGeometry(0.045, 0.035, 0.36, 5).translate(0, -0.18, 0), dark, [x, 0.36, z]));
-  fox.add(body);
-  fox.scale.setScalar(1.6);
-  fox.visible = false;
-
-  /** way — від лісу (0) до ватри (1); rest — наскільки лис уже вмостився. */
-  return { fox, pose(time, way, rest, leaving) {
-    fox.visible = way > 0;
-    if (!fox.visible) return;
-    fox.position.lerpVectors(FOX_FROM, FOX_TO, way);
-    fox.rotation.y = Math.atan2(FOX_FROM.z - FOX_TO.z, FOX_TO.x - FOX_FROM.x) + (leaving ? Math.PI : 0);
-    const walking = way < 1 ? 1 : 0;
-    legs.forEach((leg, i) => {
-      leg.rotation.z = walking * Math.sin(time * 9 + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.5;
-      leg.position.y = lerp(0.36, 0.1, rest);
-      leg.scale.y = lerp(1, 0.25, rest);
-    });
-    body.position.y = lerp(0.44 + walking * Math.abs(Math.sin(time * 9)) * 0.03, 0.19, rest) + Math.sin(time * 1.8) * 0.008;
-    head.rotation.y = Math.sin(time * 0.6) * 0.3 * rest;
-    tail.rotation.y = lerp(Math.sin(time * 5) * 0.15, 1.1 + Math.sin(time * 1.3) * 0.18, rest);
-  } };
 }
 
 export function createCamp(canvas) {
   seed = 11;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio, 1.5), 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false; // усе, що кидає тінь, нерухоме
@@ -213,7 +181,7 @@ export function createCamp(canvas) {
   const sun = new THREE.DirectionalLight();
   sun.position.set(-9, 11, 9);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 1024);
+  sun.shadow.mapSize.set(4096, 2048);
   Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 12, bottom: -12, far: 50 });
   sun.shadow.bias = -0.002;
   const lamp = new THREE.PointLight('#ff9a4a', 9, 17, 1.6);
@@ -225,11 +193,21 @@ export function createCamp(canvas) {
   const door = site.getObjectByName('door').material;
   cloth.emissive.set('#ff9a3c');
   const { fox, pose } = makeFox();
-  const log = add(scene, new THREE.CylinderGeometry(0.09, 0.09, 0.9, 6), matte('#8a5f41'), [0, 0, 0]);
-  log.castShadow = log.visible = false;
   scene.add(fox);
 
   const dot = softDot();
+  /** М'яка тінь під тим, що рухається: справжня карта тіней нерухома. */
+  const shade = (width, depth) => {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, depth).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: dot, color: '#0c1a0c', transparent: true, depthWrite: false }));
+    scene.add(mesh);
+    return mesh;
+  };
+  const foxShade = shade(2.1, 1.3);
+  const logs = LOGS.map(([x, z, turn]) => {
+    const mesh = add(scene, ...timber(0.13, 0.95), [x, ground(x, z) + 0.12, z], [0, turn, Math.PI / 2]);
+    mesh.castShadow = false;
+    return { mesh, home: mesh.position.clone(), turn, shade: shade(1.35, 0.6) };
+  });
   const sprite = (color, blending = THREE.NormalBlending) => {
     const item = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color, blending, transparent: true, depthWrite: false, fog: false }));
     scene.add(item);
@@ -245,8 +223,8 @@ export function createCamp(canvas) {
   glow.position.set(FIRE.x, 0.8, FIRE.z - 0.2);
   glow.scale.set(6, 4.6, 1);
 
-  const flames = [['#ff7a1f', 0.36, 1.25, 0], ['#ff9a26', 0.25, 0.95, 0.16], ['#ffb93a', 0.22, 0.85, -0.14], ['#ffe99a', 0.13, 0.55, 0]].map(([color, radius, height, shift], i) => {
-    const flame = add(scene, new THREE.ConeGeometry(radius, height, 7).translate(0, height / 2, 0), new THREE.MeshBasicMaterial({ color, fog: false }), [FIRE.x + shift, 0.16, FIRE.z + i * 0.07]);
+  const flames = [['#ff7a1f', 0.36, 1.35, 0], ['#ff9a26', 0.25, 1, 0.16], ['#ffb93a', 0.22, 0.88, -0.14], ['#ffe99a', 0.13, 0.55, 0]].map(([color, radius, height, shift], i) => {
+    const flame = add(scene, turned([[0, 0], [radius * 0.85, height * 0.12], [radius * 0.9, height * 0.32], [radius * 0.42, height * 0.68], [0, height]], 20, 20), new THREE.MeshBasicMaterial({ color, fog: false }), [FIRE.x + shift, 0.16, FIRE.z + i * 0.07]);
     flame.castShadow = false;
     return flame;
   });
@@ -299,11 +277,17 @@ export function createCamp(canvas) {
     return [(spot.x + 1) / 2 * canvas.clientWidth, (1 - spot.y) / 2 * canvas.clientHeight];
   }
 
+  /** Навпаки: точка сцени під курсором, на площині перед самою ватрою. */
+  function aim(x, y) {
+    spot.set(x / canvas.clientWidth * 2 - 1, 1 - y / canvas.clientHeight * 2, 0.5).unproject(camera).sub(camera.position);
+    return spot.multiplyScalar((FIRE.z + 0.6 - camera.position.z) / spot.z).add(camera.position);
+  }
+
   /** time — секунди; pointer.x / pointer.y — від −0,5 до 0,5.
-      show — вечір біля ватри: heat — сила вогню, flare — секунди від спалаху, toss — політ поліна (0–1), flies, lantern, way, rest, leaving. */
-  function render(time, pointer, { heat = 1, flare = 9, toss = 0, flies: glowing = 0, lantern = 1, way = 0, rest = 0, leaving = false } = {}) {
+      show — вечір біля ватри: heat — сила вогню, flare — секунди від спалаху, eager — поліно вже над вогнем, flies, lantern, way, rest, leaving. */
+  function render(time, pointer, { heat = 1, flare = 9, eager = 0, flies: glowing = 0, lantern = 1, way = 0, rest = 0, leaving = false } = {}) {
     const flash = Math.exp(-flare * 2.2);
-    const size = heat + flash * 0.9;
+    const size = heat + flash * 0.9 + eager * 0.25;
     camera.position.set(pointer.x * 4, 3.5 - pointer.y * 1.4, 13);
     camera.lookAt(target);
     flames.forEach((flame, i) => {
@@ -336,16 +320,25 @@ export function createCamp(canvas) {
       scale.setScalar(0.24);
       material.opacity = glowing * Math.max(0, Math.sin(time * 1.1 + i * 1.9));
     });
-    log.visible = toss > 0;
-    log.position.set(lerp(FIRE.x - 1.6, FIRE.x, toss), lerp(0.5, 0.35, toss) + Math.sin(toss * Math.PI) * 1.5, lerp(FIRE.z + 2.2, FIRE.z, toss));
-    log.rotation.set(toss * 5, 0, 1.2 + toss * 2);
+    logs.forEach(({ mesh, shade: under }) => {
+      const floor = ground(mesh.position.x, mesh.position.z);
+      const height = Math.max(0, mesh.position.y - floor - 0.12);
+      under.visible = mesh.visible;
+      under.position.set(mesh.position.x, floor + 0.05, mesh.position.z);
+      under.rotation.y = mesh.rotation.y;
+      under.material.opacity = 0.55 * mesh.scale.x / (1 + height * 2.5);
+    });
     door.color.set('#4a2f1d').lerp(LANTERN, lantern);
     cloth.emissiveIntensity = cloth.userData.dark * lantern * 0.32;
     pose(time, way, rest, leaving);
+    foxShade.visible = fox.visible;
+    fox.position.y = ground(fox.position.x, fox.position.z);
+    foxShade.position.set(fox.position.x, fox.position.y + 0.05, fox.position.z);
+    foxShade.material.opacity = 0.5;
     renderer.render(scene, camera);
   }
 
-  return { readSky, setDarkness, resize, render, locate };
+  return { readSky, setDarkness, resize, render, locate, aim, logs };
 }
 
 /** Оживляє футер: малює лише тоді, коли його видно; сцена м'яко повертається за мишкою. */
@@ -354,26 +347,145 @@ export function startCamp(footer) {
   const camp = createCamp(canvas);
   const root = document.documentElement;
   const dark = () => root.classList.contains('dark');
-  const [night, dusk, words, fire, tent] = ['.footer-night', '.footer-dusk', '.container-site', '[data-camp-fire]', '[data-camp-tent]'].map((name) => footer.querySelector(name));
+  const [night, dusk, words, hand, tent] = ['.footer-night', '.footer-dusk', '.container-site', '.camp-hand', '[data-camp-tent]'].map((name) => footer.querySelector(name));
 
   // ---------- Вечір біля ватри: поліна ведуть від заходу сонця до зір і лиса, а без дров настає світанок ----------
   let logs = 0;
   let quiet = 0;
   let darkness = darknessAt(0, dark());
-  const show = { heat: 1, flare: 9, toss: 0, flies: 0, lantern: 1, way: 0, rest: 0, leaving: false };
+  const show = { heat: 1, flare: 9, eager: 0, flies: 0, lantern: 1, way: 0, rest: 0, leaving: false };
   const step = () => stepAfter(logs, dark());
 
-  function land() {
-    show.toss = 0;
+  // Над кожним поліном лежить прозора кнопка: її тягнуть мишкою чи пальцем, а натиснуте чи обране з клавіатури поліно летить саме
+  let held = null;
+  const cursor = { x: 0, y: 0 };
+  const pieces = camp.logs.map((log, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'camp-log';
+    button.setAttribute('aria-label', 'Підкинути поліно у вогонь');
+    tent.before(button);
+    const piece = { ...log, button, state: 'ground', fly: 0, from: new THREE.Vector3(), sway: i };
+    let start = null;
+    let dragged = false;
+    const follow = (event) => {
+      const box = canvas.getBoundingClientRect();
+      cursor.x = event.clientX - box.left;
+      cursor.y = event.clientY - box.top;
+    };
+    button.addEventListener('pointerdown', (event) => {
+      if (event.button || held || piece.state !== 'ground') return;
+      button.setPointerCapture(event.pointerId);
+      start = [event.clientX, event.clientY];
+      dragged = false;
+      follow(event);
+    });
+    button.addEventListener('pointermove', (event) => {
+      if (!start) return;
+      follow(event);
+      if (!dragged && Math.hypot(event.clientX - start[0], event.clientY - start[1]) > 6) {
+        dragged = true;
+        held = piece;
+        piece.state = 'held';
+        footer.classList.add('is-dragging');
+      }
+    });
+    const drop = (event) => {
+      if (!start) return;
+      start = null;
+      if (held !== piece) return;
+      held = null;
+      footer.classList.remove('is-dragging');
+      if (event.type === 'pointerup' && overFire()) toss(piece);
+      else piece.state = 'ground'; // не влучили — поліно котиться на своє місце
+    };
+    button.addEventListener('pointerup', drop);
+    button.addEventListener('pointercancel', drop);
+    button.addEventListener('click', () => {
+      if (!dragged && piece.state === 'ground') toss(piece);
+      dragged = false;
+    });
+    return piece;
+  });
+
+  const overFire = () => {
+    const point = camp.aim(cursor.x, cursor.y);
+    return Math.hypot(point.x - FIRE.x, (point.y - 0.8) * 0.7) < 1.3;
+  };
+
+  function toss(piece) {
+    piece.state = 'fly';
+    piece.fly = 0;
+    piece.from.copy(piece.mesh.position);
+    quiet = 0;
+  }
+
+  function land(piece) {
+    piece.state = 'burnt';
+    piece.mesh.visible = false;
+    if (document.activeElement === piece.button) pieces.find(({ state }) => state === 'ground')?.button.focus({ preventScroll: true });
+    piece.button.hidden = true;
     show.flare = 0;
     show.heat = Math.min(1.7, show.heat + 0.25);
     logs += 1;
   }
-  fire.addEventListener('click', () => {
-    if (show.toss) land(); // попереднє поліно ще летить
-    show.toss = 0.01;
-    quiet = 0;
-  });
+
+  function dawn() {
+    logs = 0;
+    pieces.filter(({ state }) => state === 'burnt').forEach((piece) => {
+      piece.state = 'ground';
+      piece.button.hidden = false;
+      piece.mesh.visible = true;
+      piece.mesh.position.copy(piece.home);
+      piece.mesh.rotation.set(0, piece.turn, Math.PI / 2);
+      piece.mesh.scale.setScalar(0.01);
+    });
+  }
+
+  function movePieces(dt, time) {
+    const ease = (seconds) => 1 - Math.exp(-dt / seconds);
+    pieces.forEach((piece) => {
+      const { mesh, home, turn, button, state } = piece;
+      if (state === 'fly') {
+        piece.fly += dt / 0.5;
+        const t = Math.min(1, piece.fly);
+        mesh.position.lerpVectors(piece.from, FIRE, t);
+        mesh.position.y += 0.3 * t + Math.sin(t * Math.PI) * 0.9;
+        mesh.rotation.x += dt * 5;
+        if (t === 1) land(piece);
+      } else if (state === 'held') {
+        const point = camp.aim(cursor.x, cursor.y);
+        point.y = Math.max(0.25, point.y);
+        mesh.position.lerp(point, ease(0.05));
+        mesh.rotation.y += (0.2 - mesh.rotation.y) * ease(0.12);
+        mesh.rotation.z = Math.PI / 2 + Math.sin(time * 4 + piece.sway) * 0.08;
+      } else if (state === 'ground') {
+        const lift = button.matches(':hover, :focus-visible') ? 0.12 : 0;
+        spot.copy(home).setY(home.y + lift);
+        mesh.position.lerp(spot, ease(0.14));
+        mesh.rotation.y += (turn - mesh.rotation.y) * ease(0.14);
+        mesh.rotation.z += (Math.PI / 2 - mesh.rotation.z) * ease(0.14);
+        mesh.scale.setScalar(mesh.scale.x + (1 - mesh.scale.x) * ease(0.6));
+      }
+    });
+    show.eager += ((held && overFire() ? 1 : 0) - show.eager) * ease(0.12);
+  }
+  const spot = new THREE.Vector3();
+
+  // Підказка: рука бере поліно, веде до вогню й відпускає. Зникає, щойно людина спробувала сама
+  let hint = 0;
+  function showHand(dt) {
+    if (logs || held || pieces.some(({ state }) => state === 'fly')) hint = -1.5;
+    else hint = (hint + dt) % 5;
+    const t = clamp(hint, 0, 5);
+    const move = smoothstep(t, 0.7, 2.1);
+    const [x0, y0] = camp.locate(pieces[1].mesh.position);
+    const [x1, y1] = camp.locate(spot.copy(FIRE).setY(0.7));
+    hand.style.opacity = smoothstep(t, 0, 0.35) * (1 - smoothstep(t, 2.4, 2.9));
+    const grip = 1 - 0.14 * smoothstep(t, 0.35, 0.6) * (1 - smoothstep(t, 2.1, 2.35));
+    hand.style.transform = `translate(${lerp(x0, x1, move).toFixed(1)}px, ${(lerp(y0, y1, move) - Math.sin(move * Math.PI) * 18).toFixed(1)}px) scale(${grip.toFixed(3)})`;
+  }
+
   tent.addEventListener('click', () => tent.setAttribute('aria-pressed', String(tent.getAttribute('aria-pressed') !== 'true')));
 
   function paintSky() {
@@ -386,11 +498,7 @@ export function startCamp(footer) {
 
   function live(dt) {
     quiet += dt;
-    if (logs && quiet > QUIET) logs = 0;
-    if (show.toss) {
-      show.toss += dt / 0.6;
-      if (show.toss >= 1) land();
-    }
+    if (logs && !held && quiet > QUIET) dawn();
     const near = (value, goal, seconds) => value + (goal - value) * (1 - Math.exp(-dt / seconds));
     const now = step();
     const goal = darknessAt(now, dark());
@@ -408,12 +516,14 @@ export function startCamp(footer) {
     if (!show.leaving || show.rest < 0.05) show.way = clamp(show.way + (show.leaving ? -dt : dt) / 5, 0, 1);
   }
 
-  /** Кнопки стоять над ватрою й наметом, хоч як повернута камера. */
+  /** Кнопки стоять над поліном і наметом, хоч як повернута камера. */
   function placeButtons() {
-    const [fireX] = camp.locate(FIRE);
-    const [tentX, tentY] = camp.locate(TENT);
-    fire.style.transform = `translateX(calc(${fireX.toFixed(1)}px - 50%))`;
-    tent.style.transform = `translate(calc(${tentX.toFixed(1)}px - 50%), calc(${tentY.toFixed(1)}px - 50%))`;
+    const place = (button, point) => {
+      const [x, y] = camp.locate(point);
+      button.style.transform = `translate(calc(${x.toFixed(1)}px - 50%), calc(${y.toFixed(1)}px - 50%))`;
+    };
+    place(tent, TENT);
+    pieces.forEach(({ button, mesh }) => place(button, mesh.position));
   }
 
   const theme = () => {
@@ -439,12 +549,15 @@ export function startCamp(footer) {
   let frame = 0;
   let last = 0;
   function draw(now) {
-    live(Math.min(0.1, (now - last) / 1000)); // поки футера не видно, вечір стоїть на місці
+    const dt = Math.min(0.1, (now - last) / 1000); // поки футера не видно, вечір стоїть на місці
+    live(dt);
+    movePieces(dt, now / 1000);
     last = now;
     pointer.x += (goal.x - pointer.x) * 0.05;
     pointer.y += (goal.y - pointer.y) * 0.05;
     camp.render(now / 1000, pointer, show);
     placeButtons();
+    showHand(dt);
     footer.classList.add('has-camp');
     frame = requestAnimationFrame(draw);
   }
