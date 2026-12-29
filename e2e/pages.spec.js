@@ -190,7 +190,12 @@ test('«Як дістатися» веде до старту саме цього
 test('рельєф на телефоні: легенда маркування не під моделлю', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('route-syvulia.html');
-  await expect(page.locator('#relief')).toBeVisible();
+  // Без відеокарти (сервер CI) сайт ховає рельєф: показуємо секцію самі й міряємо лише розкладку
+  await expect(page.locator('#route-title')).toContainText('Сивуля');
+  await page.evaluate(() => {
+    document.querySelector('#relief').hidden = false;
+    document.querySelector('[data-relief-trail]').innerHTML = '<p>Синє маркування: 3,9 км</p>'.repeat(5);
+  });
   const [legend, stage, foot] = await Promise.all(['[data-relief-trail]', '[data-relief-stage]', '.relief-foot'].map((s) => page.locator(s).boundingBox()));
   expect(legend.y + legend.height).toBeLessThanOrEqual(stage.y);
   expect(stage.y + stage.height).toBeLessThanOrEqual(foot.y + 1);
