@@ -1,14 +1,9 @@
-// Горизонтальна стрічка карток на телефоні (клас .m-rail у CSS): крапки під стрічкою й, за бажанням, автопрокрутка.
-// На планшеті й десктопі стрічки немає (звичайна сітка), тому крапки сховані, а автопрокрутка не запускається.
-//
-// initRail(list)                     — крапки показують, яка картка зараз, і перемикають на потрібну
-// initRail(list, { autoplay: 3000 }) — ще й сама гортає кожні 3 с; зупиняється назавжди,
-//                                      щойно людина торкнулась стрічки, крапок чи клавіатури
+// Горизонтальна стрічка карток на телефоні (клас .m-rail у CSS): крапки під стрічкою показують, яка картка зараз,
+// і перемикають на потрібну. На планшеті й десктопі стрічки немає (звичайна сітка), тому крапки сховані.
 
-const mobile = window.matchMedia('(max-width: 47.99em)');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function initRail(list, { autoplay = 0 } = {}) {
+export function initRail(list) {
   if (!list) return;
   const dots = list.nextElementSibling?.classList.contains('rail-dots') ? list.nextElementSibling : document.createElement('div');
   if (!dots.isConnected) {
@@ -67,37 +62,4 @@ export function initRail(list, { autoplay = 0 } = {}) {
   // Картки підвантажились або змінились (популярні маршрути приходять з data.json) — оновлюємо крапки
   new MutationObserver(renderDots).observe(list, { childList: true });
   renderDots();
-
-  if (!autoplay || reduceMotion) return;
-
-  // ---------- Автопрокрутка ----------
-  let stopped = false;
-  let onScreen = false;
-  let timer = 0;
-
-  function tick() {
-    if (stopped || !onScreen || !mobile.matches || document.hidden) return;
-    const count = items().length;
-    if (count > 1) goTo((current() + 1) % count);
-  }
-  const restart = () => {
-    clearInterval(timer);
-    if (!stopped) timer = setInterval(tick, autoplay);
-  };
-  // Людина сама вибирає картку — більше не заважаємо
-  const stop = () => {
-    stopped = true;
-    clearInterval(timer);
-  };
-  for (const target of [list, dots]) {
-    for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'focusin']) {
-      target.addEventListener(type, stop, { passive: true });
-    }
-  }
-
-  // Гортає лише тоді, коли стрічку видно на екрані
-  new IntersectionObserver(([entry]) => {
-    onScreen = entry.isIntersecting;
-    if (onScreen) restart();
-  }, { threshold: 0.5 }).observe(list);
 }
