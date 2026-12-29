@@ -421,14 +421,15 @@
     </section>
 
     <!-- Банер конструктора -->
-    <section class="no-print pb-12 md:pb-16" aria-labelledby="cost-title">
+    <section class="no-print pb-12 md:pb-16" aria-labelledby="plan-title">
       <div class="container-site">
         <div class="relative isolate overflow-hidden rounded-3xl bg-[#163428] p-6 text-white md:p-10">
           <img src="assets/img/photos/hero-sunrise.webp" srcset="assets/img/photos/hero-sunrise-800.webp 800w, assets/img/photos/hero-sunrise-1280.webp 1280w, assets/img/photos/hero-sunrise-1920.webp 1920w, assets/img/photos/hero-sunrise-2560.webp 2560w" sizes="(max-aspect-ratio: 1) 150vw, 100vw" alt="" width="1920" height="1280" loading="lazy" class="absolute inset-y-0 right-0 -z-10 h-full w-full object-cover opacity-50 md:w-3/5 md:opacity-70 md:mask-fade-left">
-          <h2 id="cost-title" class="text-2xl text-white md:text-3xl">Скільки коштуватиме цей похід?</h2>
-          <form id="route-cost" action="planner.html" class="mt-6 flex flex-wrap items-end gap-4">
+          <h2 id="plan-title" class="text-2xl text-white md:text-3xl">Склади план цього походу</h2>
+          <form id="route-plan" action="planner.html" class="mt-6 flex flex-wrap items-end gap-4">
             <input type="hidden" name="region">
             <input type="hidden" name="difficulty">
+            <input type="hidden" name="route">
             <div>
               <label for="rc-days" class="mb-1 block text-sm">Днів</label>
               <select id="rc-days" name="days" class="field w-24 py-2 text-ink">
@@ -449,7 +450,7 @@
                 <option value="hotel">Готель</option>
               </select>
             </div>
-            <button type="submit" class="btn-white">Розрахувати в конструкторі →</button>
+            <button type="submit" class="btn-white">Скласти план →</button>
           </form>
         </div>
       </div>
@@ -496,7 +497,7 @@
       <div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-sm text-heading sm:flex-row sm:justify-between">
         <p>© <span data-year>2026</span> Карпатський шлях. Всі права захищено.</p>
         <p>Дані 3D-карт: <a class="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a class="underline underline-offset-2" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>, <a class="underline underline-offset-2" href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover</a></p>
-        <p>Навчальний проєкт · ціни в конструкторі орієнтовні</p>
+        <p>Навчальний проєкт</p>
       </div>
     </div>
     <div class="footer-camp">

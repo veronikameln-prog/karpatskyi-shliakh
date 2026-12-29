@@ -1647,7 +1647,35 @@ main:has(.cta-band) + .site-footer .footer-night {
   @apply w-6 bg-primary;
 }
 
-/* ===== Конструктор, «Як ми рахуємо»: на телефоні — компактні рядки (іконка ліворуч, текст праворуч) ===== */
+/* ===== Конструктор: готовий план ===== */
+#planner-result [data-result-body] > * { animation: plan-in 0.45s ease-out both; }
+@keyframes plan-in { from { opacity: 0; transform: translateY(0.5rem); } }
+@media (prefers-reduced-motion: reduce) {
+  #planner-result [data-result-body] > * { animation: none; }
+}
+.plan-hero {
+  @apply relative isolate mt-4 flex min-h-[15rem] flex-col justify-end overflow-hidden rounded-2xl p-5 text-white;
+}
+.plan-hero img { @apply absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-700; }
+.plan-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(8 20 12 / 0.05) 20%, rgb(8 20 12 / 0.88)); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .plan-hero:hover img { transform: scale(1.04); }
+}
+.plan-choice {
+  @apply rounded-full border border-line bg-surface px-3.5 py-2 text-sm transition-colors hover:border-accent;
+}
+.plan-choice[aria-pressed='true'] { @apply border-primary bg-primary text-on-primary; }
+/* Стежка дня: лінія з позначками, як на карті */
+.plan-day { @apply mt-3; }
+.plan-day li { @apply relative flex items-baseline gap-3 pb-4 pl-6; }
+.plan-day li::before { content: ''; position: absolute; left: 0; top: 0.45rem; width: 0.75rem; height: 0.75rem; border-radius: 999px; background: rgb(var(--primary)); }
+.plan-day li:not(:last-child)::after { content: ''; position: absolute; left: 0.3125rem; top: 1.35rem; bottom: -0.3rem; width: 2px; background: rgb(var(--line)); }
+.plan-day time { @apply w-12 shrink-0 text-sm tabular-nums text-muted; }
+.plan-pack { @apply mt-2 space-y-1.5 text-sm; }
+.plan-pack li { @apply relative pl-5; }
+.plan-pack li::before { content: ''; position: absolute; left: 0; top: 0.5rem; width: 0.4rem; height: 0.4rem; border-radius: 999px; background: rgb(var(--accent)); }
+
+/* ===== Конструктор, «Звідки ці цифри»: на телефоні — компактні рядки (іконка ліворуч, текст праворуч) ===== */
 @media (max-width: 47.99em) {
   .cost-list > li {
     display: grid;

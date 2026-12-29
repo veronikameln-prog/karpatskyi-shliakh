@@ -287,3 +287,11 @@ for (const page of pages) {
   writeFileSync(join(root, file), html);
   console.log(`✓ ${file}`);
 }
+
+// Розклад кожного маршруту для конструктора походу (src/js/planner.js) — той самий, що на сторінці маршруту
+const dayPlans = Object.fromEntries(catalog.routes.map((route) => [
+  route.id,
+  dayPlan(route, JSON.parse(read(`data/relief/climb-${route.id}.json`)))
+    .map((items) => items.map(({ time, title, altitude }) => ({ time, title, altitude }))),
+]));
+writeFileSync(join(root, 'data/day-plans.json'), `${JSON.stringify(dayPlans)}\n`);

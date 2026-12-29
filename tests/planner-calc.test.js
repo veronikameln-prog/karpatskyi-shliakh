@@ -2,10 +2,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseCount, validateTrip, calculateTrip, matchRoutes, estimatePerPerson, plannerUrl } from '../src/js/planner-calc.js';
+import { parseCount, validateTrip, buildPlan, matchRoutes, plannerUrl } from '../src/js/planner-calc.js';
 
 const { routes } = JSON.parse(readFileSync(new URL('../data/data.json', import.meta.url), 'utf8'));
-const base = { region: 'any', difficulty: 'easy', stay: 'hut', extras: [] };
+const base = { region: 'any', difficulty: 'easy', stay: 'hut' };
 
 test('edge cases введення: порожньо, текст, дроби, нуль, мінус, межі', () => {
   assert.match(parseCount('', 'days').error, /Вкажи/);
@@ -18,7 +18,7 @@ test('edge cases введення: порожньо, текст, дроби, н�
   assert.match(parseCount('0', 'days').error, /щонайменше 1/);
   assert.match(parseCount('-3', 'people').error, /щонайменше 1/);
   assert.match(parseCount('8', 'days').error, /експедиція/);
-  assert.match(parseCount('11', 'people').error, /індивідуально/);
+  assert.match(parseCount('11', 'people').error, /поділити/);
   assert.equal(parseCount(' 7 ', 'days').value, 7);
   assert.equal(parseCount('10', 'people').value, 10);
 });
@@ -29,39 +29,36 @@ test('validateTrip збирає помилки обох полів', () => {
   assert.ok(r.errors.days && r.errors.people);
 });
 
-test('розрахунок: 2 дні, 2 людини, колиба, без опцій', () => {
-  const r = calculateTrip({ ...base, days: 2, people: 2 });
-  // харчування 450×2×2 = 1800, колиба 400×1×2 = 800
-  assert.equal(r.total, 2600);
-  assert.equal(r.perPerson, 1300);
-  assert.equal(r.nights, 1);
+const easyDay = { difficulty: 'easy', days: 1 };
+const hardTraverse = { difficulty: 'hard', days: 3 };
+
+test('їжа й вода: рахуємо на всю групу, дома снідають у перший день і вечеряють в останній', () => {
+  const plan = buildPlan({ days: 2, people: 2, stay: 'tent' }, easyDay);
+  assert.deepEqual(plan.food, { breakfasts: 2, lunches: 4, dinners: 2, kg: 1.7 });
+  assert.deepEqual(plan.water, { perPerson: 1.5, group: 3 });
+
+  // у готелі їдять на місці, з собою лише обіди
+  assert.deepEqual(buildPlan({ days: 3, people: 1, stay: 'hotel' }, easyDay).food, { breakfasts: 0, lunches: 3, dinners: 0, kg: 0.8 });
 });
 
-test('усі опції: гід на групу, прокат і трансфер на кожного', () => {
-  const r = calculateTrip({ ...base, days: 3, people: 4, stay: 'hotel', extras: ['guide', 'rent', 'transfer'] });
-  // 450×3×4 + 1100×2×4 + 2500×3 + 250×3×4 + 700×4
-  assert.equal(r.total, 5400 + 8800 + 7500 + 3000 + 2800);
-  assert.equal(r.perPerson, Math.round(27500 / 4));
-});
+test('речі залежать від ночівлі, групи й складності', () => {
+  const oneDay = buildPlan({ days: 1, people: 2, stay: 'tent' }, easyDay).packing;
+  assert.ok(!oneDay.each.includes('Спальник') && !oneDay.shared.includes('Намет'));
 
-test('1 день — житло не рахується, є пояснення', () => {
-  const r = calculateTrip({ ...base, days: 1, people: 3, stay: 'hotel' });
-  assert.equal(r.total, 450 * 3);
-  assert.ok(r.notes.some((n) => /ночівля не потрібна/.test(n.text)));
+  const camp = buildPlan({ days: 3, people: 7, stay: 'tent' }, hardTraverse).packing;
+  assert.ok(camp.each.includes('Спальник') && camp.each.includes('Трекінгові палиці'));
+  assert.ok(camp.shared.includes('Намети: 3 тримісні'));
+
+  const hotel = buildPlan({ days: 2, people: 2, stay: 'hotel' }, easyDay).packing;
+  assert.ok(!hotel.each.includes('Спальник') && hotel.each.includes('Змінний одяг'));
 });
 
 test('попередження про ризиковані комбінації', () => {
-  const hardOneDay = calculateTrip({ ...base, difficulty: 'hard', days: 1, people: 2 });
-  assert.ok(hardOneDay.notes.some((n) => n.type === 'warning' && /2\+ дні/.test(n.text)));
-
-  const hardAlone = calculateTrip({ ...base, difficulty: 'hard', days: 2, people: 1 });
-  assert.ok(hardAlone.notes.some((n) => /самому/.test(n.text)));
-
-  const hotelRidge = calculateTrip({ ...base, difficulty: 'hard', days: 3, people: 2, stay: 'hotel' });
-  assert.ok(hotelRidge.notes.some((n) => /далеко від готелів/.test(n.text)));
-
-  const guideAlone = calculateTrip({ ...base, days: 2, people: 1, extras: ['guide'] });
-  assert.ok(guideAlone.notes.some((n) => n.type === 'tip' && /4 людей/.test(n.text)));
+  const has = (values, route, pattern) => buildPlan(values, route).notes.some((n) => pattern.test(n.text));
+  assert.ok(has({ days: 3, people: 1, stay: 'tent' }, hardTraverse, /самому/));
+  assert.ok(!has({ days: 3, people: 2, stay: 'tent' }, hardTraverse, /самому/));
+  assert.ok(has({ days: 3, people: 2, stay: 'hotel' }, hardTraverse, /Готелі є лише/));
+  assert.ok(has({ days: 2, people: 2, stay: 'hut' }, easyDay, /коротший/));
 });
 
 test('підбір маршрутів: точний збіг і тривалість не довша за похід', () => {
@@ -82,18 +79,23 @@ test('підбір маршрутів: якщо збігу немає — пос
   assert.notEqual(none.relaxed, null);
 });
 
-test('оцінка бюджету маршруту для фільтра каталогу', () => {
-  // 1 день: їжа 450 + трансфер 700
-  assert.equal(estimatePerPerson({ days: 1, difficulty: 'easy' }), 1150);
-  // 3 дні: їжа 1350 + 2 ночі в колибі 800 + трансфер 700
-  assert.equal(estimatePerPerson({ days: 3, difficulty: 'hard' }), 2850);
-  // Довший похід завжди не дешевший за коротший
-  assert.ok(estimatePerPerson({ days: 2, difficulty: 'medium' }) > estimatePerPerson({ days: 1, difficulty: 'medium' }));
+test('підбір маршрутів: новачкові першим не радимо складний траверс, а з рівних — довший', () => {
+  const easy = matchRoutes(routes, { region: 'chornohora', difficulty: 'easy', days: 3 });
+  assert.equal(easy.relaxed, 'difficulty');
+  assert.equal(easy.routes[0].difficulty, 'medium');
+
+  const hard = matchRoutes(routes, { region: 'chornohora', difficulty: 'hard', days: 3 });
+  assert.equal(hard.routes[0].days, 3);
 });
 
-test('адреса конструктора: похід без послуг не отримує типового трансферу', () => {
-  const params = new URL(plannerUrl({ ...base, days: 2, people: 3 }), 'https://example.test').searchParams;
-  assert.equal(params.get('extras'), '');
-  assert.equal(params.get('people'), '3');
-  assert.match(plannerUrl({ ...base, days: 1, people: 1, extras: ['guide', 'rent'] }), /extras=guide%2Crent$/);
+test('адреса конструктора: параметри й обраний маршрут', () => {
+  const values = { ...base, days: 2, people: 3 };
+  assert.equal(new URL(plannerUrl(values), 'https://example.test').searchParams.get('people'), '3');
+  assert.doesNotMatch(plannerUrl(values), /route=/);
+  assert.match(plannerUrl(values, 'hoverla'), /route=hoverla$/);
+});
+
+test('розклад зі збірки є для кожного маршруту', () => {
+  const plans = JSON.parse(readFileSync(new URL('../data/day-plans.json', import.meta.url), 'utf8'));
+  for (const route of routes) assert.equal(plans[route.id]?.length, route.days, route.id);
 });

@@ -5,7 +5,6 @@
 import { loadData, el, routeCard, routesWord, loadError } from './data.js';
 import { apiGet } from './api.js';
 import { revealOnScroll } from './site.js';
-import { estimatePerPerson } from './planner-calc.js';
 import { lang, t } from './i18n.js';
 
 // Телефон: дві колонки, тож одразу всі 12 маршрутів (6 рядків); ширший екран — по 9 (3 ряди по 3)
@@ -54,19 +53,17 @@ function readFilters() {
     region: data.get('region') || 'all',
     difficulty: data.get('difficulty') || 'all',
     days: data.get('days') || 'all',
-    budget: Number(data.get('budget')) || 0,
     sort: SORTERS[data.get('sort')] ? data.get('sort') : 'popular',
   };
 }
 
-function filtered({ q, region, difficulty, days, budget, sort }) {
+function filtered({ q, region, difficulty, days, sort }) {
   return allRoutes
     .filter((r) =>
       (!q || searchText(r).includes(q)) &&
       (region === 'all' || r.region === region) &&
       (difficulty === 'all' || r.difficulty === difficulty) &&
-      matchesDays(r, days) &&
-      (!budget || estimatePerPerson(r) <= budget))
+      matchesDays(r, days))
     .sort(SORTERS[sort]);
 }
 
@@ -80,7 +77,7 @@ function showEmpty() {
     status.tabIndex = -1; // кнопка зникає разом із карткою — фокус переходить на «Знайдено …»
     status.focus();
   });
-  empty.append(el('p', '', 'Спробуй іншу складність, тривалість чи бюджет – або подивись усі маршрути.'), reset);
+  empty.append(el('p', '', 'Спробуй іншу складність чи тривалість – або подивись усі маршрути.'), reset);
   grid.replaceChildren(empty);
   more.hidden = true;
 }
@@ -109,13 +106,12 @@ function renderLocal() {
 }
 
 function serverParams() {
-  const { q, region, difficulty, days, budget, sort } = readFilters();
+  const { q, region, difficulty, days, sort } = readFilters();
   const params = new URLSearchParams({ sort, page: String(page), limit: String(PAGE_SIZE) });
   if (q) params.set('q', q);
   if (region !== 'all') params.set('region', region);
   if (difficulty !== 'all') params.set('difficulty', difficulty);
   if (days !== 'all') params.set('days', days);
-  if (budget) params.set('budget', String(budget));
   return params;
 }
 
@@ -150,14 +146,13 @@ function render() {
 
 // ---------- Синхронізація з адресою ----------
 function writeUrl() {
-  const { region, difficulty, days, budget, sort } = readFilters();
+  const { region, difficulty, days, sort } = readFilters();
   const params = new URLSearchParams();
   const q = form.elements.q.value.trim();
   if (q) params.set('q', q);
   if (region !== 'all') params.set('region', region);
   if (difficulty !== 'all') params.set('difficulty', difficulty);
   if (days !== 'all') params.set('days', days);
-  if (budget) params.set('budget', budget);
   if (sort !== 'popular') params.set('sort', sort);
   const query = params.toString();
   history.replaceState(null, '', query ? `?${query}` : location.pathname);
@@ -172,8 +167,6 @@ function readUrl() {
   form.elements.q.value = params.get('q') || '';
   const region = params.get('region');
   if ([...form.elements.region.options].some((o) => o.value === region)) form.elements.region.value = region;
-  const budget = params.get('budget');
-  if ([...form.elements.budget.options].some((o) => o.value === budget)) form.elements.budget.value = budget;
   const sort = params.get('sort');
   if (SORTERS[sort]) form.elements.sort.value = sort;
   setRadio('difficulty', params.get('difficulty'));
@@ -191,8 +184,8 @@ function update() {
 // ---------- Телефон: фільтри під кнопкою ----------
 // На кнопці — скільки фільтрів увімкнено, щоб було видно, що каталог звужено, навіть коли панель згорнута
 function countFilters() {
-  const { region, difficulty, days, budget } = readFilters();
-  const count = [region !== 'all', difficulty !== 'all', days !== 'all', Boolean(budget)].filter(Boolean).length;
+  const { region, difficulty, days } = readFilters();
+  const count = [region !== 'all', difficulty !== 'all', days !== 'all'].filter(Boolean).length;
   filtersCount.textContent = String(count);
   filtersCount.hidden = count === 0;
 }
