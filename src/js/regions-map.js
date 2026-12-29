@@ -5,6 +5,7 @@ import * as THREE from 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/
 import { loadData } from './data.js';
 import { t } from './i18n.js';
 import { keepPlace } from './keep-place.js';
+import { newSwipe } from './swipe.js';
 
 const DIR = 'assets/regions-map/',
   SIZE = 512,
@@ -828,7 +829,7 @@ export async function startRegionsMap(section) {
       await Promise.race([
         load(list[i - 1].id).catch(() => {}),
         new Promise((done) => {
-          setTimeout(done, 1500);
+          setTimeout(done, 300);
         }),
       ]);
       if (goal !== i) return;
@@ -840,16 +841,16 @@ export async function startRegionsMap(section) {
     to.turn = from.turn + ((((to.turn - from.turn) % 360) + 540) % 360) - 180;
     const gap = Math.hypot(to.x - from.x, to.z - from.z),
       peak = Math.max(0, Math.log(Math.min(WORLD, gap * 0.95 + 8)) - (Math.log(from.half) + Math.log(to.half)) / 2);
-    tween = { carry: tween ? 1.3 : 0, from, to, peak: i && from.half < 80 ? peak : 0, past: 0, long: ready ? 3800 : 1 };
+    tween = { carry: tween ? 1.3 : 0, from, to, peak: i && from.half < 80 ? peak : 0, past: 0, long: ready ? 1800 : 1 };
   }
   function go(i, how = i === goal && i ? 'back' : '') {
     scrollTo({ top: section.getBoundingClientRect().top + scrollY + ((i + 0.5) / (N + 1)) * travel(), behavior: 'instant' });
     aim(i, how);
   }
   addEventListener('scroll', () => aim(stopAt()), { passive: true });
-  // Один рух коліщатка чи тачпада — один масив: далі не летимо, доки камера не долетіла й рука не зупинилася.
+  // Один рух коліщатка чи тачпада — один масив: далі не летимо, доки не почався новий змах.
   // На краях карти сторінка гортається далі як звичайно.
-  const wheel = { turned: 0, until: 0, inside: false };
+  const wheel = { fresh: newSwipe(), until: 0, inside: false };
   section.addEventListener(
     'wheel',
     (e) => {
@@ -857,19 +858,18 @@ export async function startRegionsMap(section) {
       const box = section.getBoundingClientRect(),
         inside = box.top <= 1 && box.bottom >= innerHeight - 1,
         time = performance.now(),
-        paused = time - wheel.turned > 180;
+        fresh = wheel.fresh(e.deltaY, time);
       if (inside && !wheel.inside) wheel.until = time + 500; // щойно догортали сюди: розгін лишаємо позаду
       wheel.inside = inside;
-      wheel.turned = time;
       if (!inside) return;
       const next = goal + Math.sign(e.deltaY);
-      if (time < wheel.until || !paused) {
+      if (time < wheel.until || !fresh) {
         e.preventDefault();
         return;
       }
       if (next < 0 || next > N) return;
       e.preventDefault();
-      wheel.until = time + 1700;
+      wheel.until = time + 700;
       // Першу й останню зупинку ставимо біля самого краю, щоб звідти не гортати порожнечу
       const spot = next === 0 ? 0.02 : next === N ? N + 0.98 : next + 0.5;
       scrollTo({ top: box.top + scrollY + (spot / (N + 1)) * travel(), behavior: 'instant' });
@@ -963,7 +963,7 @@ export async function startRegionsMap(section) {
       if (t === 1) tween = null;
     }
     // Погляд м'яко наздоганяє розрахований шлях: навіть коли людина перебила рух, ривка немає
-    const soft = !ready ? 1 : 1 - Math.exp(-dt * 5.5);
+    const soft = !ready ? 1 : 1 - Math.exp(-dt * 9);
     if (goal > 0 && !tween && !loading) {
       // Дійшли до сусіднього масиву — його назва, вершини й світло стають головними
       const away = (r) => Math.hypot(r.at.x - view.x, r.at.z - view.z) / r.area,
@@ -988,12 +988,12 @@ export async function startRegionsMap(section) {
     if (!roam.hold) mouse.sx = lerp(mouse.sx, mouse.x, 1 - Math.exp(-dt * 2.5));
     if (!roam.hold) mouse.sy = lerp(mouse.sy, mouse.y, 1 - Math.exp(-dt * 2.5));
     if (Math.abs(count.to - count.now) > 0.5) {
-      count.now = lerp(count.now, count.to, 1 - Math.exp(-dt * 2.2));
+      count.now = lerp(count.now, count.to, 1 - Math.exp(-dt * 5));
       $('.num').textContent = Math.round(count.now);
     }
     $('.map-rail').style.setProperty('--done', clamp(((-box.top / travel()) * (N + 1)) / N - 0.5 / N).toFixed(4));
     const down = goal > 0 && (tween?.past || view.half < 70) ? 1 : 0;
-    open = glide(opening, down, 1.3, dt);
+    open = glide(opening, down, 2.8, dt);
     shared.down.value = open;
     beyond.visible = open > 0.002 || warm-- > 0; // перші кадри з довкіллям: перший спуск не чекає, поки його завантажить відеокарта
     beyond.veils.forEach((veil) => {
@@ -1002,7 +1002,7 @@ export async function startRegionsMap(section) {
     // Світло згасає на попередньому масиві й загоряється на новому, коли ми вже близько
     const chosen = list[goal - 1] || null,
       near = chosen && lit === chosen ? 1 - smooth(1.6, 2.9, view.half / chosen.half) : 0;
-    shared.focus.value = glide(shining, near, near ? 2.2 : 3.6, dt);
+    shared.focus.value = glide(shining, near, near ? 5 : 8, dt);
     if (lit !== chosen && shared.focus.value < 0.03) {
       lit = chosen;
       if (lit) {
@@ -1032,7 +1032,7 @@ export async function startRegionsMap(section) {
     for (const p of Object.values(patches))
       if (p.meta && p.id !== 'all') {
         const close = goal > 0 && (p.id === list[goal - 1].id || (!tween && p.id === nearest.id)) ? 1 : 0;
-        p.show = (1 - smooth(1.2, 3.4, view.half / p.meta.half)) * glide(p.close, close, 2.2, dt);
+        p.show = (1 - smooth(1.2, 3.4, view.half / p.meta.half)) * glide(p.close, close, 5, dt);
         p.uniforms.show.value = p.show;
         p.mesh.visible = p.show > 0.002 || p.warm-- > 0;
         shared.holes.value[p.uniforms.rank.value].set(p.cx, p.cz, p.keep, p.show);

@@ -56,6 +56,12 @@
     @apply bg-bg text-ink antialiased;
     -webkit-text-size-adjust: 100%;
   }
+  /* Mac: сторінка не відтягується за верхній і нижній край. На телефоні лишаємо: там так оновлюють сторінку */
+  @media (hover: hover) and (pointer: fine) {
+    html {
+      overscroll-behavior-y: none;
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
@@ -401,6 +407,29 @@ main:has(.cta-band) + .site-footer .footer-night {
   stroke-linecap: round;
   stroke-linejoin: round;
   filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.4));
+}
+.camp-no {
+  position: absolute;
+  padding: 0.3rem 0.8rem;
+  border-radius: 1rem;
+  background: #fff3e2;
+  color: #3a241a;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -80%) scale(0.8);
+  transition: opacity 0.2s, transform 0.2s;
+}
+.camp-no.is-on { opacity: 1; transform: translate(-50%, -100%); }
+.camp-no::after { /* хвостик бульбашки */
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  border: 0.4rem solid transparent;
+  border-top-color: #fff3e2;
+  transform: translateX(-50%);
 }
 .camp-tent {
   top: 0;

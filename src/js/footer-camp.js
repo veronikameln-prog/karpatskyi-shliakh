@@ -2,6 +2,7 @@
 // Модуль вантажиться окремо (import() у site.js), коли людина догортала до футера. Нерухомий кадр знімає scripts/make-posters.mjs.
 import * as THREE from 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js';
 import { makeFox, turned } from './camp-fox.js';
+import { softDot } from './soft-dot.js';
 import { darknessAt, QUIET, stepAfter } from './evening.js';
 
 const MOODS = {
@@ -40,20 +41,6 @@ function add(parent, geometry, material, [x, y, z], [rx, ry, rz] = [0, 0, 0]) {
   mesh.castShadow = true;
   parent.add(mesh);
   return mesh;
-}
-
-/** М'яка кругла пляма для диму, іскор і сяйва. */
-function softDot() {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 128;
-  const context = canvas.getContext('2d');
-  const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gradient.addColorStop(0, 'rgba(255,255,255,1)');
-  gradient.addColorStop(0.5, 'rgba(255,255,255,0.4)');
-  gradient.addColorStop(1, 'rgba(255,255,255,0)');
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(canvas);
 }
 
 /** Висота галявини в точці; біля намету рівно. */
@@ -260,7 +247,7 @@ export function createCamp(canvas) {
   const { fox, pose } = makeFox();
   scene.add(fox);
 
-  const dot = softDot();
+  const dot = softDot([[0, 1], [0.5, 0.4], [1, 0]]); // дим, іскри, сяйво й тіні
   /** М'яка тінь під тим, що рухається: справжня карта тіней нерухома. */
   const shade = (width, depth) => {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, depth).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: dot, color: '#0c1a0c', transparent: true, depthWrite: false }));
@@ -411,7 +398,7 @@ export function createCamp(canvas) {
 
   const redrawShadows = () => { renderer.shadowMap.needsUpdate = true; };
 
-  return { readSky, setDarkness, resize, render, locate, aim, logs, ready, redrawShadows };
+  return { readSky, setDarkness, resize, render, locate, aim, logs, fox, ready, redrawShadows };
 }
 
 /** Оживляє футер: малює лише тоді, коли його видно; сцена м'яко повертається за мишкою. */
@@ -567,6 +554,36 @@ export async function startCamp(footer) {
     touch.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(2.1 - 0.3 * smoothstep(hint, 0.4, 0.8)).toFixed(3)}) translate(-10.75 -3)`);
   }
 
+  // Лиса у вогонь не кинеш: хто спробує його потягти, побачить над ним «No :(», а сам лис стоїть, де стояв
+  const refusal = document.createElement('span');
+  refusal.className = 'camp-no';
+  refusal.setAttribute('aria-hidden', 'true');
+  refusal.textContent = 'No :(';
+  tent.before(refusal);
+  let grab = null;
+  let sulk = 0; // скільки секунд ще видно відповідь
+  const above = (height) => camp.locate(spot.copy(camp.fox.position).setY(camp.fox.position.y + height));
+  canvas.addEventListener('pointerdown', (event) => {
+    if (event.button || !camp.fox.visible) return;
+    const box = canvas.getBoundingClientRect();
+    const [x, feet] = above(0);
+    const [, ears] = above(1.5);
+    const [side, up] = [Math.abs(event.clientX - box.left - x), event.clientY - box.top];
+    if (side < (feet - ears) * 0.75 && up > ears && up < feet + 6) grab = [event.clientX, event.clientY];
+  });
+  addEventListener('pointermove', (event) => {
+    if (grab && Math.hypot(event.clientX - grab[0], event.clientY - grab[1]) > 6) sulk = 1.6;
+  });
+  ['pointerup', 'pointercancel'].forEach((type) => addEventListener(type, () => { grab = null; }));
+  function showRefusal(dt) {
+    sulk = camp.fox.visible ? Math.max(0, sulk - dt) : 0;
+    refusal.classList.toggle('is-on', sulk > 0);
+    if (!sulk) return;
+    const [x, y] = above(1.6);
+    refusal.style.left = `${x.toFixed(1)}px`;
+    refusal.style.top = `${y.toFixed(1)}px`;
+  }
+
   tent.addEventListener('click', () => tent.setAttribute('aria-pressed', String(tent.getAttribute('aria-pressed') !== 'true')));
 
   function paintSky() {
@@ -645,6 +662,7 @@ export async function startCamp(footer) {
     camp.render(now / 1000, pointer, show);
     placeButtons();
     showHint(dt);
+    showRefusal(dt);
     footer.classList.add('has-camp');
   }
   new IntersectionObserver(([entry]) => {
