@@ -6,6 +6,17 @@ import { initAscent } from './ascent.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// ---------- Регіони: хребет виростає, коли до нього догортали (рух — у input.css, .is-risen) ----------
+const regions = document.getElementById('home-regions');
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  regions.classList.add('is-waiting');
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    regions.classList.replace('is-waiting', 'is-risen');
+  }, { threshold: 0.4 }).observe(regions);
+}
+
 // ---------- Обери свою гору: великі назви, активна міняє фото ----------
 const popular = document.getElementById('popular-routes');
 const popularPhotos = document.getElementById('popular-photos');

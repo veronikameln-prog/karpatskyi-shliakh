@@ -218,3 +218,16 @@ test('«Як мине похід»: години на картках, триде
   await page.goto('route-chornohora-traverse.html');
   await expect(page.getByRole('heading', { name: /^День \d$/ })).toHaveCount(3);
 });
+
+test('Регіони: хребет виростає під час гортання й лишає звичайні картки', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('index.html');
+  const regions = page.locator('#home-regions');
+  await expect(regions).toHaveClass(/is-waiting/);
+  await page.locator('#regions-title').evaluate((title) => title.scrollIntoView({ behavior: 'instant' }));
+  await expect(regions).toHaveClass(/is-risen/);
+  await regions.evaluate((list) => Promise.all(list.getAnimations({ subtree: true }).map((move) => move.finished)));
+  await expect(regions.locator('.peak').first()).toHaveCSS('clip-path', 'none');
+  await regions.getByRole('link', { name: 'Горгани' }).click();
+  await expect(page).toHaveURL(/regions.*#gorgany/);
+});

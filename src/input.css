@@ -1052,6 +1052,55 @@
   .peaks > li:focus-within { flex-grow: 2.2; }
   .peak { height: clamp(24rem, 62vh, 34rem); }
 }
+/* Регіони виростають, як гори: спершу спільний хребет із вершинами в масштабі справжніх висот (--h), потім він розкривається у фото.
+   .is-waiting і .is-risen ставить home.js; без скрипта й без руху картки просто на місці. */
+@property --meters {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+.peaks > li { --top: calc(100% - var(--h) / 2061 * 84%); position: relative; }
+.peaks.is-waiting > li { opacity: 0; }
+.peaks.is-risen .peak { animation: peak-rise 2.6s cubic-bezier(0.3, 0.7, 0.2, 1) backwards; }
+.peaks.is-risen .peak img { animation: peak-light 2.6s ease backwards; }
+.peaks.is-risen .peak-body { animation: peak-text 0.7s 2.1s ease backwards; }
+.peaks.is-risen > li::before {
+  content: counter(meters) / '';
+  counter-reset: meters var(--meters);
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  top: calc(var(--top) - 2.6rem);
+  text-align: center;
+  font: 600 1.6rem/1.2 Unbounded, 'Segoe UI', sans-serif;
+  color: rgb(var(--heading));
+  opacity: 0;
+  pointer-events: none;
+  animation: peak-meters 2.6s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+}
+.peaks.is-risen > li:nth-child(2), .peaks.is-risen > li:nth-child(2) * { --wait: 0.12s; }
+.peaks.is-risen > li:nth-child(3), .peaks.is-risen > li:nth-child(3) * { --wait: 0.24s; }
+.peaks.is-risen > li:nth-child(4), .peaks.is-risen > li:nth-child(4) * { --wait: 0.36s; }
+.peaks.is-risen > li:nth-child(5), .peaks.is-risen > li:nth-child(5) * { --wait: 0.48s; }
+.peaks.is-risen > li::before, .peaks.is-risen .peak, .peaks.is-risen .peak img { animation-delay: var(--wait, 0s); }
+@keyframes peak-rise {
+  0% { clip-path: polygon(0 100%, 0 100%, 18% 100%, 34% 100%, 50% 100%, 66% 100%, 82% 100%, 100% 100%, 100% 100%); }
+  50%, 62% { clip-path: polygon(0 100%, 0 60%, 18% calc(100% - var(--a)), 34% calc(100% - var(--b)), 50% var(--top), 66% calc(100% - var(--c)), 82% calc(100% - var(--d)), 100% 60%, 100% 100%); }
+  100% { clip-path: polygon(0 100%, 0 0, 18% 0, 34% 0, 50% 0, 66% 0, 82% 0, 100% 0, 100% 100%); }
+}
+@keyframes peak-light {
+  0%, 55% { filter: brightness(0.62) saturate(0.6); transform: scale(1.2); }
+}
+@keyframes peak-text {
+  from { opacity: 0; transform: translateY(1rem); }
+}
+@keyframes peak-meters {
+  0% { --meters: 0; top: calc(100% - 2.6rem); opacity: 0; }
+  12% { opacity: 1; }
+  50%, 62% { --meters: var(--h); top: calc(var(--top) - 2.6rem); opacity: 1; }
+  78%, 100% { --meters: var(--h); opacity: 0; }
+}
+
 /* Планшет: п'ять вузьких карток поряд — довга назва (Chornohora) має вміститися */
 @media (min-width: 48em) and (max-width: 63.99em) {
   .peak-body { padding-inline: 0.85rem; }
@@ -1225,6 +1274,7 @@
   h2, h3 { break-after: avoid; }
   figure, li { break-inside: avoid; }
   /* Те, чого ще не прогорнули на екрані, на папері теж має бути */
+  .peaks.is-waiting > li,
   .js [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
