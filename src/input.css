@@ -28,25 +28,26 @@
     color-scheme: light;
   }
 
+  /* Нічна тема «Мох»: темно-оливкове тло і яскрава молода зелень */
   .dark {
-    --bg: 13 22 18;
-    --surface: 21 34 28;
-    --surface-2: 29 47 38;
-    --text: 228 236 230;
-    --text-muted: 165 182 172;
-    --line: 45 64 54;
-    --heading: 226 238 229;
-    --primary: 134 196 154;     /* #86C49A */
-    --on-primary: 12 32 22;
-    --accent: 140 200 160;
-    --sky: 134 196 154;
-    --footer-sky: 24 48 42;
+    --bg: 19 26 17;             /* #131A11 */
+    --surface: 30 40 27;        /* #1E281B */
+    --surface-2: 42 55 37;      /* #2A3725 */
+    --text: 233 239 228;
+    --text-muted: 177 190 169;
+    --line: 61 76 54;
+    --heading: 246 250 242;
+    --primary: 159 217 122;     /* #9FD97A */
+    --on-primary: 20 34 12;
+    --accent: 172 224 138;
+    --sky: 159 217 122;
+    --footer-sky: 38 56 36;
     --logo-mountain: 255 255 255;
-    --logo-snow: 200 226 208;
-    --logo-face-a: 222 236 226;
-    --logo-face-b: 176 212 186;
-    --logo-light: 134 196 154;
-    --logo-sun: 134 196 154;
+    --logo-snow: 214 236 200;
+    --logo-face-a: 230 240 222;
+    --logo-face-b: 193 222 172;
+    --logo-light: 159 217 122;
+    --logo-sun: 159 217 122;
     color-scheme: dark;
   }
 
@@ -502,7 +503,7 @@
 }
 .route-tile:hover img { transform: scale(1.06); }
 .route-tile .badge { position: absolute; left: 1rem; top: 1rem; }
-.dark .route-tile .badge { background: #17231e; }
+.dark .route-tile .badge { background: rgb(var(--surface)); }
 .route-tile-body {
   width: 100%;
   padding: 6rem 1.25rem 1.25rem;
@@ -633,20 +634,20 @@
   font-size: 10px;
 }
 .dark .leaflet-tooltip.map-label {
-  background: #15221c;
-  color: #e2eee5;
+  background: rgb(var(--surface));
+  color: rgb(var(--text));
 }
 .dark .leaflet-container .leaflet-control-attribution {
-  background: rgb(13 22 18 / 0.8);
-  color: #a5b6ac;
+  background: rgb(var(--bg) / 0.8);
+  color: rgb(var(--text-muted));
 }
 .dark .leaflet-container .leaflet-control-attribution a {
-  color: #8cc8a0;
+  color: rgb(var(--accent));
 }
 .dark .leaflet-bar a {
-  background: #15221c;
-  color: #e2eee5;
-  border-color: #2d4036;
+  background: rgb(var(--surface));
+  color: rgb(var(--text));
+  border-color: rgb(var(--line));
 }
 
 /* Список регіонів біля карти */
@@ -1151,18 +1152,7 @@
   vertical-align: middle;
 }
 
-/* ===== Нічна тема: доопрацювання =====
-   Ідея — сутінки в горах: глибока хвоя замість чорного, туман лишається світлішим за ліс. */
-.dark {
-  --bg: 15 24 20;             /* #0F1814 */
-  --surface: 23 35 30;        /* #17231E */
-  --surface-2: 32 48 41;      /* #203029 */
-  --line: 44 62 53;
-  --text: 226 234 228;
-  --text-muted: 160 178 168;
-  --primary: 143 199 160;     /* #8FC7A0 */
-  --accent: 152 206 170;
-}
+/* ===== Нічна тема: доопрацювання ===== */
 .dark .card {
   box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.7);
 }
@@ -1174,7 +1164,7 @@
   filter: brightness(0.62) saturate(0.75) contrast(1.1);
 }
 .dark .map-pin {
-  border-color: #e2eee5;
+  border-color: rgb(var(--text));
 }
 .dark .page-hero-photo,
 .dark .cta-photo {
@@ -1215,11 +1205,11 @@
 }
 /* Контури на картах у нічній темі світліші */
 .dark .map-region {
-  stroke: #a9ddb8;
-  fill: #0f1814;
+  stroke: rgb(var(--accent));
+  fill: rgb(var(--bg));
 }
 .dark .map-route {
-  stroke: #cdeed6;
+  stroke: #dcf5c8;
 }
 
 /* Іконки складності в пошуку героя: PNG-маска, колір задає background */

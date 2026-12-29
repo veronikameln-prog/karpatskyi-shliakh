@@ -61,19 +61,19 @@ script: home.js
     <div class="container-site">
       <h2 id="search-title" class="section-title mb-8">Знайти маршрут</h2>
       <form action="routes.html" method="get" role="search" aria-label="Швидкий пошук маршруту"
-        class="mx-auto grid w-full max-w-5xl gap-5 rounded-[2rem] border border-line bg-white/85 p-5 text-left dark:border-white/10 dark:bg-[#17231E]/85 shadow-[0_20px_50px_-20px_rgb(15_36_25/0.45)] backdrop-blur-md md:grid-cols-2 lg:grid-cols-[auto_1fr_1fr_auto] md:items-end md:p-[clamp(1rem,2.5vh,1.5rem)]">
+        class="mx-auto grid w-full max-w-5xl gap-5 rounded-[2rem] border border-line bg-surface/85 p-5 text-left shadow-[0_20px_50px_-20px_rgb(15_36_25/0.45)] backdrop-blur-md md:grid-cols-2 lg:grid-cols-[auto_1fr_1fr_auto] md:items-end md:p-[clamp(1rem,2.5vh,1.5rem)]">
         <fieldset>
           <legend class="mb-2 text-sm font-semibold">Складність маршруту</legend>
           <div class="flex flex-wrap gap-2 lg:flex-nowrap">
-            <label class="relative inline-flex cursor-pointer items-center gap-2 rounded-full border border-transparent bg-[#EEF2EE] px-3.5 py-2 text-sm text-[#56645C] transition-colors hover:border-[#2F6A48]/40 has-[:checked]:border-[#2F6A48] has-[:checked]:bg-[#E3EFE6] has-[:checked]:text-[#1F4A37] [&:has(:checked)_.diff-ico]:bg-[#2F6A48] dark:bg-white/10 dark:text-[#A0B2A8] dark:has-[:checked]:border-[#8FC7A0] dark:has-[:checked]:bg-[#8FC7A0]/20 dark:has-[:checked]:text-[#DDF0E3] dark:[&:has(:checked)_.diff-ico]:bg-[#8FC7A0] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#2F6A48]">
+            <label class="relative inline-flex cursor-pointer items-center gap-2 rounded-full border border-transparent bg-surface-2 px-3.5 py-2 text-sm text-muted transition-colors hover:border-primary/40 has-[:checked]:border-primary has-[:checked]:bg-primary/15 has-[:checked]:text-heading [&:has(:checked)_.diff-ico]:bg-primary has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
               <input type="radio" name="difficulty" value="easy" class="absolute inset-0 cursor-pointer opacity-0" checked>
               <span class="diff-ico h-4 w-[30px] shrink-0 bg-[#8A918D] transition-colors diff-ico-easy" aria-hidden="true"></span>Легкий
             </label>
-            <label class="relative inline-flex cursor-pointer items-center gap-2 rounded-full border border-transparent bg-[#EEF2EE] px-3.5 py-2 text-sm text-[#56645C] transition-colors hover:border-[#2F6A48]/40 has-[:checked]:border-[#2F6A48] has-[:checked]:bg-[#E3EFE6] has-[:checked]:text-[#1F4A37] [&:has(:checked)_.diff-ico]:bg-[#2F6A48] dark:bg-white/10 dark:text-[#A0B2A8] dark:has-[:checked]:border-[#8FC7A0] dark:has-[:checked]:bg-[#8FC7A0]/20 dark:has-[:checked]:text-[#DDF0E3] dark:[&:has(:checked)_.diff-ico]:bg-[#8FC7A0] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#2F6A48]">
+            <label class="relative inline-flex cursor-pointer items-center gap-2 rounded-full border border-transparent bg-surface-2 px-3.5 py-2 text-sm text-muted transition-colors hover:border-primary/40 has-[:checked]:border-primary has-[:checked]:bg-primary/15 has-[:checked]:text-heading [&:has(:checked)_.diff-ico]:bg-primary has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
               <input type="radio" name="difficulty" value="medium" class="absolute inset-0 cursor-pointer opacity-0">
               <span class="diff-ico h-4 w-[30px] shrink-0 bg-[#8A918D] transition-colors diff-ico-medium" aria-hidden="true"></span>Середній
             </label>
-            <label class="relative inline-flex cursor-pointer items-center gap-2 rounded-full border border-transparent bg-[#EEF2EE] px-3.5 py-2 text-sm text-[#56645C] transition-colors hover:border-[#2F6A48]/40 has-[:checked]:border-[#2F6A48] has-[:checked]:bg-[#E3EFE6] has-[:checked]:text-[#1F4A37] [&:has(:checked)_.diff-ico]:bg-[#2F6A48] dark:bg-white/10 dark:text-[#A0B2A8] dark:has-[:checked]:border-[#8FC7A0] dark:has-[:checked]:bg-[#8FC7A0]/20 dark:has-[:checked]:text-[#DDF0E3] dark:[&:has(:checked)_.diff-ico]:bg-[#8FC7A0] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#2F6A48]">
+            <label class="relative inline-flex cursor-pointer items-center gap-2 rounded-full border border-transparent bg-surface-2 px-3.5 py-2 text-sm text-muted transition-colors hover:border-primary/40 has-[:checked]:border-primary has-[:checked]:bg-primary/15 has-[:checked]:text-heading [&:has(:checked)_.diff-ico]:bg-primary has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
               <input type="radio" name="difficulty" value="hard" class="absolute inset-0 cursor-pointer opacity-0">
               <span class="diff-ico h-4 w-[30px] shrink-0 bg-[#8A918D] transition-colors diff-ico-hard" aria-hidden="true"></span>Складний
             </label>
@@ -81,7 +81,7 @@ script: home.js
         </fieldset>
         <div>
           <label for="hs-days" class="mb-2 block text-sm font-semibold">Кількість днів</label>
-          <select id="hs-days" name="days" class="w-full rounded-full border-0 bg-[#EEF2EE] px-4 py-2.5 text-sm text-[#1E2A24] focus:ring-2 focus:ring-[#2F6A48] dark:bg-[#26372F] dark:text-[#E2EAE4]">
+          <select id="hs-days" name="days" class="w-full rounded-full border-0 bg-surface-2 px-4 py-2.5 text-sm text-ink focus:ring-2 focus:ring-accent">
             <option value="all">Будь-яка</option>
             <option value="1">1 день</option>
             <option value="2-3">2–3 дні</option>
@@ -89,14 +89,14 @@ script: home.js
         </div>
         <div>
           <label for="hs-budget" class="mb-2 block text-sm font-semibold">Бюджет на особу</label>
-          <select id="hs-budget" name="budget" class="w-full rounded-full border-0 bg-[#EEF2EE] px-4 py-2.5 text-sm text-[#1E2A24] focus:ring-2 focus:ring-[#2F6A48] dark:bg-[#26372F] dark:text-[#E2EAE4]">
+          <select id="hs-budget" name="budget" class="w-full rounded-full border-0 bg-surface-2 px-4 py-2.5 text-sm text-ink focus:ring-2 focus:ring-accent">
             <option value="all">Будь-який</option>
             <option value="2000">до 2 000 грн</option>
             <option value="3500">до 3 500 грн</option>
             <option value="5000" selected>до 5 000 грн</option>
           </select>
         </div>
-        <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-[#2F6A48] px-7 py-[clamp(0.75rem,1.8vh,1rem)] font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#285C3E] hover:shadow-lg dark:bg-[#8FC7A0] dark:text-[#0C2016] dark:hover:bg-[#A5D6B4]">
+        <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-[clamp(0.75rem,1.8vh,1rem)] font-semibold text-on-primary shadow-md transition hover:-translate-y-0.5 hover:brightness-95 hover:shadow-lg">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           Знайти маршрут
         </button>

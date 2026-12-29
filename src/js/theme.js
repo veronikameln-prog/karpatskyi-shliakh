@@ -24,7 +24,7 @@ function applyTheme(theme) {
 
   // Колір рядка браузера на телефоні
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', isDark ? '#0D1612' : '#F3F5F1');
+  if (meta) meta.setAttribute('content', isDark ? '#131A11' : '#F3F5F1');
 }
 
 /** На папері завжди світла тема: темні картки з'їдають чорнило, а текст на них не прочитати */
