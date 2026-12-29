@@ -6,6 +6,7 @@ import * as THREE from 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/
 import { MARKS, UNMARKED } from './marks.js';
 import { landmark, label, sheep } from './landmarks.js';
 import { lang, ready, t } from './i18n.js';
+import { softDot } from './soft-dot.js';
 
 // Для Говерли на головній; маршрут приносить свої значення в climb-<id>.json
 let UNIT = 15; // метрів в одиниці сцени
@@ -637,18 +638,6 @@ function houses(trail) {
     meshes.forEach((mesh) => mesh.setMatrixAt(i, matrix));
   });
   return { spots, meshes };
-}
-
-function softDot(stops) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 128;
-  canvas.height = 128;
-  const context = canvas.getContext('2d');
-  const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
-  stops.forEach(([at, alpha]) => gradient.addColorStop(at, `rgba(255,255,255,${alpha})`));
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(canvas);
 }
 
 function sky() {
