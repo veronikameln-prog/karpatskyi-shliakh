@@ -478,6 +478,9 @@
 
   <!-- Футер: меню на тлі неба, а під ним — 3D-табір (footer-camp.js). Без відеокарти чи з «менше руху» лишається нерухомий кадр -->
   <footer class="site-footer mt-auto text-ink">
+    <div class="footer-dusk" aria-hidden="true"></div>
+    <div class="footer-night dark" aria-hidden="true"></div>
+    <div class="footer-stars" aria-hidden="true"></div>
     <div class="container-site pb-4 pt-8 md:pt-10">
       <div class="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
         <a href="index.html" class="flex items-center gap-4 md:border-r md:border-line md:pr-10" aria-label="Карпатський шлях – на головну">
@@ -501,11 +504,12 @@
         <p>Навчальний проєкт · ціни в конструкторі орієнтовні</p>
       </div>
     </div>
-    <div class="footer-camp" aria-hidden="true">
-      <img class="dark:hidden" src="assets/img/posters/footer-day.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
-      <img class="hidden dark:block" src="assets/img/posters/footer-night.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
-      <canvas></canvas>
-      <p class="footer-name"><span>Карпатський</span> <span>шлях</span></p>
+    <div class="footer-camp">
+      <img class="dark:hidden" src="assets/img/posters/camp-day.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
+      <img class="hidden dark:block" src="assets/img/posters/camp-night.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
+      <canvas aria-hidden="true"></canvas>
+      <button type="button" class="camp-tent" data-camp-tent aria-pressed="true" aria-label="Ліхтар у наметі"></button>
+      <svg class="camp-hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z"/></svg>
     </div>
   </footer>
 
