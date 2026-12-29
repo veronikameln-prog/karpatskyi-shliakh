@@ -122,6 +122,68 @@ function forest() {
   return group;
 }
 
+/** Смугастий плед: тканину малюємо на полотні. */
+function rug() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 128;
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#b8443a';
+  context.fillRect(0, 0, 256, 128);
+  [[14, 10, '#f3e3c4'], [32, 5, '#2f5d62'], [214, 5, '#2f5d62'], [232, 10, '#f3e3c4']].forEach(([x, width, color]) => { context.fillStyle = color; context.fillRect(x, 0, width, 128); });
+  context.fillStyle = '#f3e3c4';
+  for (let x = 58; x < 200; x += 24) { // ромби посередині, як на ліжниках
+    context.beginPath();
+    context.moveTo(x, 64);
+    context.lineTo(x + 10, 44);
+    context.lineTo(x + 20, 64);
+    context.lineTo(x + 10, 84);
+    context.fill();
+  }
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.88, 24, 12).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map }));
+  const place = [FIRE.x + 0.15, FIRE.z + 1.42, 0.1];
+  const { position } = mesh.geometry.attributes;
+  for (let i = 0; i < position.count; i += 1) { // лягає по землі
+    const [x, z] = [position.getX(i), position.getZ(i)];
+    position.setXYZ(i, place[0] + x * Math.cos(place[2]) + z * Math.sin(place[2]), 0, place[1] + z * Math.cos(place[2]) - x * Math.sin(place[2]));
+    position.setY(i, ground(position.getX(i), position.getZ(i)) + 0.05);
+  }
+  mesh.geometry.computeVertexNormals();
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+/** Розкладний туристичний стілець: каркас і натягнута тканина. */
+function chair() {
+  const group = new THREE.Group();
+  const metal = soft('#4b5558');
+  const fabric = new THREE.MeshLambertMaterial({ color: '#2f7d86', side: THREE.DoubleSide });
+  const rod = (from, to) => {
+    const [a, b] = [new THREE.Vector3(...from), new THREE.Vector3(...to)];
+    const mesh = add(group, new THREE.CylinderGeometry(0.022, 0.022, a.distanceTo(b), 10), metal, a.clone().lerp(b, 0.5).toArray());
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.sub(a).normalize());
+  };
+  [-0.36, 0.36].forEach((x) => {
+    rod([x, 0, 0.3], [x, 0.46, -0.26]);
+    rod([x, 0, -0.32], [x, 0.44, 0.3]);
+    rod([x, 0.4, -0.22], [x, 1.08, -0.42]);
+  });
+  // Тканина провисає посередині
+  const cloth = (width, length) => {
+    const geometry = new THREE.PlaneGeometry(width, length, 14, 6);
+    const { position } = geometry.attributes;
+    for (let i = 0; i < position.count; i += 1) position.setZ(i, -0.07 * (1 - (position.getX(i) / width * 2) ** 2));
+    geometry.computeVertexNormals();
+    return geometry;
+  };
+  add(group, cloth(0.74, 0.58), fabric, [0, 0.45, 0.02], [-Math.PI / 2, 0, 0]);
+  add(group, cloth(0.74, 0.5), fabric, [0, 0.83, -0.35], [-0.28, 0, 0]);
+  return group;
+}
+
 function camp() {
   const group = new THREE.Group();
   const wood = soft('#7a5238');
@@ -154,18 +216,20 @@ function camp() {
   add(pack, new THREE.CapsuleGeometry(0.13, 0.5, 6, 18), soft('#e3c26a'), [0, 0.93, 0], [0, 0, Math.PI / 2]);
   group.add(pack);
 
-  // Кострище: камені, дрова й дві колоди, щоб сісти
+  // Кострище: камені й дрова. Довкола — плед і стілець: на відміну від полін, їх у вогонь не кинеш
   for (let i = 0; i < 9; i += 1) {
     const angle = (i / 9) * Math.PI * 2;
     add(group, new THREE.SphereGeometry(0.17 + (i % 3) * 0.03, 18, 14).scale(1, 0.72, 0.85), stone, [FIRE.x + Math.cos(angle) * 0.68, 0.06, FIRE.z + Math.sin(angle) * 0.68], [0, i, 0.15]);
   }
   for (let i = 0; i < 5; i += 1) add(group, ...timber(0.07, 1), [FIRE.x, 0.18, FIRE.z], [0, i * 1.25, 1.25]);
-  add(group, ...timber(0.21, 1.7), [FIRE.x + 0.1, 0.2, FIRE.z + 1.65], [0, 0.15, Math.PI / 2]);
-  add(group, ...timber(0.21, 1.5), [FIRE.x + 1.85, 0.2, FIRE.z + 0.1], [0, 1.35, Math.PI / 2]);
+  const seat = chair();
+  seat.position.set(FIRE.x + 2.95, ground(FIRE.x + 2.95, FIRE.z - 0.85) + 0.02, FIRE.z - 0.85);
+  seat.rotation.y = -0.95;
+  group.add(rug(), seat);
   return group;
 }
 
-export function createCamp(canvas) {
+export function createCamp(canvas, foxMaker = makeFox) {
   seed = 11;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio, 1.5), 2));
@@ -192,7 +256,7 @@ export function createCamp(canvas) {
   const cloth = site.getObjectByName('cloth').material;
   const door = site.getObjectByName('door').material;
   cloth.emissive.set('#ff9a3c');
-  const { fox, pose } = makeFox();
+  const { fox, pose } = foxMaker();
   scene.add(fox);
 
   const dot = softDot();
