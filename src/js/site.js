@@ -44,7 +44,7 @@ revealOnScroll();
 document.querySelectorAll('.m-rail').forEach((list) => initRail(list));
 
 // ---------- 3D-табір у футері ----------
-// Вантажиться, коли до футера лишилося пів екрана. Без відеокарти чи з «менше руху» лишається нерухомий кадр.
+// Вантажиться, коли до футера лишилося півтора екрана. Без відеокарти чи з «менше руху» лишається нерухомий кадр.
 const footer = document.querySelector('.site-footer');
 if (footer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   new IntersectionObserver(async ([entry], observer) => {
@@ -53,9 +53,9 @@ if (footer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     if (!hasFastWebGL()) return;
     try {
       const { startCamp } = await import('./footer-camp.js');
-      startCamp(footer);
+      await startCamp(footer);
     } catch (error) {
       console.warn('3D-табір не запустився, лишаємо кадр:', error);
     }
-  }, { rootMargin: '50% 0px' }).observe(footer.querySelector('.footer-camp'));
+  }, { rootMargin: '150% 0px' }).observe(footer.querySelector('.footer-camp'));
 }

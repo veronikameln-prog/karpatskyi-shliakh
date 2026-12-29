@@ -233,6 +233,7 @@ export function createCamp(canvas) {
   seed = 11;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio, 1.5), 2));
+  renderer.debug.checkShaderErrors = false; // перевірка змушує чекати на відеокарту
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false; // усе, що кидає тінь, нерухоме
@@ -328,9 +329,12 @@ export function createCamp(canvas) {
     cloth.userData.dark = dark;
   }
 
+  let width = 1;
+  let height = 1; // розмір пам'ятаємо: читати його в кожному кадрі змушує браузер наново рахувати розкладку
   function resize() {
-    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
-    camera.aspect = canvas.clientWidth / canvas.clientHeight;
+    [width, height] = [canvas.clientWidth, canvas.clientHeight];
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
     camera.updateProjectionMatrix();
   }
 
@@ -338,12 +342,12 @@ export function createCamp(canvas) {
   const spot = new THREE.Vector3();
   function locate(point) {
     spot.copy(point).project(camera);
-    return [(spot.x + 1) / 2 * canvas.clientWidth, (1 - spot.y) / 2 * canvas.clientHeight];
+    return [(spot.x + 1) / 2 * width, (1 - spot.y) / 2 * height];
   }
 
   /** Навпаки: точка сцени під курсором, на площині перед самою ватрою. */
   function aim(x, y) {
-    spot.set(x / canvas.clientWidth * 2 - 1, 1 - y / canvas.clientHeight * 2, 0.5).unproject(camera).sub(camera.position);
+    spot.set(x / width * 2 - 1, 1 - y / height * 2, 0.5).unproject(camera).sub(camera.position);
     return spot.multiplyScalar((FIRE.z + 0.6 - camera.position.z) / spot.z).add(camera.position);
   }
 
@@ -402,11 +406,16 @@ export function createCamp(canvas) {
     renderer.render(scene, camera);
   }
 
-  return { readSky, setDarkness, resize, render, locate, aim, logs };
+  /** Шейдери готуються у фоні: без цього перший кадр завмирав би разом зі сторінкою. */
+  const ready = () => renderer.compileAsync(scene, camera);
+
+  const redrawShadows = () => { renderer.shadowMap.needsUpdate = true; };
+
+  return { readSky, setDarkness, resize, render, locate, aim, logs, ready, redrawShadows };
 }
 
 /** Оживляє футер: малює лише тоді, коли його видно; сцена м'яко повертається за мишкою. */
-export function startCamp(footer) {
+export async function startCamp(footer) {
   const canvas = footer.querySelector('canvas');
   const camp = createCamp(canvas);
   const root = document.documentElement;
@@ -609,6 +618,7 @@ export function startCamp(footer) {
   new MutationObserver(theme).observe(root, { attributes: true, attributeFilter: ['class'] });
   new ResizeObserver(() => camp.resize()).observe(canvas);
   camp.resize();
+  await camp.ready();
 
   const goal = { x: 0, y: 0 };
   const pointer = { x: 0, y: 0 };
@@ -622,22 +632,32 @@ export function startCamp(footer) {
 
   let frame = 0;
   let last = 0;
+  let lost = false; // відеокарта забрала сцену: до повернення стоїть нерухомий кадр
   function draw(now) {
+    frame = requestAnimationFrame(draw);
+    if (lost) return;
     const dt = Math.min(0.1, (now - last) / 1000); // поки футера не видно, вечір стоїть на місці
     live(dt);
     movePieces(dt, now / 1000);
     last = now;
-    pointer.x += (goal.x - pointer.x) * 0.05;
-    pointer.y += (goal.y - pointer.y) * 0.05;
+    const follow = 1 - Math.exp(-dt * 3); // за часом, а не за кадрами: на екрані 144 Гц табір повертається так само м'яко
+    pointer.x += (goal.x - pointer.x) * follow;
+    pointer.y += (goal.y - pointer.y) * follow;
     camp.render(now / 1000, pointer, show);
     placeButtons();
     showHint(dt);
     footer.classList.add('has-camp');
-    frame = requestAnimationFrame(draw);
   }
   new IntersectionObserver(([entry]) => {
     cancelAnimationFrame(frame);
     if (entry.isIntersecting) frame = requestAnimationFrame(draw);
   }).observe(canvas);
-  canvas.addEventListener('webglcontextlost', () => footer.classList.remove('has-camp'));
+  canvas.addEventListener('webglcontextlost', () => {
+    lost = true;
+    footer.classList.remove('has-camp');
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    lost = false;
+    camp.redrawShadows();
+  });
 }

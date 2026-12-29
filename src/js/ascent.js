@@ -89,9 +89,12 @@ async function startScene(section, canvas, progress, route) {
   let eased = goal;
   let frame = 0;
   let last = 0;
+  let lost = false; // відеокарта забрала сцену (сон комп'ютера, брак пам'яті): до повернення стоїть фото
   let pace = 1 / 60; // згладжений час кадру
   let settled = 0; // коли востаннє міняли чіткість або сцена знову з'явилася на екрані
   function draw(now) {
+    frame = requestAnimationFrame(draw);
+    if (lost) return;
     const step = Math.min(0.1, (now - last) / 1000);
     pace += (step - pace) * 0.05;
     if (pace > 1 / 45 && now - settled > 700) {
@@ -102,7 +105,6 @@ async function startScene(section, canvas, progress, route) {
     eased += (goal - eased) * (1 - Math.exp(-step * 4.5)); // камера плавно наздоганяє прокрутку
     scene.render(climbAt(eased), Math.min(1, eased / 0.1), now / 1000);
     section.classList.add('has-scene');
-    frame = requestAnimationFrame(draw);
   }
   // Поза екраном сцена не малюється — батарея й процесор відпочивають
   new IntersectionObserver(([entry]) => {
@@ -112,5 +114,9 @@ async function startScene(section, canvas, progress, route) {
     settled = last;
     frame = requestAnimationFrame(draw);
   }).observe(section);
-  canvas.addEventListener('webglcontextlost', () => section.classList.remove('has-scene'));
+  canvas.addEventListener('webglcontextlost', () => {
+    lost = true;
+    section.classList.remove('has-scene');
+  });
+  canvas.addEventListener('webglcontextrestored', () => { lost = false; });
 }

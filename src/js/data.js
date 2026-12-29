@@ -6,7 +6,7 @@ import { API_BASE, apiGet, shortDash } from './api.js';
 
 let cache = null;
 // Безкоштовний сервер «засинає» й прокидається до хвилини. Довше за цей час картки не чекають — беруть data.json
-const PATIENCE = 1000;
+const PATIENCE = 500;
 
 async function loadLocal() {
   const response = await fetch('data/data.json');
@@ -21,11 +21,9 @@ export async function loadData() {
         ? apiGet('/catalog').catch((error) => console.warn('API недоступний, беремо data/data.json:', error))
         : null;
       let data = await Promise.race([fromApi, new Promise((resolve) => setTimeout(resolve, PATIENCE))]);
-      let source = 'api';
       if (!data) {
         try {
           data = await loadLocal();
-          source = 'local';
         } catch (error) {
           // Файл не завантажився, але сервер ще може відповісти
           data = await fromApi;
@@ -34,8 +32,6 @@ export async function loadData() {
       }
       data = JSON.parse(shortDash(JSON.stringify(data)));
       if (!Array.isArray(data.routes) || !Array.isArray(data.regions)) throw new Error('Неправильний формат даних');
-      // Звідки прийшли дані: 'api' — каталог може фільтрувати маршрути на сервері
-      data.source = source;
       data.regionNames = Object.fromEntries(data.regions.map((r) => [r.id, r.name]));
       return data;
     })();
@@ -61,7 +57,7 @@ export function el(tag, className = '', text = '') {
  * Ставить фото: для кожного з assets/img/photos є копії 800–2560 px (scripts/make-photos.mjs), браузер бере потрібну сам.
  * sizes — ширина цілого кадру, а не рамки: коли рамка вища за фото, object-fit збільшує його, і мала копія розмилася б.
  */
-export const PHOTO_WIDTHS = [800, 1280, 1920, 2560];
+const PHOTO_WIDTHS = [800, 1280, 1920, 2560];
 /** Картка: рамка близько 380×470 px на комп'ютері й 280×350 px на телефоні, кадр 16:9 у ній ширший. */
 const CARD_SIZES = '(min-width: 48em) 53rem, 110vw';
 export function setPhoto(img, src, sizes = '(max-aspect-ratio: 1) 150vw, 100vw') {
@@ -89,7 +85,7 @@ export const routesWord = (n) => plural(n, 'маршрут', 'маршрути',
 export const reviewsLabel = (n) => `${n} ${plural(n, 'відгук', 'відгуки', 'відгуків')}`;
 
 // Іконки — сталі рядки в коді (не дані з мережі), тому їх безпечно вставляти як SVG
-export const ICONS = {
+const ICONS = {
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
   peak: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m2 20 7-12 4 6 3-4 6 10H2Z"/></svg>',

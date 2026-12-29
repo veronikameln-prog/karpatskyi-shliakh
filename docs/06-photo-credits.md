@@ -5,11 +5,10 @@
 
 | Файл на сайті | Оригінал на Commons | Автор | Ліцензія |
 | --- | --- | --- | --- |
-| `route-hoverla-hero.webp`, `alt-summit.webp` | Говерла 2015.JPG | Olexdj | суспільне надбання |
+| `route-hoverla-hero.webp` | Говерла 2015.JPG | Olexdj | суспільне надбання |
 | `see-forest.webp`, `alt-forest.webp`, `see-meadow.webp`, `see-summit.webp` | Trail to Hoverla 11 / 17 / 19, Summit of Hoverla 04 | Dmytro Petishkin | CC BY 4.0 |
 | `see-sign.webp`, `hero-tips.webp` | Goverla 05.jpg | Visem | CC BY-SA 3.0 |
-| `alt-polonyna.webp` | Полонина Григорівка.jpg | Moahim | CC BY-SA 3.0 |
-| `alt-valley.webp`, `hero-regions.webp` | Панорама Чорногірського хребта зі схилів села Дземброня.jpg | Khoroshkov | CC BY-SA 4.0 |
+| `hero-regions.webp` | Панорама Чорногірського хребта зі схилів села Дземброня.jpg | Khoroshkov | CC BY-SA 4.0 |
 | `hero-sunrise.webp` | Світанок на полонині Смотрич. Схили Чорногірського хребта.jpg | Khoroshkov | CC BY-SA 4.0 |
 | `route-chornohora-traverse*.webp` | Панорама Несамовитого та Туркула.jpg | Nata Mostova | CC BY-SA 4.0 |
 | `route-syvulia*.webp` | Сивуля Горгани 01.jpg | Nata Mostova | CC BY-SA 4.0 |

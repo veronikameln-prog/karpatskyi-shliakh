@@ -837,14 +837,16 @@ export async function startRegionsMap(section) {
     aim(i, how);
   }
   addEventListener('scroll', () => aim(stopAt()), { passive: true });
+  let W = 1,
+    H = 1; // розмір пам'ятаємо, щоб не читати розкладку в кожному кадрі
   function size() {
-    const w = canvas.clientWidth,
-      h = canvas.clientHeight;
-    small = w < 768;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
+    W = canvas.clientWidth;
+    H = canvas.clientHeight;
+    small = W < 768;
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H;
     camera.fov = small ? 46 : 32;
-    camera.setViewOffset(w, h, small ? 0 : -w * 0.14, small ? h * 0.15 : -h * 0.03, w, h);
+    camera.setViewOffset(W, H, small ? 0 : -W * 0.14, small ? H * 0.15 : -H * 0.03, W, H);
     camera.updateProjectionMatrix();
   }
   addEventListener('resize', size);
@@ -854,7 +856,7 @@ export async function startRegionsMap(section) {
     const px = (x - view.x) * shared.scale.value,
       pz = (z - view.z) * shared.scale.value;
     v.set(px, heightNow(x, z) + up, pz).project(camera);
-    const spot = [((v.x + 1) / 2) * canvas.clientWidth, ((1 - v.y) / 2) * canvas.clientHeight];
+    const spot = [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H];
     n.style.transform = `translate(${spot[0].toFixed(1)}px,${spot[1].toFixed(1)}px)`;
     return spot;
   }
@@ -873,10 +875,21 @@ export async function startRegionsMap(section) {
     }
     return false;
   }
+  // Відеокарта забрала сцену (сон комп'ютера, брак пам'яті): ховаємо порожнє полотно, а після повернення малюємо знову
+  let lost = false;
+  canvas.addEventListener('webglcontextlost', () => {
+    lost = true;
+    canvas.classList.remove('on');
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    lost = false;
+    shot = null;
+  });
   const sight = { ...view },
     opening = { x: 0, v: 0 },
     shining = { x: 0, v: 0 };
   function frame(time) {
+    if (lost) return;
     const box = section.getBoundingClientRect();
     if (box.bottom < 0 || box.top > innerHeight) return;
     // Один годинник на весь рух: якщо комп'ютер замислився, карта не стрибає вперед, а земля довкола не відстає
@@ -1001,8 +1014,8 @@ export async function startRegionsMap(section) {
       far * 50,
       shared.dusk.value,
       sharp,
-      canvas.clientWidth,
-      canvas.clientHeight,
+      W,
+      H,
       goal,
       hot ? list.flatMap((r) => r.spots).indexOf(hot) : -1,
       ...list.map((r) => (patches[r.id]?.show || 0) * 20),
@@ -1020,9 +1033,7 @@ export async function startRegionsMap(section) {
     drawRim();
     // Підписи: на великій карті — масиви, зблизька — вершини й вода; хто заліз на іншого, ховається
     const calm = !tween || tween.past > tween.long * 0.86,
-      shown = [],
-      W = canvas.clientWidth,
-      H = canvas.clientHeight;
+      shown = [];
     const active = list[goal - 1];
     list.forEach((r) => {
       if (goal === 0) put(r.tag, r.at.x, r.at.z, 5);

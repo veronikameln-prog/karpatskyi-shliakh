@@ -2,7 +2,7 @@
 // Початковий клас .dark ставить маленький inline-скрипт у <head> (щоб не було «спалаху»),
 // а тут — лише перемикач і збереження вибору в localStorage.
 
-export const THEME_KEY = 'ks-theme';
+const THEME_KEY = 'ks-theme';
 
 function saveTheme(theme) {
   try {

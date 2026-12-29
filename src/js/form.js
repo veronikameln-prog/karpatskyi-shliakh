@@ -5,7 +5,7 @@
 import { track } from './analytics.js';
 import { api, newIdempotencyKey } from './api.js';
 
-export const PATTERNS = {
+const PATTERNS = {
   // Літера на початку, далі літери (укр/лат), пробіл, апостроф, дефіс; загалом 2–50 символів
   name: /^[A-Za-zА-ЩЬЮЯҐЄІЇа-щьюяґєії][A-Za-zА-ЩЬЮЯҐЄІЇа-щьюяґєії'ʼ’ -]{1,49}$/,
   // Частина до @, домен і зона з 2+ латинських літер
@@ -29,7 +29,7 @@ export function formatPhone(raw) {
 }
 
 /** Підключає маску до поля: код країни підставляється сам, курсор лишається біля цифри, яку виправляють */
-export function initPhoneMask(input) {
+function initPhoneMask(input) {
   input.addEventListener('focus', () => {
     if (!input.value) input.value = '+380 ';
   });

@@ -110,14 +110,6 @@
   .logo .b { fill: rgb(var(--logo-face-b)); }
   .logo .l { fill: rgb(var(--logo-light)); }
   .logo .sun { fill: rgb(var(--logo-sun)); }
-  .logo-on-dark {
-    --logo-mountain: 255 255 255;
-    --logo-snow: 200 226 208;
-    --logo-face-a: 222 236 226;
-    --logo-face-b: 176 212 186;
-    --logo-light: 134 196 154;
-    --logo-sun: 134 196 154;
-  }
 
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200;
@@ -280,14 +272,11 @@
   }
 }
 
-/* Градієнти, щоб текст читався поверх фото */
-.hero-fade {
-  background: linear-gradient(90deg, rgb(var(--bg)) 0%, rgb(var(--bg) / 0.9) 40%, rgb(var(--bg) / 0) 72%);
-}
 /* Великий номер поради — декоративний, тому малюється псевдоелементом (не читається й не перевіряється як текст) */
 .tip-num::before {
   content: attr(data-num);
 }
+/* Градієнт, щоб текст читався поверх фото */
 .photo-shade {
   background: linear-gradient(0deg, rgb(10 28 20 / 0.8) 0%, rgb(10 28 20 / 0.25) 55%, rgb(10 28 20 / 0) 100%);
 }
@@ -492,8 +481,7 @@ main:has(.cta-band) + .site-footer .footer-night {
 
   /* Фото рухається повільніше за текст. Де браузер цього не вміє, воно просто стоїть */
   @supports (animation-timeline: view()) {
-    .page-hero-photo,
-    .photo-drift { animation: hero-drift linear both; animation-timeline: scroll(); animation-range: 0 100svh; }
+    .page-hero-photo { animation: hero-drift linear both; animation-timeline: scroll(); animation-range: 0 100svh; }
     .chapter-photo { animation: chapter-drift linear both; animation-timeline: view(); }
   }
 }
