@@ -60,7 +60,7 @@ script: home.js
   </section>
 
   <!-- ===== Швидкий пошук: веде в каталог із вибраними фільтрами (routes.html?difficulty=…&days=…) ===== -->
-  <section class="section pb-4" aria-labelledby="search-title">
+  <section data-unready class="section pb-4" aria-labelledby="search-title">
     <div class="container-site">
       <h2 id="search-title" class="section-title mb-8">Знайти маршрут</h2>
       <form action="routes.html" method="get" role="search" aria-label="Швидкий пошук маршруту"
@@ -99,6 +99,7 @@ script: home.js
   </section>
 
   <!-- ===== Регіони: 3D-карта (regions-map.js), а без відеокарти чи з «менше руху» — картки ===== -->
+  <div id="regiony"></div>
   <section id="regions-map" class="regions-map" aria-labelledby="map-title" hidden>
     <div class="pin">
       <canvas tabindex="0" role="img" aria-label="3D-карта Карпат. Стрілки пересувають її, плюс і мінус змінюють масштаб."></canvas>
@@ -174,7 +175,7 @@ script: home.js
   </section>
 
   <!-- ===== Відгуки (data.json, безперервна стрічка) ===== -->
-  <section class="section pt-4" aria-labelledby="reviews-title">
+  <section data-unready class="section pt-4" aria-labelledby="reviews-title">
     <div class="container-site">
       <h2 id="reviews-title" class="section-title">Відгуки мандрівників</h2>
       <p class="mt-3 max-w-2xl text-muted">Що кажуть ті, хто вже сходив у свій перший похід. Назва маршруту у відгуку веде на його опис.</p>
@@ -188,7 +189,7 @@ script: home.js
 
   <!-- ===== Заклик до дії ===== -->
   <!-- Світанок над полониною під темно-зеленим шаром: заголовок, дві кнопки й посилання на поради -->
-  <section class="cta-band" aria-labelledby="cta-title">
+  <section data-unready class="cta-band" aria-labelledby="cta-title">
     <img src="assets/img/photos/hero-sunrise.webp" alt="" width="1920" height="1280" loading="lazy" class="cta-photo">
     <div class="container-site relative py-12 text-center md:py-24" data-reveal>
       <span class="cta-pill">
@@ -205,6 +206,17 @@ script: home.js
         <a href="routes.html" class="btn-outline-light">Готові маршрути</a>
       </div>
       <a href="tips.html" class="cta-link mt-8">Вперше в горах? Почни з порад для новачків <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <!-- ===== Замість пошуку, відгуків і конструктора, поки їх доробляємо (див. клас soon у head.html) ===== -->
+  <section class="cta-band soon-only" aria-labelledby="soon-title">
+    <img src="assets/img/photos/hero-sunrise.webp" alt="" width="1920" height="1280" loading="lazy" class="cta-photo">
+    <div class="container-site relative py-16 text-center md:py-28">
+      <span class="cta-pill">Скоро на сайті</span>
+      <h2 id="soon-title" class="mt-6 text-4xl !text-white md:text-6xl">Стежка ще будується</h2>
+      <p class="mx-auto mt-4 max-w-xl text-lg text-white/85">Готуємо пошук маршрутів, конструктор походу й відгуки мандрівників. А поки – піднімись на Говерлу й роздивись масиви на 3D-карті.</p>
+      <a href="#regiony" class="btn-outline-light mt-8">До карти</a>
     </div>
   </section>
 </main>

@@ -250,8 +250,28 @@ const pages = readdirSync(join(root, 'src/pages')).filter((f) => f.endsWith('.ht
     .replace('{{routeLinks}}', () => catalog.routes.map(({ id, name }) => `<li><a class="inline-block py-1 font-semibold text-accent underline" href="route-${id}.html">${escapeText(name)}</a></li>`).join('')) }];
   return [oldRoutePage(page), ...catalog.routes.map((route) => routePage(page, route))];
 });
+/** Заглушки сторінок, які ще доробляємо: видно їх, доки <html> має клас soon (head.html). Готову сторінку прибери звідси. */
+const SOON = {
+  'routes.html': ['Маршрути', 'Збираємо каталог маршрутів: від прогулянки до озера до триденного траверсу хребтом.'],
+  'regions.html': ['Регіони', 'Готуємо розповідь про п\'ять масивів Карпат. Їхню 3D-карту вже можна роздивитися на головній.'],
+  'planner.html': ['Конструктор походу', 'Незабаром тут можна буде скласти план походу на кожен день: стежка, вода, їжа й речі.'],
+  'tips.html': ['Поради', 'Пишемо поради для першого походу: що взяти, як одягнутися й коли повертати назад.'],
+  'about.html': ['Про нас', 'Скоро розкажемо, хто робить «Карпатський шлях» і навіщо.'],
+  'account.html': ['Особистий кабінет', 'Готуємо місце, де зберігатимуться твої походи.'],
+};
+const soonStub = ([title, text]) => `<section class="cta-band page-soon soon-only">
+    <img src="assets/img/photos/hero-sunrise.webp" alt="" width="1920" height="1280" class="cta-photo">
+    <div class="container-site relative py-16 text-center">
+      <span class="cta-pill">Скоро на сайті</span>
+      <h1 class="mt-6 text-4xl !text-white md:text-6xl">${title}</h1>
+      <p class="mx-auto mt-4 max-w-xl text-lg text-white/85">${text}</p>
+      <a href="index.html" class="btn-outline-light mt-8">На головну</a>
+    </div>
+  </section>`;
+
 for (const page of pages) {
-  const { file, meta, body } = page;
+  const { file, meta } = page;
+  const body = SOON[file] ? page.body.replace(/<main\b([^>]*)>/, (_, attrs) => `<main${attrs} data-soon>\n  ${soonStub(SOON[file])}`) : page.body;
   const libs = (meta.libs || '').split(',').map((s) => s.trim()).filter(Boolean);
   for (const lib of libs) if (!CDN[lib]) throw new Error(`${file}: невідома бібліотека ${lib}`);
 

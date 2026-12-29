@@ -1506,6 +1506,19 @@ main:has(.cta-band) + .site-footer .footer-night {
   .regions-map .card-spot.on figure { pointer-events: auto; } /* сама картка, а не невидима рамка довкола */
 }
 .regions-map[hidden] { display: none; }
+/* Заглушки, поки частину сайту доробляємо: клас soon ставить head.html, перелік сторінок — SOON у build-html.mjs */
+.page-soon {
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  margin-top: -5rem; /* під шапку, як фото інших сторінок */
+  padding-top: 5rem;
+}
+html:not(.soon) .soon-only,
+.soon [data-unready],
+.soon main[data-soon] > :not(.page-soon),
+.soon main :is(.btn-primary, .btn-ghost, .btn-cta):is([href^='routes.html'], [href^='planner.html']) { display: none !important; }
+.soon main[data-soon] { display: block; padding: 0; margin: 0; max-width: none; }
 .regions-map .map-wait {
   position: absolute;
   inset: 50% 0 auto;
