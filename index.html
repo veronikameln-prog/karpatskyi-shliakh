@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Карпатський шлях – плануй свій перший похід у Карпати</title>
-  <meta name="description" content="Маршрути Карпатами для новачків, конструктор походу з розрахунком бюджету і поради перед виходом. Мандруй Україною.">
+  <meta name="description" content="Маршрути Карпатами для новачків, конструктор, що складає план походу, і поради перед виходом. Мандруй Україною.">
   <meta name="theme-color" content="#ECF3E6">
   <link rel="canonical" href="https://karpatskyi-shliakh.pages.dev/">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
   <meta property="og:locale" content="uk_UA">
   <meta property="og:site_name" content="Карпатський шлях">
   <meta property="og:title" content="Карпатський шлях – плануй свій перший похід у Карпати">
-  <meta property="og:description" content="Маршрути Карпатами для новачків, конструктор походу з розрахунком бюджету і поради перед виходом. Мандруй Україною.">
+  <meta property="og:description" content="Маршрути Карпатами для новачків, конструктор, що складає план походу, і поради перед виходом. Мандруй Україною.">
   <meta property="og:url" content="https://karpatskyi-shliakh.pages.dev/">
   <meta property="og:image" content="https://karpatskyi-shliakh.pages.dev/assets/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
@@ -224,12 +224,12 @@
     </div>
   </section>
 
-  <!-- ===== Швидкий пошук: веде в каталог із вибраними фільтрами (routes.html?difficulty=…&days=…&budget=…) ===== -->
+  <!-- ===== Швидкий пошук: веде в каталог із вибраними фільтрами (routes.html?difficulty=…&days=…) ===== -->
   <section class="section pb-4" aria-labelledby="search-title">
     <div class="container-site">
       <h2 id="search-title" class="section-title mb-8">Знайти маршрут</h2>
       <form action="routes.html" method="get" role="search" aria-label="Швидкий пошук маршруту"
-        class="mx-auto grid w-full max-w-5xl gap-5 rounded-[2rem] border border-line bg-surface/85 p-5 text-left shadow-[0_20px_50px_-20px_rgb(15_36_25/0.45)] backdrop-blur-md md:grid-cols-2 lg:grid-cols-[auto_1fr_1fr_auto] md:items-end md:p-[clamp(1rem,2.5vh,1.5rem)]">
+        class="mx-auto grid w-full max-w-5xl gap-5 rounded-[2rem] border border-line bg-surface/85 p-5 text-left shadow-[0_20px_50px_-20px_rgb(15_36_25/0.45)] backdrop-blur-md md:grid-cols-[auto_1fr] lg:grid-cols-[auto_1fr_auto] md:items-end md:p-[clamp(1rem,2.5vh,1.5rem)]">
         <fieldset>
           <legend class="mb-2 text-sm font-semibold">Складність маршруту</legend>
           <div class="flex flex-wrap gap-2 lg:flex-nowrap">
@@ -255,16 +255,7 @@
             <option value="2-3">2–3 дні</option>
           </select>
         </div>
-        <div>
-          <label for="hs-budget" class="mb-2 block text-sm font-semibold">Бюджет на особу</label>
-          <select id="hs-budget" name="budget" class="w-full rounded-full border-0 bg-surface-2 px-4 py-2.5 text-sm text-ink focus:ring-2 focus:ring-accent">
-            <option value="all">Будь-який</option>
-            <option value="2000">до 2 000 грн</option>
-            <option value="3500">до 3 500 грн</option>
-            <option value="5000" selected>до 5 000 грн</option>
-          </select>
-        </div>
-        <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-[clamp(0.75rem,1.8vh,1rem)] font-semibold text-on-primary shadow-md transition hover:-translate-y-0.5 hover:brightness-95 hover:shadow-lg">
+        <button type="submit" class="md:col-span-2 lg:col-span-1 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-[clamp(0.75rem,1.8vh,1rem)] font-semibold text-on-primary shadow-md transition hover:-translate-y-0.5 hover:brightness-95 hover:shadow-lg">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           Знайти маршрут
         </button>
@@ -379,8 +370,8 @@
             <img src="assets/img/photos/how-camp.jpg" srcset="assets/img/photos/how-camp-800.webp 800w, assets/img/photos/how-camp-1280.webp 1280w, assets/img/photos/how-camp-1920.webp 1920w, assets/img/photos/how-camp-2560.webp 2560w" alt="Намети на полонині ввечері" width="1600" height="900" loading="lazy" sizes="(min-width: 48em) 27rem, 90vw" class="aspect-[16/10] w-full object-cover">
             <div class="flex flex-1 flex-col p-6">
               <p class="text-xs font-semibold uppercase tracking-wider text-accent">Крок 3</p>
-              <h3 class="mt-1.5 font-sans text-xl">Отримай маршрут і бюджет</h3>
-              <p class="mt-2 flex-1 text-sm text-muted">Дорога, ночівлі, їжа та спорядження – одразу бачиш план походу й орієнтовний кошторис на людину.</p>
+              <h3 class="mt-1.5 font-sans text-xl">Отримай план походу</h3>
+              <p class="mt-2 flex-1 text-sm text-muted">Маршрут, розклад за годинами, вода, їжа та список речей – усе, щоб вийти на стежку самостійно.</p>
             </div>
           </article>
         </li>
@@ -412,7 +403,7 @@
         Безкоштовно і без реєстрації
       </span>
       <h2 id="cta-title" class="mt-6 text-4xl !text-white md:text-6xl">Склади свій маршрут</h2>
-      <p class="mx-auto mt-4 max-w-xl text-lg text-white/85">Обери складність, кількість днів і бюджет – конструктор підбере маршрут і порахує витрати.</p>
+      <p class="mx-auto mt-4 max-w-xl text-lg text-white/85">Обери складність і кількість днів – конструктор підбере маршрут і складе план на кожен день.</p>
       <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row md:mt-9 md:gap-4">
         <a href="planner.html" class="btn-cta">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 20 6-11 4 6 3-4 5 9z"/><path d="M9 9V4l4 1.5L9 7"/></svg>

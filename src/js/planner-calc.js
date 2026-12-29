@@ -1,14 +1,10 @@
 // Логіка конструктора походу — чисті функції без DOM.
 // Їх можна перевірити окремо (tests/planner-calc.test.js) і використати будь-де.
 
-// Демонстраційні ціни, грн (таблиця «Як ми рахуємо» на planner.html)
-export const PRICES = {
-  foodPerPersonDay: 450,
-  stayPerPersonNight: { tent: 0, hut: 400, hotel: 1100 },
-  guidePerDay: 2500, // на всю групу
-  rentPerPersonDay: 250,
-  transferPerPerson: 700,
-};
+// Їжа на людину, кг сухої ваги: крупи, сублімати, горіхи, сир
+const MEAL_KG = { breakfast: 0.15, lunch: 0.25, dinner: 0.2 };
+// Літрів на людину з собою на початку дня — як у чек-листі на tips.html
+const WATER_L = 1.5;
 
 export const LIMITS = {
   days: { min: 1, max: 7 },
@@ -47,8 +43,8 @@ export function parseCount(raw, field) {
   if (value > max) {
     return {
       error: field === 'days'
-        ? `Понад ${max} днів – це вже експедиція. Напиши нам, сплануємо окремо.`
-        : `Групу понад ${max} людей плануємо індивідуально – напиши нам.`,
+        ? `Понад ${max} днів – це вже експедиція. Поділи її на кілька походів.`
+        : `Групу понад ${max} людей краще поділити: кожна йде за своїм планом.`,
     };
   }
   if (value < min) return { error: `Мінімум – ${min}.` };
@@ -65,7 +61,6 @@ export function validateTrip(input) {
     region: input.region || 'any',
     difficulty: ['easy', 'medium', 'hard'].includes(input.difficulty) ? input.difficulty : 'easy',
     stay: STAY_LABELS[input.stay] ? input.stay : 'hut',
-    extras: Array.isArray(input.extras) ? input.extras : [],
   };
 
   const days = parseCount(input.days, 'days');
@@ -79,120 +74,90 @@ export function validateTrip(input) {
   return { ok: Object.keys(errors).length === 0, errors, values };
 }
 
-/** Адреса конструктора з цими параметрами. extras є завжди: без нього конструктор увімкне типовий трансфер */
-export function plannerUrl({ region, days, people, difficulty, stay, extras }) {
-  return `planner.html?${new URLSearchParams({ region, days, people, difficulty, stay, extras: extras.join(',') })}`;
+/** Адреса конструктора з цими параметрами; route — маршрут, який людина обрала серед варіантів */
+export function plannerUrl({ region, days, people, difficulty, stay }, route) {
+  return `planner.html?${new URLSearchParams({ region, days, people, difficulty, stay, ...(route && { route }) })}`;
 }
 
-/**
- * Рахує вартість походу. Приймає вже перевірені значення (validateTrip).
- * @returns {{ nights, lines: {label, amount}[], total, perPerson, notes: {type, text}[] }}
- */
-export function calculateTrip({ days, people, difficulty, stay, extras }) {
-  const has = (x) => extras.includes(x);
-  const nights = days - 1;
-  const lines = [];
-  const notes = [];
-
-  lines.push({
-    label: `Харчування: ${days} дн. × ${people} ос.`,
-    amount: PRICES.foodPerPersonDay * days * people,
-  });
-
-  if (nights > 0) {
-    lines.push({
-      label: `${STAY_LABELS[stay]}: ${nights} ноч. × ${people} ос.`,
-      amount: PRICES.stayPerPersonNight[stay] * nights * people,
-    });
-  } else {
-    notes.push({ type: 'info', text: 'Похід на один день – ночівля не потрібна, житло не враховано.' });
-  }
-
-  if (has('guide')) {
-    lines.push({ label: `Гід: ${days} дн. на групу`, amount: PRICES.guidePerDay * days });
-  }
-  if (has('rent')) {
-    lines.push({
-      label: `Прокат спорядження: ${days} дн. × ${people} ос.`,
-      amount: PRICES.rentPerPersonDay * days * people,
-    });
-  }
-  if (has('transfer')) {
-    lines.push({ label: `Трансфер: ${people} ос.`, amount: PRICES.transferPerPerson * people });
-  }
-
-  const total = lines.reduce((sum, line) => sum + line.amount, 0);
-  const perPerson = Math.round(total / people);
-
-  // --- Попередження про нелогічні або ризиковані комбінації ---
-  if (difficulty === 'hard' && days === 1) {
-    notes.push({
-      type: 'warning',
-      text: 'Складні маршрути розраховані на 2+ дні. За один день є ризик не встигнути спуститися до темряви.',
-    });
-  }
-  if (difficulty === 'hard' && people === 1 && !has('guide')) {
-    notes.push({
-      type: 'warning',
-      text: 'Не варто йти на складний маршрут самому. Візьми компанію або гіда.',
-    });
-  }
-  if (stay === 'hotel' && difficulty === 'hard' && days >= 3) {
-    notes.push({
-      type: 'warning',
-      text: 'Багатоденні складні маршрути проходять хребтом, далеко від готелів. Ночувати доведеться в наметі або колибі.',
-    });
-  }
-  if (has('guide') && people === 1) {
-    const perPersonInFour = Math.round((PRICES.guidePerDay * days) / 4);
-    notes.push({
-      type: 'tip',
-      text: `Гід платить уся група разом: компанією з 4 людей він коштував би ${formatUAH(perPersonInFour)} з особи.`,
-    });
-  }
-  if (stay === 'tent' && nights > 0 && !has('rent')) {
-    notes.push({
-      type: 'tip',
-      text: 'Намет рахуємо як власний. Немає спорядження – додай «Прокат спорядження».',
-    });
-  }
-
-  return { nights, lines, total, perPerson, notes };
-}
+const LEVELS = ['easy', 'medium', 'hard'];
 
 /**
  * Підбирає маршрути: регіон, складність і тривалість не довша за похід.
- * Якщо нічого не знайшлося — поступово послаблює фільтр.
+ * Якщо нічого не знайшлося — поступово послаблює фільтр. Перший у списку підходить найкраще:
+ * найближча складність (за рівної відстані — легша), далі той, що займає більше з обраних днів.
  * @returns {{ routes: object[], relaxed: null | 'difficulty' | 'region' }}
  */
 export function matchRoutes(routes, { region, difficulty, days }) {
   const inRegion = (r) => region === 'any' || r.region === region;
-  const fits = (r) => r.days <= days;
+  const gap = (r) => Math.abs(LEVELS.indexOf(r.difficulty) - LEVELS.indexOf(difficulty));
+  const best = (list) => [...list].sort((a, b) =>
+    gap(a) - gap(b) || LEVELS.indexOf(a.difficulty) - LEVELS.indexOf(b.difficulty) || b.days - a.days);
+  const fits = routes.filter((r) => r.days <= days);
 
-  const exact = routes.filter((r) => inRegion(r) && r.difficulty === difficulty && fits(r));
-  if (exact.length) return { routes: exact, relaxed: null };
+  const exact = fits.filter((r) => inRegion(r) && r.difficulty === difficulty);
+  if (exact.length) return { routes: best(exact), relaxed: null };
 
-  const anyDifficulty = routes.filter((r) => inRegion(r) && fits(r));
-  if (anyDifficulty.length) return { routes: anyDifficulty, relaxed: 'difficulty' };
+  const anyDifficulty = fits.filter(inRegion);
+  if (anyDifficulty.length) return { routes: best(anyDifficulty), relaxed: 'difficulty' };
 
-  const anyRegion = routes.filter((r) => r.difficulty === difficulty && fits(r));
-  return { routes: anyRegion, relaxed: 'region' };
+  return { routes: best(fits.filter((r) => r.difficulty === difficulty)), relaxed: 'region' };
+}
+
+/** Що взяти: особисте кожному і спільне на групу. */
+function packingList({ nights, people, stay }, route) {
+  const outdoors = nights > 0 && stay !== 'hotel';
+  const each = [
+    nights === 0 ? 'Рюкзак 20–30 л' : stay === 'tent' ? 'Рюкзак 50–70 л' : 'Рюкзак 30–40 л',
+    'Трекінгові черевики', 'Вітрівка', 'Теплий фліс', 'Шапка й рукавички', 'Запасні шкарпетки', 'Ліхтарик',
+  ];
+  if (outdoors) each.push('Спальник', 'Килимок', 'Миска, ложка й кухоль');
+  if (nights > 0) each.push('Змінний одяг');
+  if (route.difficulty === 'hard') each.push('Трекінгові палиці');
+
+  const shared = ['Аптечка', 'Карта офлайн', 'Повербанк', 'Пакет для сміття'];
+  if (outdoors) shared.unshift('Пальник, газ і казанок');
+  if (outdoors && stay === 'tent') {
+    const tents = Math.ceil(people / 3);
+    shared.unshift(tents === 1 ? 'Намет' : `Намети: ${tents} тримісні`);
+  }
+  return { each, shared };
 }
 
 /**
- * Орієнтовна вартість маршруту з особи для фільтра «Бюджет» у каталозі:
- * група з 2 людей, ночівлі в колибі, трансфер до старту — як типовий похід у конструкторі.
+ * План походу для маршруту. Приймає вже перевірені значення (validateTrip).
+ * @returns {{ nights, water: {perPerson, group}, food: {breakfasts, lunches, dinners, kg}, packing: {each, shared}, notes: {type, text}[] }}
  */
-export function estimatePerPerson(route) {
-  return calculateTrip({
-    days: route.days,
-    people: 2,
-    difficulty: route.difficulty,
-    stay: 'hut',
-    extras: ['transfer'],
-  }).perPerson;
-}
+export function buildPlan({ days, people, stay }, route) {
+  const nights = days - 1;
+  // У готелі снідають і вечеряють на місці, тож із собою — лише обіди
+  const cooked = stay === 'hotel' ? 0 : nights * people;
+  const lunches = days * people;
+  const kg = cooked * (MEAL_KG.breakfast + MEAL_KG.dinner) + lunches * MEAL_KG.lunch;
+  const notes = [];
 
-export function formatUAH(amount) {
-  return `${new Intl.NumberFormat('uk-UA').format(amount)} грн`;
+  if (route.difficulty === 'hard' && people === 1) {
+    notes.push({ type: 'warning', text: 'Не варто йти на складний маршрут самому. Знайди компанію або обери легший.' });
+  } else if (people === 1) {
+    notes.push({ type: 'tip', text: 'Ідеш наодинці – залиш близьким цей план і час, коли повернешся.' });
+  }
+  if (stay === 'hotel' && route.days > 1) {
+    notes.push({ type: 'warning', text: 'Готелі є лише в селах унизу, а цей маршрут ночує в горах. Візьми намет або шукай колибу.' });
+  }
+  if (stay === 'hut' && route.days > 1) {
+    notes.push({ type: 'tip', text: 'Колиби є не всюди й бувають зайняті. Дізнайся про місце заздалегідь або візьми намет про запас.' });
+  }
+  if (stay === 'tent' && nights > 0) {
+    notes.push({ type: 'tip', text: 'У національних парках став намет лише в дозволених місцях.' });
+  }
+  if (route.days < days) {
+    notes.push({ type: 'info', text: 'Маршрут коротший за твій похід. Вільний час лиши на негоду, відпочинок або ще одну прогулянку.' });
+  }
+
+  return {
+    nights,
+    water: { perPerson: WATER_L, group: WATER_L * people },
+    food: { breakfasts: cooked, lunches, dinners: cooked, kg: Math.round(kg * 10) / 10 },
+    packing: packingList({ nights, people, stay }, route),
+    notes,
+  };
 }

@@ -11,7 +11,7 @@ import { reviewActions } from './my-review-actions.js';
 import { checkTripTitle, tripTitleField } from './trip-title.js';
 import { LOCALE } from './i18n.js';
 import { DIFFICULTY_LABELS, daysLabel, el, loadData, peopleLabel, routeUrl } from './data.js';
-import { STAY_LABELS, formatUAH, plannerUrl } from './planner-calc.js';
+import { STAY_LABELS, plannerUrl } from './planner-calc.js';
 
 const $ = (id) => document.getElementById(id);
 const DATE = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -63,7 +63,6 @@ function showUser(user) {
 
 // ---------- «Мої походи» ----------
 
-const EXTRA_LABELS = { guide: 'Гід', rent: 'Оренда спорядження', transfer: 'Трансфер до старту' };
 let tripsLoaded = false;
 
 function tripItem(trip, regionNames) {
@@ -74,11 +73,9 @@ function tripItem(trip, regionNames) {
   if (trip.title) heading.setAttribute('translate', 'no'); // назву дала людина — не перекладаємо
   item.append(heading);
 
-  const details = [DIFFICULTY_LABELS[input.difficulty], STAY_LABELS[input.stay], ...input.extras.map((extra) => EXTRA_LABELS[extra])];
+  const details = [DIFFICULTY_LABELS[input.difficulty], STAY_LABELS[input.stay]];
   if (trip.title) details.unshift(region, daysLabel(input.days), peopleLabel(input.people));
   item.append(el('p', 'mt-1 text-sm text-muted', details.join(' · ')));
-
-  item.append(el('p', 'mt-2 text-sm font-medium tabular-nums text-heading', `Разом на групу: ${formatUAH(trip.total)} · ${formatUAH(trip.perPerson)} з особи`));
 
   const actions = el('div', 'mt-3 flex flex-wrap items-center gap-2');
   const open = el('a', 'btn-ghost btn-sm', 'Відкрити в конструкторі');
@@ -194,7 +191,7 @@ function renameForm(trip, { onSaved, onCancel }) {
 function renderTrips(items, regionNames) {
   const box = $('trips-list');
   if (!items.length) {
-    box.replaceChildren(el('p', '', 'Тут з\'являться походи, збережені з конструктора. Розрахуй похід і натисни «Зберегти в акаунт».'));
+    box.replaceChildren(el('p', '', 'Тут з\'являться походи, збережені з конструктора. Склади план і натисни «Зберегти в акаунт».'));
     return;
   }
   const list = el('ul', 'space-y-3');

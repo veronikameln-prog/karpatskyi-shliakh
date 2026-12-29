@@ -1,17 +1,17 @@
 // Інтерфейс конструктора походу: читає форму, показує помилки й результат.
-// Уся математика — у planner-calc.js (покрита автотестами).
-import { validateTrip, calculateTrip, matchRoutes, formatUAH, plannerUrl, LIMITS } from './planner-calc.js';
-import { loadData, el, icon, routeUrl, DIFFICULTY_LABELS, daysLabel, peopleLabel } from './data.js';
+// Уся логіка плану — у planner-calc.js (покрита автотестами).
+import { validateTrip, buildPlan, matchRoutes, plannerUrl, LIMITS } from './planner-calc.js';
+import { loadData, loadError, el, icon, routeUrl, setPhoto, DIFFICULTY_LABELS, daysLabel, peopleLabel } from './data.js';
 import { track } from './analytics.js';
 import { api, newIdempotencyKey } from './api.js';
 import { clearSession, getToken } from './session.js';
-import { openTripRequest } from './trip-request.js';
 import { checkTripTitle, tripTitleField } from './trip-title.js';
 
 const form = document.getElementById('planner-form');
 const result = document.getElementById('planner-result');
 const emptyState = result.querySelector('[data-result-empty]');
 const body = result.querySelector('[data-result-body]');
+const status = document.getElementById('planner-status');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const NOTE_STYLES = {
@@ -21,8 +21,21 @@ const NOTE_STYLES = {
 };
 const NOTE_TITLES = { warning: 'Увага', tip: 'Порада', info: 'До відома' };
 
-let calculatedOnce = false; // уже натискали «Розрахувати» (навіть з помилкою в полях)
-let regionNames = {};
+let calculatedOnce = false; // уже натискали «Скласти план» (навіть з помилкою в полях)
+let chosenRoute = new URLSearchParams(location.search).get('route'); // обраний серед варіантів; null — найкращий збіг
+let latest = 0; // номер останнього запиту плану: повільна відповідь не замінить новішу
+
+let schedules = null;
+const loadSchedules = () => {
+  schedules ??= fetch('data/day-plans.json').then((response) => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  });
+  schedules.catch(() => {
+    schedules = null; // наступна спроба зробить новий запит
+  });
+  return schedules;
+};
 
 // ---------- Читання форми ----------
 function readForm() {
@@ -33,7 +46,6 @@ function readForm() {
     people: data.get('people'),
     difficulty: data.get('difficulty'),
     stay: data.get('stay'),
-    extras: data.getAll('extras'),
   };
 }
 
@@ -66,43 +78,70 @@ form.querySelectorAll('[data-step]').forEach((button) => {
 
 // ---------- Результат ----------
 function renderEmpty() {
+  latest += 1;
+  status.textContent = '';
   body.replaceChildren();
   body.hidden = true;
   emptyState.hidden = false;
 }
 
 function renderInvalid() {
+  latest += 1;
+  status.textContent = '';
   emptyState.hidden = true;
   body.hidden = false;
   body.replaceChildren(
-    el('p', `mt-4 rounded-xl border p-4 text-sm ${NOTE_STYLES.warning}`, 'Виправ поля, позначені червоним, – і ми одразу порахуємо похід.'),
+    el('p', `mt-4 rounded-xl border p-4 text-sm ${NOTE_STYLES.warning}`, 'Виправ поля, позначені червоним, – і план одразу з\'явиться.'),
   );
 }
 
-function renderTrip(values, trip) {
-  const region = values.region === 'any' ? 'будь-який регіон' : regionNames[values.region] || values.region;
-  const summary = [daysLabel(values.days), peopleLabel(values.people), region, DIFFICULTY_LABELS[values.difficulty].toLowerCase()].join(' · ');
+const section = (title, ...nodes) => {
+  const box = el('section', 'mt-8');
+  box.append(el('h3', 'font-sans text-lg font-bold text-heading', title), ...nodes);
+  return box;
+};
 
-  const price = el('div', 'mt-5');
-  price.append(
-    el('p', 'font-display text-5xl font-bold tabular-nums text-heading md:text-6xl', formatUAH(trip.perPerson)),
-    el('p', 'mt-1 text-sm text-muted', 'орієнтовно з особи'),
-  );
+async function renderTrip(values) {
+  const request = ++latest;
+  emptyState.hidden = true;
+  body.hidden = false;
+  if (!body.childElementCount) body.replaceChildren(el('p', 'mt-4 text-sm text-muted', 'Складаємо план…'));
+  try {
+    const [data, days] = await Promise.all([loadData(), loadSchedules()]);
+    if (request !== latest) return;
+    const { routes, relaxed } = matchRoutes(data.routes, values);
+    if (!routes.length) {
+      body.replaceChildren(el('p', 'mt-4', 'Під ці параметри маршрутів поки немає. Спробуй додати днів або змінити складність.'));
+      status.textContent = '';
+      return;
+    }
+    const route = routes.find(({ id }) => id === chosenRoute) || routes[0];
+    body.replaceChildren(...planNodes({ values, route, routes, relaxed, data, schedule: days[route.id] || [] }));
+    status.textContent = `План готовий: ${route.name}`;
+  } catch (error) {
+    if (request !== latest) return;
+    console.warn('Не вдалося скласти план:', error);
+    body.replaceChildren(loadError(() => renderTrip(values)));
+  }
+}
 
-  const total = el('p', 'mt-6 rounded-t-xl border border-b-0 border-line bg-surface-2 px-4 py-3 font-semibold text-heading', `Разом на групу: ${formatUAH(trip.total)}`);
-  const breakdown = el('dl', 'divide-y divide-line rounded-b-xl border border-line px-4 text-sm');
-  trip.lines.forEach((line) => {
-    const row = el('div', 'flex justify-between gap-4 py-2.5');
-    row.append(el('dt', 'text-muted', line.label), el('dd', 'shrink-0 font-medium tabular-nums', formatUAH(line.amount)));
-    breakdown.append(row);
-  });
+function planNodes({ values, route, routes, relaxed, data, schedule }) {
+  const plan = buildPlan(values, route);
+  const region = data.regions.find(({ id }) => id === route.region);
+  const nodes = [el('p', 'mt-1 text-sm text-muted', `${daysLabel(values.days)} · ${peopleLabel(values.people)}`)];
+  if (relaxed === 'difficulty') {
+    nodes.push(el('p', 'mt-3 text-sm text-muted', 'Маршрутів такої складності тут немає – ось найближчий за складністю.'));
+  } else if (relaxed === 'region') {
+    nodes.push(el('p', 'mt-3 text-sm text-muted', 'На твою кількість днів тут маршрутів немає – ось варіант в іншому регіоні.'));
+  }
 
-  const nodes = [el('p', 'mt-1 text-sm text-muted', summary), price, total, breakdown];
+  nodes.push(routeHero(route, region));
+  if (routes.length > 1) nodes.push(routeChoice(values, routes, route));
 
-  if (trip.notes.length) {
+  if (plan.notes.length) {
     const list = el('ul', 'mt-5 space-y-3');
     list.setAttribute('aria-label', 'Попередження і поради');
-    trip.notes.forEach((note) => {
+    plan.notes.forEach((note) => {
       const item = el('li', `rounded-xl border p-3 text-sm ${NOTE_STYLES[note.type]}`);
       item.append(el('strong', 'font-semibold', `${NOTE_TITLES[note.type]}: `), document.createTextNode(note.text));
       list.append(item);
@@ -110,115 +149,130 @@ function renderTrip(values, trip) {
     nodes.push(list);
   }
 
-  const routesBox = el('div', 'mt-6');
-  routesBox.append(el('h3', 'font-sans text-base font-bold', 'Маршрути для тебе'));
-  const routesSlot = el('div', 'mt-2');
-  routesSlot.append(el('p', 'text-sm text-muted', 'Підбираємо маршрути…'));
-  routesBox.append(routesSlot);
-  nodes.push(routesBox, requestBlock(values, `${summary} · ${formatUAH(trip.total)}`), shareBlock(values));
-
-  emptyState.hidden = true;
-  body.hidden = false;
-  body.replaceChildren(...nodes);
-
-  fillRoutes(routesSlot, values);
+  nodes.push(
+    section('День за годинами', ...schedule.flatMap((stops, i) => dayBlock(stops, schedule.length > 1 ? i + 1 : 0)),
+      el('p', 'mt-3 text-xs text-muted', 'Години орієнтовні: спокійний крок із перепочинками. Май запас до темряви.')),
+    section('Вода і їжа', suppliesBlock(plan)),
+    section('Що взяти', ...packingBlock(plan.packing)),
+    section('Як дістатися', accessBlock(route, region)),
+    saveBlock(values, route),
+  );
+  return nodes;
 }
 
-async function fillRoutes(slot, values) {
-  try {
-    const data = await loadData();
-    regionNames = data.regionNames;
-    const { routes, relaxed } = matchRoutes(data.routes, values);
-    const nodes = [];
+function routeHero(route, region) {
+  const card = el('a', 'plan-hero');
+  card.href = routeUrl(route);
+  const img = el('img');
+  setPhoto(img, route.image, '(min-width: 64em) 44rem, 100vw');
+  img.alt = '';
+  const stats = [region.name, DIFFICULTY_LABELS[route.difficulty], daysLabel(route.days), `${route.distanceKm} км`, `набір ${route.gainM} м`];
+  const more = el('span', 'mt-2 inline-flex items-center gap-1.5 text-sm font-semibold', 'Про маршрут');
+  more.append(icon('arrow'));
+  card.append(img, el('span', 'font-display text-2xl font-bold md:text-3xl', route.name), el('span', 'mt-1 text-sm', stats.join(' · ')), more);
+  return card;
+}
 
-    if (relaxed === 'difficulty') {
-      nodes.push(el('p', 'mb-2 text-sm text-muted', 'Точного збігу немає – ось маршрути іншої складності.'));
-    } else if (relaxed === 'region' && routes.length) {
-      nodes.push(el('p', 'mb-2 text-sm text-muted', 'На твою кількість днів тут маршрутів немає – ось варіанти в інших регіонах.'));
-    }
-
-    if (!routes.length) {
-      nodes.push(el('p', 'text-sm', 'Під ці параметри маршрутів поки немає. Спробуй додати днів або змінити складність.'));
-    } else {
-      const list = el('ul', 'divide-y divide-line');
-      routes.slice(0, 4).forEach((route) => {
-        const link = el('a', 'flex items-center justify-between gap-3 py-2.5 hover:text-accent');
-        link.href = routeUrl(route);
-        const text = el('span', 'min-w-0 text-sm');
-        text.append(
-          el('span', 'block font-medium', route.name),
-          el('span', 'block text-xs text-muted', `${DIFFICULTY_LABELS[route.difficulty]} · ${daysLabel(route.days)} · ${route.distanceKm} км`),
-        );
-        link.append(text, icon('arrow', 'h-4 w-4'));
-        const item = el('li');
-        item.append(link);
-        list.append(item);
-      });
-      nodes.push(list);
-    }
-    slot.replaceChildren(...nodes);
-  } catch (error) {
-    console.warn('Не вдалося завантажити маршрути:', error);
-    const retry = el('button', 'btn-ghost btn-sm mt-3', 'Спробувати ще раз');
-    retry.type = 'button';
-    retry.addEventListener('click', () => {
-      slot.replaceChildren(el('p', 'text-sm text-muted', 'Підбираємо маршрути…'));
-      fillRoutes(slot, values);
+/** Інші маршрути під ті самі параметри: натискання перебудовує план. */
+function routeChoice(values, routes, current) {
+  const box = el('div', 'mt-4');
+  const label = el('p', 'text-sm font-semibold text-heading', 'Також підходять');
+  label.id = 'plan-choice-label';
+  const list = el('div', 'mt-2 flex flex-wrap gap-2');
+  list.setAttribute('role', 'group');
+  list.setAttribute('aria-labelledby', label.id);
+  routes.forEach((route) => {
+    const button = el('button', 'plan-choice', route.name);
+    button.type = 'button';
+    button.dataset.route = route.id;
+    button.setAttribute('aria-pressed', String(route === current));
+    button.addEventListener('click', async () => {
+      chosenRoute = route.id;
+      keepInUrl(values);
+      await renderTrip(values);
+      body.querySelector(`[data-route="${CSS.escape(route.id)}"]`)?.focus({ preventScroll: true });
     });
-    slot.replaceChildren(el('p', 'text-sm', 'Не вдалося завантажити маршрути. Перевір інтернет – розрахунок вартості при цьому правильний.'), retry);
-  }
-}
-
-// ---------- Заявка на похід: діалог з формою (trip-request.js) ----------
-function requestBlock(values, summary) {
-  const box = el('div', 'mt-6 rounded-2xl bg-surface-2 p-4 text-center');
-  box.append(el('p', 'font-semibold text-heading', 'Хочеш піти в цей похід з нами?'));
-  box.append(el('p', 'mt-1 text-sm text-muted', 'Надішли заявку – підберемо дати й зв\'яжемося з тобою.'));
-  const button = el('button', 'btn-primary btn-sm mt-3 w-full', 'Надіслати заявку');
-  button.type = 'button';
-  button.addEventListener('click', () => openTripRequest(values, summary));
-  box.append(button);
+    list.append(button);
+  });
+  box.append(label, list);
   return box;
 }
 
-// ---------- Збереження плану: POST /api/plans → коротке посилання planner.html?plan=… ----------
-function shareBlock(values) {
-  const box = el('div', 'mt-6 border-t border-line pt-5');
-  const button = el('button', 'btn-ghost btn-sm w-full', 'Зберегти план і отримати посилання');
-  button.type = 'button';
-  const status = el('p', 'mt-2 text-center text-sm empty:hidden');
-  status.setAttribute('role', 'status');
-  const key = newIdempotencyKey(); // подвійне натискання не створить два плани
+function dayBlock(stops, number) {
+  const list = el('ol', 'plan-day');
+  stops.forEach(({ time, title, altitude }) => {
+    const item = el('li');
+    const clock = el('time', '', time);
+    clock.dateTime = time;
+    item.append(clock, el('span', 'font-medium text-heading', title));
+    if (altitude) item.append(el('span', 'ml-auto shrink-0 text-sm text-muted', `${altitude} м`));
+    list.append(item);
+  });
+  return number ? [el('h4', 'mt-4 font-sans text-sm font-semibold text-accent', `День ${number}`), list] : [list];
+}
 
+const amount = (n) => String(n).replace('.', ',');
+
+function suppliesBlock({ water, food }) {
+  const list = el('dl', 'mt-3 grid grid-cols-2 gap-3');
+  const add = (label, value, hint) => {
+    const box = el('div', 'rounded-2xl bg-surface-2 p-4');
+    box.append(el('dt', 'text-sm text-muted', label), el('dd', 'mt-1 font-display text-3xl font-bold text-heading', value), el('dd', 'mt-1 text-sm text-muted', hint));
+    list.append(box);
+  };
+  const meals = [['Сніданки', food.breakfasts], ['Обіди', food.lunches], ['Вечері', food.dinners]].filter(([, count]) => count);
+  add('Вода на старт', `${amount(water.group)} л`, `По ${amount(water.perPerson)} л кожному щодня`);
+  add('Їжа на всіх', `${amount(food.kg)} кг`, meals.map(([name, count]) => `${name}: ${count}`).join(' · '));
+  return list;
+}
+
+function packingBlock({ each, shared }) {
+  const column = (title, items) => {
+    const box = el('div');
+    const list = el('ul', 'plan-pack');
+    list.append(...items.map((text) => el('li', '', text)));
+    box.append(el('h4', 'font-sans text-sm font-semibold text-accent', title), list);
+    return box;
+  };
+  const columns = el('div', 'mt-3 grid gap-5 sm:grid-cols-2');
+  columns.append(column('Кожному', each), column('На всю групу', shared));
+  const link = el('a', 'mt-4 inline-block py-1 text-sm font-semibold text-accent underline-offset-4 hover:underline', 'Чек-лист спорядження →');
+  link.href = 'tips.html#checklist-form';
+  return [columns, link];
+}
+
+function accessBlock(route, region) {
+  const list = el('ol', 'mt-3 list-decimal space-y-1.5 pl-5 text-sm');
+  list.append(...(route.access || region.access || []).map((step) => el('li', '', step)));
+  const box = el('div');
+  box.append(list, el('p', 'mt-3 text-sm text-muted', `Найкращий сезон: ${region.season}`));
+  return box;
+}
+
+// ---------- Поділитися: усі параметри вже в адресі, тож сервер не потрібен ----------
+function saveBlock(values, route) {
+  const box = el('div', 'mt-8 border-t border-line pt-5');
+  const button = el('button', 'btn-primary btn-sm w-full', 'Скопіювати посилання на план');
+  button.type = 'button';
+  const message = el('p', 'mt-2 text-center text-sm empty:hidden');
+  message.setAttribute('role', 'status');
   button.addEventListener('click', async () => {
-    button.disabled = true;
-    status.textContent = 'Зберігаємо…';
+    const link = new URL(plannerUrl(values, route.id), location.href).href;
     try {
-      const data = await api('/plans', { method: 'POST', body: values, idempotencyKey: key });
-      const link = new URL(data.share, location.href).href;
-      const field = el('input', 'field mt-1 py-2 text-sm');
+      await navigator.clipboard.writeText(link);
+      message.textContent = 'Посилання скопійовано – надішли його друзям.';
+    } catch {
+      // буфер обміну недоступний — показуємо посилання, щоб скопіювати вручну
+      const field = el('input', 'field py-2 text-sm');
       field.readOnly = true;
       field.value = link;
       field.setAttribute('aria-label', 'Посилання на план');
-      field.addEventListener('focus', () => field.select());
-      let copied = false;
-      try {
-        await navigator.clipboard.writeText(link);
-        copied = true;
-      } catch {
-        /* буфер обміну недоступний — посилання все одно видно в полі */
-      }
-      status.textContent = copied ? 'Посилання скопійовано – надішли його друзям.' : 'План збережено. Скопіюй посилання:';
-      button.replaceWith(status, field);
-      status.className = 'text-sm text-muted';
-      history.replaceState(null, '', `?plan=${data.id}`);
-      track('planner_saved');
-    } catch (error) {
-      status.textContent = error.message;
-      button.disabled = false;
+      button.replaceWith(field);
+      field.select();
     }
+    track('planner_saved');
   });
-  box.append(button, status, accountSaveBlock(values));
+  box.append(button, message, accountSaveBlock(values));
   return box;
 }
 
@@ -301,9 +355,6 @@ async function loadSavedPlan(id) {
       const radio = form.querySelector(`input[name="${name}"][value="${CSS.escape(input[name])}"]`);
       if (radio) radio.checked = true;
     }
-    form.querySelectorAll('input[name="extras"]').forEach((box) => {
-      box.checked = input.extras.includes(box.value);
-    });
     return true;
   } catch (error) {
     emptyState.hidden = false;
@@ -313,7 +364,7 @@ async function loadSavedPlan(id) {
 }
 
 // Параметри — в адресі: розрахунок переживає оновлення сторінки й зміну мови, а посилання веде саме на нього
-const keepInUrl = (values) => history.replaceState(null, '', plannerUrl(values));
+const keepInUrl = (values) => history.replaceState(null, '', plannerUrl(values, chosenRoute));
 
 // ---------- Події ----------
 function calculate({ scroll } = { scroll: false }) {
@@ -325,7 +376,7 @@ function calculate({ scroll } = { scroll: false }) {
     renderInvalid();
     return false;
   }
-  renderTrip(values, calculateTrip(values));
+  renderTrip(values);
   if (scroll) keepInUrl(values);
 
   // На телефоні результат під формою — прокручуємо до нього
@@ -342,7 +393,7 @@ form.addEventListener('submit', (event) => {
     return;
   }
   const { values } = validateTrip(readForm());
-  track('planner_calculate', { days: values.days, people: values.people }); // скільки разів реально рахують похід
+  track('planner_calculate', { days: values.days, people: values.people }); // скільки разів реально складають план
 });
 
 // Після першого розрахунку результат оновлюється одразу при зміні параметрів
@@ -354,11 +405,11 @@ const onChange = (event) => {
   const { ok, errors, values } = validateTrip(readForm());
   if (ok) {
     timer = setTimeout(() => {
-      renderTrip(values, calculateTrip(values));
+      renderTrip(values);
       keepInUrl(values);
     }, 250);
   } else if (event.type === 'change') {
-    // Поле вже полишили з помилкою — не лишаємо поруч стару ціну
+    // Поле вже полишили з помилкою — не лишаємо поруч старий план
     showErrors(errors);
     renderInvalid();
   }
@@ -368,6 +419,7 @@ form.addEventListener('change', onChange);
 
 form.addEventListener('reset', () => {
   calculatedOnce = false;
+  chosenRoute = null;
   clearTimeout(timer);
   showErrors({});
   renderEmpty();
@@ -387,20 +439,11 @@ function prefillFromUrl() {
     const input = form.querySelector(`input[name="${name}"][value="${CSS.escape(params.get(name) || '')}"]`);
     if (input) input.checked = true;
   });
-  // «Мої походи» відкривають похід разом з послугами: &extras=guide,transfer
-  if (params.has('extras')) {
-    const extras = params.get('extras').split(',');
-    form.querySelectorAll('input[name="extras"]').forEach((box) => {
-      box.checked = extras.includes(box.value);
-    });
-  }
   return true;
 }
 const planId = new URLSearchParams(location.search).get('plan');
 const prefilled = planId ? loadSavedPlan(planId) : Promise.resolve(prefillFromUrl());
 
-// Назви регіонів підвантажуємо заздалегідь; якщо прийшли з іншої сторінки — рахуємо після цього
-Promise.all([loadData().catch(() => null), prefilled]).then(([data, ready]) => {
-  if (data) regionNames = data.regionNames;
+prefilled.then((ready) => {
   if (ready) calculate();
 });
