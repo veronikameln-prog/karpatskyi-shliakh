@@ -11,7 +11,7 @@ const MONTHS = ['Січень', 'Лютий', 'Березень', 'Квітен�
 const MONTHS_FROM = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
 const MONTHS_TO = MONTHS_FROM;
 const GENERIC_TIPS = [
-  'Виходь рано — у горах після обіду часто гроза.',
+  'Виходь рано – у горах після обіду часто гроза.',
   'Візьми щонайменше 1,5 л води на людину.',
   'Вітрівка й теплий шар потрібні навіть улітку.',
   'Повідом близьким маршрут і час повернення.',
@@ -65,8 +65,8 @@ function renderSeason(months, list, note) {
       const best = m >= from && m <= to;
       const edge = m === from - 1 || m === to + 1;
       const item = el('li', `rounded-full px-2 py-2 text-center text-xs font-medium ${best ? 'bg-primary text-on-primary' : edge ? 'border border-dashed border-primary/50 text-heading' : 'border border-line text-muted'}`, name);
-      if (best) item.setAttribute('aria-label', `${name} — найкращий час`);
-      else if (edge) item.setAttribute('aria-label', `${name} — можливий сніг`);
+      if (best) item.setAttribute('aria-label', `${name} – найкращий час`);
+      else if (edge) item.setAttribute('aria-label', `${name} – можливий сніг`);
       return item;
     }),
   );
@@ -76,7 +76,7 @@ function renderSeason(months, list, note) {
 function render(route, data) {
   const region = data.regions.find((r) => r.id === route.region) || {};
 
-  document.title = `${route.name} — маршрут | Карпатський шлях`;
+  document.title = `${route.name} – маршрут | Карпатський шлях`;
   document.querySelector('meta[name="description"]')?.setAttribute('content', t(route.description));
 
   $('crumb-region').textContent = region.name || '';

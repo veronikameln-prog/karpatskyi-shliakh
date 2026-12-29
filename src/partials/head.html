@@ -43,6 +43,9 @@
       i.as = 'image';
       i.fetchPriority = 'high';
       i.href = p.content.split(' ')[(innerWidth < innerHeight ? 2 : 0) + (document.documentElement.classList.contains('dark') ? 1 : 0)];
+      // Кадр показуємо плавно й лише готовим; якщо він не прийшов — за 4 с однаково відкриваємо місце
+      i.onload = i.onerror = function () { document.documentElement.classList.add('poster-in'); };
+      setTimeout(i.onload, 4000);
       document.head.appendChild(i);
     }
   </script>

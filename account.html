@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Мій акаунт — Карпатський шлях</title>
+  <title>Мій акаунт – Карпатський шлях</title>
   <meta name="description" content="Увійди або зареєструйся, щоб зберігати походи з конструктора й бачити свої відгуки.">
   <meta name="theme-color" content="#F3F5F1">
   <meta name="robots" content="noindex">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="uk_UA">
   <meta property="og:site_name" content="Карпатський шлях">
-  <meta property="og:title" content="Мій акаунт — Карпатський шлях">
+  <meta property="og:title" content="Мій акаунт – Карпатський шлях">
   <meta property="og:description" content="Увійди або зареєструйся, щоб зберігати походи з конструктора й бачити свої відгуки.">
   <meta property="og:url" content="https://karpatskyi-shliakh.pages.dev/account">
   <meta property="og:image" content="https://karpatskyi-shliakh.pages.dev/assets/img/og-image.jpg">
@@ -46,6 +46,9 @@
       i.as = 'image';
       i.fetchPriority = 'high';
       i.href = p.content.split(' ')[(innerWidth < innerHeight ? 2 : 0) + (document.documentElement.classList.contains('dark') ? 1 : 0)];
+      // Кадр показуємо плавно й лише готовим; якщо він не прийшов — за 4 с однаково відкриваємо місце
+      i.onload = i.onerror = function () { document.documentElement.classList.add('poster-in'); };
+      setTimeout(i.onload, 4000);
       document.head.appendChild(i);
     }
   </script>
@@ -87,7 +90,7 @@
   <!-- Шапка-«капсула»: плаває над сторінкою, на головній — поверх фото героя -->
   <header class="sticky top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
     <div class="mx-auto flex h-16 max-w-site items-center justify-between gap-2 rounded-full border border-white/60 bg-surface/85 pl-4 pr-2 sm:gap-4 sm:pl-5 sm:pr-2.5 shadow-[0_8px_30px_-12px_rgb(22_52_40/0.25)] backdrop-blur-md dark:border-line md:pl-7 md:pr-3">
-      <a href="index.html" class="flex shrink-0 items-center gap-2 sm:gap-2.5 [&_.logo]:h-8 max-[22.4em]:[&_.logo]:h-6 max-[19.5em]:[&_.logo]:hidden sm:[&_.logo]:h-9 md:[&_.logo]:h-10" aria-label="Карпатський шлях — на головну">
+      <a href="index.html" class="flex shrink-0 items-center gap-2 sm:gap-2.5 [&_.logo]:h-8 max-[22.4em]:[&_.logo]:h-6 max-[19.5em]:[&_.logo]:hidden sm:[&_.logo]:h-9 md:[&_.logo]:h-10" aria-label="Карпатський шлях – на головну">
         <svg class="logo h-9 w-auto shrink-0 md:h-10" viewBox="190 432 876 346" aria-hidden="true" focusable="false"><g class="m"><path d="M198 771 L401 557 L475 622 L458 650 Q446 632 403 598 Q340 662 198 771 Z"/><path d="M412 755 L458 650 L475 622 L628 440 L770 603 L726 642 Q731 612 716 597 L624 497 Z"/><path d="M629 754 L853 549 L1058 771 L1022 759 L848 602 Q760 660 629 754 Z"/></g></svg>
         <span class="font-serif text-[0.95rem] font-bold leading-[1.05] text-heading sm:text-[1.05rem] md:text-lg">Карпатський<br><em class="font-semibold">Шлях</em></span>
       </a>
@@ -222,7 +225,7 @@
       <!-- Відновлення пароля: лист із посиланням (src/js/password-reset.js) -->
       <form id="forgot-form" method="dialog" class="card p-6 md:p-8" aria-labelledby="forgot-title" novalidate hidden>
         <h2 id="forgot-title" class="font-serif text-xl font-bold text-heading" tabindex="-1">Відновлення пароля</h2>
-        <p class="mt-2 text-sm">Введи email акаунта — надішлемо лист із посиланням, щоб придумати новий пароль.</p>
+        <p class="mt-2 text-sm">Введи email акаунта – надішлемо лист із посиланням, щоб придумати новий пароль.</p>
         <div class="mt-4">
           <label for="f-email" class="field-label">Email</label>
           <input id="f-email" name="email" type="email" class="field" autocomplete="email" placeholder="name@example.com" aria-describedby="f-email-error" required>
@@ -310,7 +313,7 @@
         <details class="mt-6 border-t border-line pt-6">
           <summary class="cursor-pointer font-semibold text-red-700 dark:text-red-300">Видалити акаунт</summary>
           <form id="delete-form" method="dialog" class="mt-4" novalidate>
-            <p class="text-sm">Збережені походи зникнуть назавжди. Опубліковані відгуки лишаться на сайті під указаним у них іменем, а надіслані заявки — в адміністратора, але вже без прив'язки до акаунта.</p>
+            <p class="text-sm">Збережені походи зникнуть назавжди. Опубліковані відгуки лишаться на сайті під указаним у них іменем, а надіслані заявки – в адміністратора, але вже без прив'язки до акаунта.</p>
             <div class="mt-4">
               <label for="s-password" class="field-label">Пароль для підтвердження</label>
               <input id="s-password" name="password" type="password" class="field" autocomplete="current-password" aria-describedby="s-password-error" required>
@@ -329,7 +332,7 @@
   <footer class="site-footer mt-auto text-ink">
     <div class="container-site pb-[clamp(6rem,14vw,15rem)] pt-8 md:pt-10">
       <div class="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
-        <a href="index.html" class="flex items-center gap-4 md:border-r md:border-line md:pr-10" aria-label="Карпатський шлях — на головну">
+        <a href="index.html" class="flex items-center gap-4 md:border-r md:border-line md:pr-10" aria-label="Карпатський шлях – на головну">
           <svg class="logo h-9 w-auto shrink-0 md:h-10" viewBox="190 432 876 346" aria-hidden="true" focusable="false"><g class="m"><path d="M198 771 L401 557 L475 622 L458 650 Q446 632 403 598 Q340 662 198 771 Z"/><path d="M412 755 L458 650 L475 622 L628 440 L770 603 L726 642 Q731 612 716 597 L624 497 Z"/><path d="M629 754 L853 549 L1058 771 L1022 759 L848 602 Q760 660 629 754 Z"/></g></svg>
           <span class="font-serif text-xl font-bold leading-[1.1] text-heading">Карпатський<br>шлях</span>
         </a>

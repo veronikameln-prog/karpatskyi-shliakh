@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Конструктор походу — порахуй бюджет походу в Карпати</title>
-  <meta name="description" content="Вкажи регіон, кількість днів і людей, складність і житло — і отримай орієнтовний бюджет походу та маршрути під твої параметри.">
+  <title>Конструктор походу – порахуй бюджет походу в Карпати</title>
+  <meta name="description" content="Вкажи регіон, кількість днів і людей, складність і житло – і отримай орієнтовний бюджет походу та маршрути під твої параметри.">
   <meta name="theme-color" content="#F3F5F1">
   <link rel="canonical" href="https://karpatskyi-shliakh.pages.dev/planner">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -13,8 +13,8 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="uk_UA">
   <meta property="og:site_name" content="Карпатський шлях">
-  <meta property="og:title" content="Конструктор походу — порахуй бюджет походу в Карпати">
-  <meta property="og:description" content="Вкажи регіон, кількість днів і людей, складність і житло — і отримай орієнтовний бюджет походу та маршрути під твої параметри.">
+  <meta property="og:title" content="Конструктор походу – порахуй бюджет походу в Карпати">
+  <meta property="og:description" content="Вкажи регіон, кількість днів і людей, складність і житло – і отримай орієнтовний бюджет походу та маршрути під твої параметри.">
   <meta property="og:url" content="https://karpatskyi-shliakh.pages.dev/planner">
   <meta property="og:image" content="https://karpatskyi-shliakh.pages.dev/assets/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
@@ -45,6 +45,9 @@
       i.as = 'image';
       i.fetchPriority = 'high';
       i.href = p.content.split(' ')[(innerWidth < innerHeight ? 2 : 0) + (document.documentElement.classList.contains('dark') ? 1 : 0)];
+      // Кадр показуємо плавно й лише готовим; якщо він не прийшов — за 4 с однаково відкриваємо місце
+      i.onload = i.onerror = function () { document.documentElement.classList.add('poster-in'); };
+      setTimeout(i.onload, 4000);
       document.head.appendChild(i);
     }
   </script>
@@ -86,7 +89,7 @@
   <!-- Шапка-«капсула»: плаває над сторінкою, на головній — поверх фото героя -->
   <header class="sticky top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
     <div class="mx-auto flex h-16 max-w-site items-center justify-between gap-2 rounded-full border border-white/60 bg-surface/85 pl-4 pr-2 sm:gap-4 sm:pl-5 sm:pr-2.5 shadow-[0_8px_30px_-12px_rgb(22_52_40/0.25)] backdrop-blur-md dark:border-line md:pl-7 md:pr-3">
-      <a href="index.html" class="flex shrink-0 items-center gap-2 sm:gap-2.5 [&_.logo]:h-8 max-[22.4em]:[&_.logo]:h-6 max-[19.5em]:[&_.logo]:hidden sm:[&_.logo]:h-9 md:[&_.logo]:h-10" aria-label="Карпатський шлях — на головну">
+      <a href="index.html" class="flex shrink-0 items-center gap-2 sm:gap-2.5 [&_.logo]:h-8 max-[22.4em]:[&_.logo]:h-6 max-[19.5em]:[&_.logo]:hidden sm:[&_.logo]:h-9 md:[&_.logo]:h-10" aria-label="Карпатський шлях – на головну">
         <svg class="logo h-9 w-auto shrink-0 md:h-10" viewBox="190 432 876 346" aria-hidden="true" focusable="false"><g class="m"><path d="M198 771 L401 557 L475 622 L458 650 Q446 632 403 598 Q340 662 198 771 Z"/><path d="M412 755 L458 650 L475 622 L628 440 L770 603 L726 642 Q731 612 716 597 L624 497 Z"/><path d="M629 754 L853 549 L1058 771 L1022 759 L848 602 Q760 660 629 754 Z"/></g></svg>
         <span class="font-serif text-[0.95rem] font-bold leading-[1.05] text-heading sm:text-[1.05rem] md:text-lg">Карпатський<br><em class="font-semibold">Шлях</em></span>
       </a>
@@ -166,7 +169,7 @@
     <img src="assets/img/photos/about-camp.webp" srcset="assets/img/photos/about-camp-sm.webp 720w, assets/img/photos/about-camp-md.webp 1080w, assets/img/photos/about-camp.webp 1600w" sizes="100vw" alt="" width="1400" height="933" fetchpriority="high" class="page-hero-photo object-[50%_38%]">
     <div class="container-site pb-12 pt-12 md:pb-14 md:pt-16">
       <h1 id="page-title" class="text-page">Склади свій похід</h1>
-      <p class="mt-4 max-w-xl text-lg text-white/90">Чотири кроки — регіон, дні й люди, складність, ночівля — і ти бачиш орієнтовний бюджет та маршрути, які підходять.</p>
+      <p class="mt-4 max-w-xl text-lg text-white/90">Чотири кроки – регіон, дні й люди, складність, ночівля – і ти бачиш орієнтовний бюджет та маршрути, які підходять.</p>
     </div>
   </section>
 
@@ -258,7 +261,7 @@
     <aside id="planner-result" class="card p-6 md:p-8 lg:sticky lg:top-28" aria-labelledby="result-title" aria-live="polite">
       <h2 id="result-title" class="text-3xl">Твій похід</h2>
       <div data-result-empty class="mt-4 text-muted">
-        <p>Обери параметри й натисни «Розрахувати» — тут з'явиться бюджет, поради й маршрути під тебе.</p>
+        <p>Обери параметри й натисни «Розрахувати» – тут з'явиться бюджет, поради й маршрути під тебе.</p>
       </div>
       <div data-result-body hidden></div>
     </aside>
@@ -284,7 +287,7 @@
           <p class="mt-1 text-sm text-muted">Залежить від типу житла: намет 0 ₴, колиба 400 ₴, готель 1 100 ₴</p>
         </li>
       </ul>
-      <p class="mt-6 text-center text-sm text-muted">Ціни демонстраційні — для навчального проєкту. Бронювання й оплата на сайті не здійснюються.</p>
+      <p class="mt-6 text-center text-sm text-muted">Ціни демонстраційні – для навчального проєкту. Бронювання й оплата на сайті не здійснюються.</p>
     </div>
   </section>
 
@@ -331,7 +334,7 @@
       </div>
       <button type="submit" class="btn-primary mt-6 w-full">Надіслати заявку</button>
       <p id="request-error" class="mt-3 text-center text-sm font-medium text-red-700 empty:hidden dark:text-red-300" role="alert"></p>
-      <p class="mt-3 text-center text-xs text-muted">Заявку бачить лише адміністратор. Оплати на сайті немає — спершу ми зв'яжемося з тобою.</p>
+      <p class="mt-3 text-center text-xs text-muted">Заявку бачить лише адміністратор. Оплати на сайті немає – спершу ми зв'яжемося з тобою.</p>
     </form>
 
     <div id="request-done" class="text-center" hidden>
@@ -346,7 +349,7 @@
   <footer class="site-footer mt-auto text-ink">
     <div class="container-site pb-[clamp(6rem,14vw,15rem)] pt-8 md:pt-10">
       <div class="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
-        <a href="index.html" class="flex items-center gap-4 md:border-r md:border-line md:pr-10" aria-label="Карпатський шлях — на головну">
+        <a href="index.html" class="flex items-center gap-4 md:border-r md:border-line md:pr-10" aria-label="Карпатський шлях – на головну">
           <svg class="logo h-9 w-auto shrink-0 md:h-10" viewBox="190 432 876 346" aria-hidden="true" focusable="false"><g class="m"><path d="M198 771 L401 557 L475 622 L458 650 Q446 632 403 598 Q340 662 198 771 Z"/><path d="M412 755 L458 650 L475 622 L628 440 L770 603 L726 642 Q731 612 716 597 L624 497 Z"/><path d="M629 754 L853 549 L1058 771 L1022 759 L848 602 Q760 660 629 754 Z"/></g></svg>
           <span class="font-serif text-xl font-bold leading-[1.1] text-heading">Карпатський<br>шлях</span>
         </a>

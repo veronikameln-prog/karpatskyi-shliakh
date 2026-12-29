@@ -27,7 +27,7 @@ export const lang = getLang();
 export const LOCALE = { uk: 'uk-UA', en: 'en-GB', pl: 'pl-PL' }[lang];
 let dict = null;
 
-const norm = (s) => s.replace(/\s+/g, ' ').trim();
+const norm = (s) => s.replace(/\s+/g, ' ').replaceAll('—', '–').trim(); // у словниках тире коротке, а сервер може надіслати довге
 
 /** Переклад одного рядка. Якщо точного збігу немає — пробує шаблон із числами, далі частини через роздільники. */
 export function t(source) {
@@ -41,7 +41,7 @@ export function t(source) {
   if (whole !== undefined) return whole;
 
   // «1 день · 8 км», «Чорногора: найвищі вершини України»
-  for (const sep of [' · ', ' — ', ': ', ', ']) {
+  for (const sep of [' · ', ' – ', ': ', ', ']) {
     if (key.includes(sep)) {
       const parts = key.split(sep);
       const done = parts.map((p) => tPart(p));

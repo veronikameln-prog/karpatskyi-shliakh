@@ -2,7 +2,7 @@
 // які використовують кілька сторінок.
 // Спершу дані беруться з бекенду (GET /api/catalog — той самий формат), а якщо він недоступний —
 // з data/data.json. Запит робиться один раз, далі всі модулі отримують ту саму відповідь.
-import { API_BASE, apiGet } from './api.js';
+import { API_BASE, apiGet, shortDash } from './api.js';
 
 let cache = null;
 // Безкоштовний сервер «засинає» й прокидається до хвилини. Довше за цей час картки не чекають — беруть data.json
@@ -32,6 +32,7 @@ export async function loadData() {
           if (!data) throw error;
         }
       }
+      data = JSON.parse(shortDash(JSON.stringify(data)));
       if (!Array.isArray(data.routes) || !Array.isArray(data.regions)) throw new Error('Неправильний формат даних');
       // Звідки прийшли дані: 'api' — каталог може фільтрувати маршрути на сервері
       data.source = source;

@@ -195,8 +195,8 @@ function cameraPath(trail, count, ways, orbit) {
 
 // Кольори повітря: день — світанок над туманом, ніч — місяць
 const MOODS = {
-  day: { top: ['#3f7186', '#2f6fa3'], low: ['#e9c9a4', '#f3dcbc'], sun: '#ffd9a0', light: 2.25, sky: '#cfe3ea', ground: '#51624a', ambient: 1.85, stars: 0 },
-  night: { top: ['#07111d', '#0a1830'], low: ['#24423f', '#33506a'], sun: '#a9c8ff', light: 1.05, sky: '#6f8fb0', ground: '#14231c', ambient: 0.75, stars: 1 },
+  day: { top: ['#4f8fb4', '#2f6fa3'], low: ['#f4d6b0', '#f3dcbc'], sun: '#ffdcaa', light: 3.1, sky: '#d3e6ee', ground: '#4c5c46', ambient: 1.7, stars: 0 },
+  night: { top: ['#0a1a33', '#0c1f42'], low: ['#3a5878', '#4a6a90'], sun: '#b9d0ff', light: 1.9, sky: '#86a6cc', ground: '#1c2c2a', ambient: 1.25, stars: 1 },
 };
 
 // Дрібна фактура землі рахується для кожного пікселя: плями трави, горбки й каміння на стрімкому — без видимих граней сітки
@@ -209,7 +209,7 @@ const DETAIL = `
   }
   // Здалеку дрібне зерно згасає, інакше воно мерехтіло б
   float bumps(vec2 p, float px) {
-    return grain(p * 0.45) * 0.9 + mix(0.5, grain(p * 1.9), 1.0 - smoothstep(0.12, 0.5, px)) * 0.3 + mix(0.5, grain(p * 7.0), 1.0 - smoothstep(0.03, 0.14, px)) * 0.09;
+    return grain(p * 0.45) * 0.55 + mix(0.5, grain(p * 0.95 + 17.0), 1.0 - smoothstep(0.35, 0.9, px)) * 0.6 + mix(0.5, grain(p * 1.9), 1.0 - smoothstep(0.2, 0.6, px)) * 0.5 + mix(0.5, grain(p * 7.0), 1.0 - smoothstep(0.03, 0.14, px)) * 0.09;
   }`;
 function groundMaterial() {
   // Випадкові числа — у готовій текстурі: одне читання замість чотирьох обчислень на кожну пробу
@@ -228,14 +228,14 @@ function groundMaterial() {
       .replace('#include <color_fragment>', `#include <color_fragment>
         float px = length(fwidth(vGround));
         float patches = grain(vGround.xz * 0.16);
-        float blades = bumps(vGround.xz + 40.0, px) / 1.29;
+        float blades = bumps(vGround.xz + 40.0, px) / 1.74;
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 1.06, 0.78), smoothstep(0.4, 0.8, patches) * 0.6);
-        diffuseColor.rgb *= 0.76 + blades * 0.48;`)
+        diffuseColor.rgb *= 0.56 + blades * 0.88;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         float e = max(0.06, px);
         float h0 = bumps(vGround.xz, px);
         vec3 slope = vec3(bumps(vGround.xz + vec2(e, 0.0), px) - h0, 0.0, bumps(vGround.xz + vec2(0.0, e), px) - h0) / e;
-        normal = normalize(normal - mat3(viewMatrix) * slope * 0.36 * (1.0 - smoothstep(0.3, 1.2, px)));`);
+        normal = normalize(normal - mat3(viewMatrix) * slope * 0.55 * (1.0 - smoothstep(0.3, 1.2, px)));`);
   };
   return material;
 }
@@ -641,7 +641,7 @@ function sky() {
     fragmentShader: `uniform vec3 top; uniform vec3 low; uniform vec3 glow; uniform vec3 sun; varying vec3 dir;
       void main() {
         vec3 d = normalize(dir);
-        vec3 c = mix(low, top, smoothstep(-0.02, 0.5, d.y));
+        vec3 c = mix(low, top, smoothstep(0.0, 0.36, d.y));
         float s = max(dot(d, sun), 0.0);
         c += glow * (pow(s, 6.0) * 0.22 + smoothstep(0.9988, 0.9993, s) * 0.9);
         gl_FragColor = vec4(c, 1.0);
@@ -982,8 +982,8 @@ export async function createScene(canvas, { small, route }) {
 
   /** Відеокарта не встигає — трохи менше пікселів. Кроки дрібні, тож ока не чіпляють. */
   const lighten = () => {
-    if (ratio <= FINEST * 0.7) return;
-    ratio = Math.max(FINEST * 0.7, ratio - FINEST * 0.08);
+    if (ratio <= FINEST * 0.88) return;
+    ratio = Math.max(FINEST * 0.88, ratio - FINEST * 0.04);
     renderer.setPixelRatio(ratio);
     resize();
   };

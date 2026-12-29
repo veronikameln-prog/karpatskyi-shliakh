@@ -100,22 +100,19 @@ function withSrcset(html) {
 
 // Сторінка маршруту: з одного шаблону route.html — окремий файл route-<id>.html для кожного маршруту з data.json.
 // Назва, опис і фото вже в розмітці: їх бачать пошук і месенджери, а фото вантажиться, не чекаючи route.js.
-const catalog = JSON.parse(read('data/data.json'));
+const catalog = JSON.parse(read('data/data.json').replaceAll('—', '–')) /* коротке тире, як shortDash у src/js/api.js */;
 const escapeText = (s) => escapeAttr(s).replaceAll('<', '&lt;');
 
 /** Перший кадр 3D-сцени (scripts/make-posters.mjs): стоїть, доки вантажиться сама сцена, тож картинка не змінюється.
-    Чотири варіанти — широкий і високий екран, день і ніч; CSS показує один, решту браузер не вантажить (lazy + display: none).
-    Під кожним — його ж розмита мініатюра просто в HTML: вона видна з першої миті. */
+    Чотири варіанти — широкий і високий екран, день і ніч; CSS показує один, решту браузер не вантажить (lazy + display: none). */
 const POSTERS = ['wide-day', 'wide-night', 'tall-day', 'tall-night'];
-const tiny = JSON.parse(read('assets/img/posters/tiny.json'));
 function posterUrl(name, kind) {
   const path = `assets/img/posters/${name}-${kind}.webp`;
   // assets кешується на рік: інший вміст — інша адреса
   return `${path}?v=${createHash('sha256').update(readFileSync(join(root, path))).digest('hex').slice(0, 8)}`;
 }
 function posters(name) {
-  return POSTERS.map((kind) => `<img src="${tiny[`${name}-${kind}`]}" alt="" class="ascent-poster is-tiny is-${kind}">
-        <img src="${posterUrl(name, kind)}" alt="" loading="lazy" class="ascent-poster is-${kind}">`).join('\n        ');
+  return POSTERS.map((kind) => `<img src="${posterUrl(name, kind)}" alt="" loading="lazy" class="ascent-poster is-${kind}">`).join('\n        ');
 }
 
 /** Структуровані дані schema.org: Google показує за ними назву сайту й шлях до сторінки замість адреси. */
@@ -155,7 +152,7 @@ function routePage(template, route) {
     file: `route-${route.id}.html`,
     poster: route.id,
     ld: routeLd(route),
-    meta: { ...template.meta, title: `${route.name} — маршрут | Карпатський шлях`, description: route.description, image: hero, robots: '' },
+    meta: { ...template.meta, title: `${route.name} – маршрут | Карпатський шлях`, description: route.description, image: hero, robots: '' },
     body: fill(template.body, {
       routeId: route.id,
       routeRegion: region.name,

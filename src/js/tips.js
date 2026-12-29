@@ -25,7 +25,7 @@ function save() {
 
 function update() {
   const done = boxes.filter((b) => b.checked).length;
-  count.textContent = done === boxes.length ? 'Усе готово — гарного походу!' : `${done} з ${boxes.length} готово`;
+  count.textContent = done === boxes.length ? 'Усе готово – гарного походу!' : `${done} з ${boxes.length} готово`;
   progress.max = boxes.length;
   progress.value = done;
 }

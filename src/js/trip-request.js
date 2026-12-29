@@ -21,7 +21,7 @@ function check(name) {
   const input = form.elements[name];
   if (name === 'consent') return validateField('consent', input.checked);
   if (name === 'phone') return input.value.trim() ? validateField('phone', input.value) : '';
-  if (name === 'comment') return input.value.length > COMMENT_MAX ? `Занадто довго — максимум ${COMMENT_MAX} символів.` : '';
+  if (name === 'comment') return input.value.length > COMMENT_MAX ? `Занадто довго – максимум ${COMMENT_MAX} символів.` : '';
   return validateField(name, input.value);
 }
 

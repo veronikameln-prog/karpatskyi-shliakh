@@ -707,19 +707,23 @@
   html:not(.dark) .ascent-poster.is-tall-day,
   .dark .ascent-poster.is-tall-night { display: block; }
 }
-/* Розмиття без світлої облямівки по краях */
-.ascent-poster.is-tiny { filter: blur(18px); transform: scale(1.08); }
-.ascent-canvas { opacity: 0; transition: opacity 0.5s ease; }
+/* Поки кадр вантажиться — небо й ліс двома кольорами; сам кадр з'являється вже чіткий, без розмитої мініатюри */
+.ascent-backdrop { background: linear-gradient(#a9b6b4, #ecd0aa 34%, #3f5a3a 46%, #16301f); }
+.dark .ascent-backdrop { background: linear-gradient(#24384f, #3d5570 34%, #1b2f28 46%, #0b1a15); }
+.js .ascent-poster { opacity: 0; transition: opacity 0.7s ease; }
+.js.poster-in .ascent-poster { opacity: 1; }
+.ascent-canvas { opacity: 0; transition: opacity 1.2s ease; }
 .has-scene .ascent-canvas { opacity: 1; }
-.has-scene .ascent-poster { visibility: hidden; transition: visibility 0s 0.6s; } /* під сценою їх уже не видно */
+.js .has-scene .ascent-poster { visibility: hidden; transition: visibility 0s 1.3s; } /* під сценою їх уже не видно */
 /* Тінь під текстом: білі літери читаються і над туманом, і над полониною */
 .ascent-backdrop::after {
   content: '';
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgb(8 24 20 / 0.72) 0%, rgb(8 24 20 / 0.38) 34%, rgb(8 24 20 / 0) 62%, rgb(8 24 20 / 0) 82%, rgb(8 24 20 / 0.6) 100%),
-    linear-gradient(0deg, rgb(8 24 20 / 0.5) 0%, rgb(8 24 20 / 0) 30%);
+    radial-gradient(52% 62% at 14% 66%, rgb(8 24 20 / 0.56) 0%, rgb(8 24 20 / 0.34) 50%, rgb(8 24 20 / 0) 100%),
+    linear-gradient(270deg, rgb(8 24 20 / 0.34) 0%, rgb(8 24 20 / 0) 16%),
+    linear-gradient(0deg, rgb(8 24 20 / 0.45) 0%, rgb(8 24 20 / 0) 28%);
 }
 .ascent-panels {
   position: relative;
@@ -750,7 +754,6 @@
   font-size: clamp(1.05rem, 1.5vw, 1.3rem);
   color: rgb(255 255 255 / 0.92);
 }
-.ascent-hint,
 .ascent-meter,
 .ascent-rail { display: none; }
 .ascent :focus-visible { outline-color: #fff; }
@@ -791,24 +794,6 @@
 }
 .is-ready .ascent-panel.is-active { transition: opacity 0.7s ease 0.2s, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s, visibility 0s; }
 .is-live .ascent-kicker { display: none; } /* висоту показує висотомір */
-.is-live .ascent-hint {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 2.5rem;
-  font-weight: 600;
-}
-.ascent-hint::before {
-  content: '';
-  width: 2px;
-  height: 2.75rem;
-  background: linear-gradient(#ffd28a 50%, rgb(255 255 255 / 0.25) 50%) 0 0 / 100% 200%;
-  animation: ascent-hint 2s ease-in-out infinite;
-}
-@keyframes ascent-hint {
-  from { background-position: 0 100%; }
-  to { background-position: 0 -100%; }
-}
 .is-live .ascent-meter {
   position: absolute;
   left: max(clamp(1rem, 4vw, 3rem), calc((100vw - 80rem) / 2 + 3rem));
@@ -875,12 +860,7 @@
   .is-live .ascent-kicker { display: block; }
   .is-live .ascent-rail { top: 6rem; bottom: 1rem; }
   .ascent-text,
-  .is-live .ascent-hint,
   .is-live .ascent-skip { margin-top: 0.75rem; }
-  .ascent-hint::before { height: 1.5rem; }
-}
-@media (max-height: 37.49em) {
-  .ascent-route .ascent-hint { display: none; } /* інакше хлібні крихти ховаються під шапкою */
 }
 /* Найвужчі телефони: підписи шкали не мають місця поруч із назвою сайту */
 @media (max-width: 22.49em) {
@@ -1112,7 +1092,6 @@
     color: #000;
   }
   .ascent-backdrop,
-  .is-live .ascent-hint,
   .is-live .ascent-meter,
   .is-live .ascent-rail,
   .is-live .ascent-skip { display: none; }

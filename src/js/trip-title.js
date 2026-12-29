@@ -7,7 +7,7 @@ let fieldCount = 0;
 
 export function checkTripTitle(value) {
   const title = value.trim();
-  if (title.length > TRIP_TITLE_MAX) return `Назва — не довше ${TRIP_TITLE_MAX} символів.`;
+  if (title.length > TRIP_TITLE_MAX) return `Назва – не довше ${TRIP_TITLE_MAX} символів.`;
   if (/\p{Cc}/u.test(title)) return 'Назва містить недопустимі символи.';
   return '';
 }

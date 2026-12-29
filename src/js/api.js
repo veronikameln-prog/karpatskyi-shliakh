@@ -11,6 +11,9 @@ export const API_BASE = LOCAL_HOSTS.includes(globalThis.location?.hostname)
   ? 'http://localhost:3001'
   : 'https://karpatskyi-shliakh-api.onrender.com';
 
+/** На сайті скрізь коротке тире, а дані й повідомлення сервера написано з довгим. */
+export const shortDash = (text) => text.replaceAll('—', '–');
+
 export class ApiError extends Error {
   constructor(status, code, message, fields = null) {
     super(message);
@@ -66,7 +69,7 @@ export async function api(path, { method = 'GET', body, idempotencyKey, token, t
 
   const error = payload?.error;
   if (!error) throw new ApiError(response.status, 'unavailable', UNAVAILABLE);
-  throw new ApiError(response.status, error.code, error.message, error.fields || null);
+  throw new ApiError(response.status, error.code, shortDash(error.message), error.fields && JSON.parse(shortDash(JSON.stringify(error.fields))));
 }
 
 /** GET для каталогу з коротким тайм-аутом: є запасний data.json, тож сторінка не чекає на сервер, що «висить» */

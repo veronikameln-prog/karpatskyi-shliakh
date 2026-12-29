@@ -75,7 +75,7 @@ function renderInvalid() {
   emptyState.hidden = true;
   body.hidden = false;
   body.replaceChildren(
-    el('p', `mt-4 rounded-xl border p-4 text-sm ${NOTE_STYLES.warning}`, 'Виправ поля, позначені червоним, — і ми одразу порахуємо похід.'),
+    el('p', `mt-4 rounded-xl border p-4 text-sm ${NOTE_STYLES.warning}`, 'Виправ поля, позначені червоним, – і ми одразу порахуємо похід.'),
   );
 }
 
@@ -132,9 +132,9 @@ async function fillRoutes(slot, values) {
     const nodes = [];
 
     if (relaxed === 'difficulty') {
-      nodes.push(el('p', 'mb-2 text-sm text-muted', 'Точного збігу немає — ось маршрути іншої складності.'));
+      nodes.push(el('p', 'mb-2 text-sm text-muted', 'Точного збігу немає – ось маршрути іншої складності.'));
     } else if (relaxed === 'region' && routes.length) {
-      nodes.push(el('p', 'mb-2 text-sm text-muted', 'На твою кількість днів тут маршрутів немає — ось варіанти в інших регіонах.'));
+      nodes.push(el('p', 'mb-2 text-sm text-muted', 'На твою кількість днів тут маршрутів немає – ось варіанти в інших регіонах.'));
     }
 
     if (!routes.length) {
@@ -165,7 +165,7 @@ async function fillRoutes(slot, values) {
       slot.replaceChildren(el('p', 'text-sm text-muted', 'Підбираємо маршрути…'));
       fillRoutes(slot, values);
     });
-    slot.replaceChildren(el('p', 'text-sm', 'Не вдалося завантажити маршрути. Перевір інтернет — розрахунок вартості при цьому правильний.'), retry);
+    slot.replaceChildren(el('p', 'text-sm', 'Не вдалося завантажити маршрути. Перевір інтернет – розрахунок вартості при цьому правильний.'), retry);
   }
 }
 
@@ -173,7 +173,7 @@ async function fillRoutes(slot, values) {
 function requestBlock(values, summary) {
   const box = el('div', 'mt-6 rounded-2xl bg-surface-2 p-4 text-center');
   box.append(el('p', 'font-semibold text-heading', 'Хочеш піти в цей похід з нами?'));
-  box.append(el('p', 'mt-1 text-sm text-muted', 'Надішли заявку — підберемо дати й зв\'яжемося з тобою.'));
+  box.append(el('p', 'mt-1 text-sm text-muted', 'Надішли заявку – підберемо дати й зв\'яжемося з тобою.'));
   const button = el('button', 'btn-primary btn-sm mt-3 w-full', 'Надіслати заявку');
   button.type = 'button';
   button.addEventListener('click', () => openTripRequest(values, summary));
@@ -208,7 +208,7 @@ function shareBlock(values) {
       } catch {
         /* буфер обміну недоступний — посилання все одно видно в полі */
       }
-      status.textContent = copied ? 'Посилання скопійовано — надішли його друзям.' : 'План збережено. Скопіюй посилання:';
+      status.textContent = copied ? 'Посилання скопійовано – надішли його друзям.' : 'План збережено. Скопіюй посилання:';
       button.replaceWith(status, field);
       status.className = 'text-sm text-muted';
       history.replaceState(null, '', `?plan=${data.id}`);
@@ -307,7 +307,7 @@ async function loadSavedPlan(id) {
     return true;
   } catch (error) {
     emptyState.hidden = false;
-    emptyState.replaceChildren(el('p', '', error.status === 404 ? 'Такого збереженого плану немає. Склади новий — це хвилина.' : error.message));
+    emptyState.replaceChildren(el('p', '', error.status === 404 ? 'Такого збереженого плану немає. Склади новий – це хвилина.' : error.message));
     return false;
   }
 }

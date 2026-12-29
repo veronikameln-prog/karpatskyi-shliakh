@@ -11,7 +11,7 @@ const PASSWORD_MIN = 8;
 
 function checkNewPassword(value) {
   if (!value) return 'Придумай пароль.';
-  if (value.length < PASSWORD_MIN) return `Пароль — щонайменше ${PASSWORD_MIN} символів.`;
+  if (value.length < PASSWORD_MIN) return `Пароль – щонайменше ${PASSWORD_MIN} символів.`;
   if (!/\p{L}/u.test(value) || !/\d/.test(value)) return 'Додай у пароль хоча б одну літеру й одну цифру.';
   return '';
 }
