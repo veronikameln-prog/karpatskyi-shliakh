@@ -59,7 +59,7 @@ export function initRail(list) {
     frame = requestAnimationFrame(markDot);
   }, { passive: true });
 
-  // Картки підвантажились або змінились (популярні маршрути приходять з data.json) — оновлюємо крапки
+  // Картки підвантажились або змінились (схожі маршрути приходять з data.json) — оновлюємо крапки
   new MutationObserver(renderDots).observe(list, { childList: true });
   renderDots();
 }

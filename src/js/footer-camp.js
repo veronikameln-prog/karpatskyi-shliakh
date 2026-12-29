@@ -632,7 +632,7 @@ export async function startCamp(footer) {
 
   let frame = 0;
   let last = 0;
-  let lost = false; // відеокарта забрала сцену: до повернення стоїть нерухомий кадр
+  let lost = canvas.getContext('webgl2')?.isContextLost() ?? false; // відеокарта забрала сцену: до повернення стоїть нерухомий кадр
   function draw(now) {
     frame = requestAnimationFrame(draw);
     if (lost) return;

@@ -747,7 +747,11 @@ export async function createScene(canvas, { small, route }) {
     scene.add(sprite);
     labels.push({ sprite, reach });
   };
-  const nameOf = ({ name, en }) => (lang !== 'uk' && en) || t(name || '');
+  // Назва зі словника сайту, далі англійська з карти; без перекладу — запасний підпис («Укриття»)
+  const nameOf = ({ name, en }, spare) => {
+    const own = t(name || '');
+    return lang === 'uk' || own !== name ? own : en || spare || own;
+  };
   const taken = stops.filter((stop) => stop.kind === 'peak').map((stop) => sampleAt(stop.at));
   const spotOf = ([east, north], apart) => {
     const point = new THREE.Vector3((east * 1000) / UNIT, 0, (north * -1000) / UNIT);
@@ -777,7 +781,7 @@ export async function createScene(canvas, { small, route }) {
     scene.add(model);
     clear.push([point, 3]);
     const title = { guidepost: 'Вказівник', board: 'Карта місцевості', hut: 'Притулок', shelter: 'Укриття', camp: 'Місце для намету', viewpoint: 'Краєвид', spring: 'Джерело', waterfall: 'Водоспад', cross: 'Хрест', memorial: 'Пам\'ятний знак' }[thing.kind];
-    addLabel(thing.name ? nameOf(thing) : t(title), point.clone().setY(point.y + 3.6), 34);
+    addLabel(thing.name ? nameOf(thing, t(title)) : t(title), point.clone().setY(point.y + 3.6), 34);
   });
   // Назви довколишніх вершин
   (land?.peaks || []).forEach((peak) => {
@@ -980,6 +984,9 @@ export async function createScene(canvas, { small, route }) {
       // Підписи, що налізли б один на одного, показуємо по одному
       const { x, y } = screen.copy(sprite.position).project(camera);
       const half = sprite.scale.x / camera.aspect;
+      // …і не лізли на текст ліворуч, на позначки висоти праворуч чи за край екрана
+      const onText = small ? x + half > 0.6 && y > -0.15 && y < 0.7 : (x - half < -0.1 && y < 0.25) || (x + half > 0.8 && Math.abs(y) < 0.6);
+      if (onText || Math.abs(x) + half > 0.98) target = 0;
       if (shown.some((other) => Math.abs(other.x - x) < (other.half + half) * 1.15 && Math.abs(other.y - y) < 0.075)) target = 0;
       if (target) shown.push({ x, y, half });
       // З'являються й зникають поступово, а не блимають

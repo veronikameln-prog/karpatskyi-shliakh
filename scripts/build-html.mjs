@@ -246,7 +246,8 @@ const fill = (html, values) => Object.entries(values).reduce((out, [key, value])
 const pages = readdirSync(join(root, 'src/pages')).filter((f) => f.endsWith('.html')).flatMap((file) => {
   const page = parsePage(read(`src/pages/${file}`));
   if (file === 'place.html') return places.map((place) => placePage(page, place));
-  if (file !== 'route.html') return [{ file, ...page, poster: file === 'index.html' ? 'home' : '', ld: file === 'index.html' ? SITE_LD : '', body: page.body.replace('{{posters:home}}', () => posters('home')) }];
+  if (file !== 'route.html') return [{ file, ...page, poster: file === 'index.html' ? 'home' : '', ld: file === 'index.html' ? SITE_LD : '', body: page.body.replace('{{posters:home}}', () => posters('home'))
+    .replace('{{routeLinks}}', () => catalog.routes.map(({ id, name }) => `<li><a class="inline-block py-1 font-semibold text-accent underline" href="route-${id}.html">${escapeText(name)}</a></li>`).join('')) }];
   return [oldRoutePage(page), ...catalog.routes.map((route) => routePage(page, route))];
 });
 for (const page of pages) {

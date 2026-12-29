@@ -79,7 +79,7 @@ function tripItem(trip, regionNames) {
 
   const actions = el('div', 'mt-3 flex flex-wrap items-center gap-2');
   const open = el('a', 'btn-ghost btn-sm', 'Відкрити в конструкторі');
-  open.href = plannerUrl(input);
+  open.href = plannerUrl(input, input.route);
   const remove = el('button', 'btn-ghost btn-sm', 'Видалити');
   remove.type = 'button';
   const date = el('span', 'ml-auto text-xs text-muted', DATE.format(new Date(trip.createdAt)));
@@ -297,6 +297,7 @@ function signOut(message = '') {
   showGuest();
   selectTab('login');
   $('login-status').textContent = message;
+  if (message) $('login-status').scrollIntoView({ block: 'center' }); // після видалення акаунта людина стоїть унизу сторінки
 }
 
 function showGuest() {

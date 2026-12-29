@@ -100,7 +100,8 @@ export function matchRoutes(routes, { region, difficulty, days }) {
   const anyDifficulty = fits.filter(inRegion);
   if (anyDifficulty.length) return { routes: best(anyDifficulty), relaxed: 'difficulty' };
 
-  return { routes: best(fits.filter((r) => r.difficulty === difficulty)), relaxed: 'region' };
+  const elsewhere = fits.filter((r) => r.difficulty === difficulty);
+  return { routes: best(elsewhere.length ? elsewhere : fits), relaxed: 'region' };
 }
 
 /** Що взяти: особисте кожному і спільне на групу. */

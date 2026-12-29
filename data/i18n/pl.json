@@ -124,7 +124,6 @@
   "Вперше в горах? Почни з порад для новачків": "Pierwszy raz w górach? Zacznij od porad dla początkujących",
   "Каталог маршрутів": "Katalog tras",
   "Фільтри маршрутів": "Filtry tras",
-  "Пошук маршруту…": "Szukaj trasy…",
   "{0} маршрутів у Чорногорі, Горганах, на Свидовці, Боржаві та в Бескидах. Фільтри за регіоном, складністю й тривалістю.": "{0} tras w Czarnohorze, Gorganach, na Świdowcu, Borżawie i w Beskidach. Filtry według regionu, trudności i czasu trwania.",
   "Маршрути Карпатами – каталог «Карпатський шлях»": "Trasy w Karpatach – katalog „Karpacki Szlak”",
   "Маршрути Карпатами": "Trasy w Karpatach",
@@ -910,5 +909,18 @@
   "Форма зв'язку: ім'я, email, телефон і текст звернення, щоб тобі відповісти.": "Formularz kontaktowy: imię, email, telefon i treść wiadomości, żeby ci odpowiedzieć.",
   "Тут з'являться походи, збережені з конструктора. Склади план і натисни «Зберегти в акаунт».": "Tu pojawią się wędrówki zapisane z planera. Ułóż plan i naciśnij „Zapisz na koncie”.",
   "Навчальний проєкт": "Projekt edukacyjny",
-  "Чудовий сервіс! Нарешті змогла спланувати свій перший похід у гори без зайвого стресу.": "Świetny serwis! Wreszcie udało mi się zaplanować pierwszą górską wyprawę bez zbędnego stresu."
+  "Чудовий сервіс! Нарешті змогла спланувати свій перший похід у гори без зайвого стресу.": "Świetny serwis! Wreszcie udało mi się zaplanować pierwszą górską wyprawę bez zbędnego stresu.",
+  "Завантажуємо план…": "Wczytujemy plan…",
+  "Забагато спроб. Спробуй за кілька хвилин.": "Zbyt wiele prób. Spróbuj za kilka minut.",
+  "Адмінку не налаштовано на сервері.": "Panel administratora nie jest skonfigurowany na serwerze.",
+  "Демо-вхід вимкнено на сервері.": "Logowanie demo jest wyłączone na serwerze.",
+  "Текст приховано в демо-режимі": "Tekst ukryty w trybie demo",
+  "Такого відгуку немає.": "Nie ma takiej opinii.",
+  "Такої заявки немає.": "Nie ma takiego zgłoszenia.",
+  "Такого повідомлення немає.": "Nie ma takiej wiadomości.",
+  "підйом стежкою | Карпатський шлях": "wejście szlakiem | Karpacki Szlak",
+  "Висота мети:": "Wysokość celu:",
+  "Менчул": "Menczuł",
+  "Велика Копиця": "Wełyka Kopycia",
+  "Пошук…": "Szukaj…"
 }

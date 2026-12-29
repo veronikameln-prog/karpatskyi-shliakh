@@ -77,6 +77,8 @@ test('підбір маршрутів: якщо збігу немає — пос
   // Складний маршрут за 1 день не знайдеться ніде
   const none = matchRoutes(routes, { region: 'any', difficulty: 'hard', days: 1 });
   assert.notEqual(none.relaxed, null);
+  // …а в регіоні, де одноденних немає взагалі, пропонуємо інший, а не порожній результат
+  assert.ok(matchRoutes(routes, { region: 'svydovets', difficulty: 'hard', days: 1 }).routes.length > 0);
 });
 
 test('підбір маршрутів: новачкові першим не радимо складний траверс, а з рівних — довший', () => {

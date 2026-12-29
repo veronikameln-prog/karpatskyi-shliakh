@@ -1,6 +1,7 @@
 // Підйом стежкою (Говерла на головній і кожна сторінка маршруту): прокрутка секції керує висотоміром, текстами й 3D-сценою.
 // Без відеокарти підйом іде на фото замість 3D; без JS або з «менше руху» секція — фото й чотири пояси списком.
 import { PANELS, PROFILE, weatherAt, altitudeAt, climbAt, panelAt, progressForPanel } from './ascent-path.js';
+import { keepPlace } from './keep-place.js';
 import { hasFastWebGL } from './webgl.js';
 
 export function initAscent() {
@@ -20,6 +21,11 @@ export function initAscent() {
   const profile = id ? section.dataset.ascentProfile.split(' ').map(Number) : PROFILE;
   if (id) section.style.setProperty('--ascent-length', `${100 + panels.length * 80}svh`);
   section.classList.add('is-live');
+  // «Назад» і оновлення: браузер відновив місце ще на короткій сторінці без підйому, тож повертаємо його самі
+  if (history.state?.scrollY) window.scrollTo({ top: history.state.scrollY, behavior: 'instant' });
+  window.addEventListener('pagehide', () => history.replaceState({ ...history.state, scrollY: window.scrollY }, ''));
+
+  keepPlace(section);
 
   const progress = () => {
     const box = section.getBoundingClientRect();
@@ -89,7 +95,7 @@ async function startScene(section, canvas, progress, route) {
   let eased = goal;
   let frame = 0;
   let last = 0;
-  let lost = false; // відеокарта забрала сцену (сон комп'ютера, брак пам'яті): до повернення стоїть фото
+  let lost = canvas.getContext('webgl2')?.isContextLost() ?? false; // відеокарта забрала сцену (сон комп'ютера, брак пам'яті): до повернення стоїть фото
   let pace = 1 / 60; // згладжений час кадру
   let settled = 0; // коли востаннє міняли чіткість або сцена знову з'явилася на екрані
   function draw(now) {

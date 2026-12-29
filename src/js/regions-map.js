@@ -4,6 +4,7 @@
 import * as THREE from 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js';
 import { loadData } from './data.js';
 import { t } from './i18n.js';
+import { keepPlace } from './keep-place.js';
 
 const DIR = 'assets/regions-map/',
   SIZE = 512,
@@ -292,7 +293,12 @@ export async function startRegionsMap(section) {
       return { warm: 2, id, meta, cx, cz, uniforms, mesh, sample, keep, close: { x: 0, v: 0 }, show: id === 'all' ? 1 : 0 };
     })();
     patches[id] = promise;
-    patches[id] = await promise;
+    try {
+      patches[id] = await promise;
+    } catch (error) {
+      delete patches[id]; // мережа зникла: наступного разу спробуємо знову
+      throw error;
+    }
     return patches[id];
   }
   let open = 0,
@@ -492,7 +498,7 @@ export async function startRegionsMap(section) {
   const list = ORDER.map((id, i) => {
     const r = regions.find((g) => g.id === id),
       [x, z] = km(META[id].lat, META[id].lng);
-    const tag = node('button', 'name big', `<span>${r.name}</span>`, $('.names'));
+    const tag = node('button', 'name big off', `<span>${r.name}</span>`, $('.names'));
     tag.type = 'button';
     tag.addEventListener('click', () => go(i + 1));
     return {
@@ -813,14 +819,18 @@ export async function startRegionsMap(section) {
       if (!count.now) count.now = count.to * 0.6;
     }
     if (i)
-      list[i - 1].spots
-        
-        .forEach((s) => {
-          new Image().src = `${DIR}peak-${s.photo}.webp`;
-        });
+      list[i - 1].spots.forEach((s) => {
+        new Image().src = `${DIR}peak-${s.photo}.webp`;
+      });
     loading = i > 0; // поки масив вантажиться, стоїмо: інакше найближчий сусід перехопив би політ
     if (i) {
-      await load(list[i - 1].id).catch(() => {}); // без детальної землі летимо над загальною картою
+      // Без детальної землі летимо над загальною картою; на повільній мережі вона проступить уже на місці
+      await Promise.race([
+        load(list[i - 1].id).catch(() => {}),
+        new Promise((done) => {
+          setTimeout(done, 1500);
+        }),
+      ]);
       if (goal !== i) return;
       loading = false;
     }
@@ -840,8 +850,11 @@ export async function startRegionsMap(section) {
   let W = 1,
     H = 1; // розмір пам'ятаємо, щоб не читати розкладку в кожному кадрі
   function size() {
+    // Адресний рядок телефона ховається й з'являється, а полотно те саме: зміна розміру даремно стерла б кадр
+    if (W === canvas.clientWidth && H === canvas.clientHeight) return;
     W = canvas.clientWidth;
     H = canvas.clientHeight;
+    shot = null;
     small = W < 768;
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
@@ -850,6 +863,7 @@ export async function startRegionsMap(section) {
     camera.updateProjectionMatrix();
   }
   addEventListener('resize', size);
+  keepPlace(section);
   size();
   const v = new THREE.Vector3();
   function put(n, x, z, up = 0) {
@@ -876,7 +890,7 @@ export async function startRegionsMap(section) {
     return false;
   }
   // Відеокарта забрала сцену (сон комп'ютера, брак пам'яті): ховаємо порожнє полотно, а після повернення малюємо знову
-  let lost = false;
+  let lost = renderer.getContext().isContextLost();
   canvas.addEventListener('webglcontextlost', () => {
     lost = true;
     canvas.classList.remove('on');
@@ -885,6 +899,7 @@ export async function startRegionsMap(section) {
     lost = false;
     shot = null;
   });
+  let warm = 2;
   const sight = { ...view },
     opening = { x: 0, v: 0 },
     shining = { x: 0, v: 0 };
@@ -949,7 +964,7 @@ export async function startRegionsMap(section) {
     const down = goal > 0 && (tween?.past || view.half < 70) ? 1 : 0;
     open = glide(opening, down, 1.3, dt);
     shared.down.value = open;
-    beyond.visible = open > 0.002 || time < 1500;
+    beyond.visible = open > 0.002 || warm-- > 0; // перші кадри з довкіллям: перший спуск не чекає, поки його завантажить відеокарта
     beyond.veils.forEach((veil) => {
       veil.visible = open > 0.002 && open < 1;
     });
@@ -1034,9 +1049,18 @@ export async function startRegionsMap(section) {
     // Підписи: на великій карті — масиви, зблизька — вершини й вода; хто заліз на іншого, ховається
     const calm = !tween || tween.past > tween.long * 0.86,
       shown = [];
-    const active = list[goal - 1];
+    const active = list[goal - 1],
+      chips = [];
     list.forEach((r) => {
-      if (goal === 0) put(r.tag, r.at.x, r.at.z, 5);
+      if (goal === 0) {
+        // На вузькому екрані сусідні назви налізли б одна на одну — розсуваємо їх по висоті
+        const [x, y] = put(r.tag, r.at.x, r.at.z, 5),
+          wide = r.tag.firstChild.offsetWidth,
+          near = chips.find((c) => Math.abs(c.x - x) < (c.wide + wide) / 2 + 4 && Math.abs(c.y - y) < 34),
+          low = near ? near.y + (y < near.y ? -34 : 34) : y;
+        if (near) r.tag.style.transform = `translate(${x.toFixed(1)}px,${low.toFixed(1)}px)`;
+        chips.push({ x, y: low, wide });
+      }
       r.tag.classList.toggle('off', goal !== 0 || !calm);
     });
     list.forEach((r) =>
@@ -1088,12 +1112,12 @@ export async function startRegionsMap(section) {
   // Решту масивів готуємо по одному, поки людина дивиться на всю карту
   (async () => {
     for (const r of list) {
-      await load(r.id);
+      await load(r.id).catch((error) => console.warn('Детальна карта масиву не завантажилася:', error));
       await new Promise((done) => {
         setTimeout(done, 120);
       });
     }
     loaded = performance.now() + 2500;
     slow = 16.7;
-  })().catch((error) => console.warn('Детальна карта масиву не завантажилася:', error));
+  })();
 }

@@ -124,7 +124,6 @@
   "Вперше в горах? Почни з порад для новачків": "First time in the mountains? Start with the beginner tips",
   "Каталог маршрутів": "Route catalogue",
   "Фільтри маршрутів": "Route filters",
-  "Пошук маршруту…": "Search routes…",
   "{0} маршрутів у Чорногорі, Горганах, на Свидовці, Боржаві та в Бескидах. Фільтри за регіоном, складністю й тривалістю.": "{0} routes in Chornohora, Gorgany, Svydovets, Borzhava and the Beskydy. Filter by region, difficulty and duration.",
   "Маршрути Карпатами – каталог «Карпатський шлях»": "Carpathian routes – the Carpathian Trail catalogue",
   "Маршрути Карпатами": "Routes across the Carpathians",
@@ -910,5 +909,18 @@
   "Форма зв'язку: ім'я, email, телефон і текст звернення, щоб тобі відповісти.": "Contact form: name, email, phone and your message, so that we can reply.",
   "Тут з'являться походи, збережені з конструктора. Склади план і натисни «Зберегти в акаунт».": "Hikes saved from the planner will appear here. Build a plan and press “Save to account”.",
   "Навчальний проєкт": "Learning project",
-  "Чудовий сервіс! Нарешті змогла спланувати свій перший похід у гори без зайвого стресу.": "A great service! I finally managed to plan my first mountain hike without the stress."
+  "Чудовий сервіс! Нарешті змогла спланувати свій перший похід у гори без зайвого стресу.": "A great service! I finally managed to plan my first mountain hike without the stress.",
+  "Завантажуємо план…": "Loading the plan…",
+  "Забагато спроб. Спробуй за кілька хвилин.": "Too many attempts. Try again in a few minutes.",
+  "Адмінку не налаштовано на сервері.": "The admin panel is not set up on the server.",
+  "Демо-вхід вимкнено на сервері.": "Demo login is turned off on the server.",
+  "Текст приховано в демо-режимі": "Text hidden in demo mode",
+  "Такого відгуку немає.": "There is no such review.",
+  "Такої заявки немає.": "There is no such request.",
+  "Такого повідомлення немає.": "There is no such message.",
+  "підйом стежкою | Карпатський шлях": "trail climb | Carpathian Trail",
+  "Висота мети:": "Destination elevation:",
+  "Менчул": "Menchul",
+  "Велика Копиця": "Velyka Kopytsia",
+  "Пошук…": "Search…"
 }

@@ -27,9 +27,6 @@ function raiseCards() {
 // Карта важить кілька мегабайтів, тож людям з економією трафіку лишаємо картки
 if (hasFastWebGL() && !reduceMotion && !navigator.connection?.saveData) {
   showMap(true); // одразу, щоб висота сторінки не стрибала під час гортання
-  // «Назад» і оновлення: браузер відновив місце ще на короткій сторінці без карти, тож повертаємо його самі
-  if (history.state?.scrollY) window.scrollTo({ top: history.state.scrollY, behavior: 'instant' });
-  window.addEventListener('pagehide', () => history.replaceState({ ...history.state, scrollY: window.scrollY }, ''));
   new IntersectionObserver(async ([entry], observer) => {
     if (!entry.isIntersecting) return;
     observer.disconnect();
@@ -118,11 +115,15 @@ async function renderReviews() {
 // Фокус із клавіатури: картка може стояти за краєм екрана — підсуваємо її, а після виходу повертаємо стрічку на місце
 const marquee = reviewsList.parentElement;
 reviewsList.addEventListener('focusin', (event) => {
-  if (event.target.matches(':focus-visible')) event.target.closest('li').scrollIntoView({ inline: 'center', block: 'nearest' });
+  if (!event.target.matches(':focus-visible')) return;
+  reviewsList.style.animation = 'none'; // стрічка вже поїхала ліворуч, а туди прокрутка не дістає
+  event.target.closest('li').scrollIntoView({ inline: 'center', block: 'nearest' });
 });
 reviewsList.addEventListener('focusout', (event) => {
-  if (!reduceMotion && !reviewsList.contains(event.relatedTarget)) marquee.scrollLeft = 0;
+  if (reduceMotion || reviewsList.contains(event.relatedTarget)) return;
+  marquee.scrollLeft = 0;
+  reviewsList.style.animation = '';
 });
 
-initAscent();
+initAscent(); // після showMap: підйом повертає місце прокрутки, а висота сторінки вже має бути повна
 renderReviews();

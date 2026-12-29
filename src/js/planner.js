@@ -272,12 +272,13 @@ function saveBlock(values, route) {
     }
     track('planner_saved');
   });
-  box.append(button, message, accountSaveBlock(values));
+  box.append(button, message, accountSaveBlock(values, route));
   return box;
 }
 
 // ---------- «Мої походи»: POST /api/me/trips (лише для тих, хто увійшов) ----------
-function accountSaveBlock(values) {
+let tripTitle = ''; // назва переживає вибір іншого маршруту: блок тоді малюється наново
+function accountSaveBlock(values, route) {
   const wrap = el('div', 'mt-3');
   const loginHint = () => {
     const hint = el('p', 'text-center text-sm text-muted');
@@ -291,13 +292,14 @@ function accountSaveBlock(values) {
     return wrap;
   }
 
-  const title = tripTitleField({ label: 'Назва походу (за бажанням)' });
+  const title = tripTitleField({ label: 'Назва походу (за бажанням)', value: tripTitle });
   const button = el('button', 'btn-ghost btn-sm w-full', 'Зберегти в акаунт');
   button.type = 'button';
   const status = el('p', 'mt-2 text-center text-sm empty:hidden');
   status.setAttribute('role', 'status');
   let key = newIdempotencyKey(); // повторне натискання не збереже похід двічі
   title.input.addEventListener('input', () => {
+    tripTitle = title.input.value;
     key = newIdempotencyKey(); // інша назва — це вже інше збереження
   });
   // Enter у полі назви зберігає похід (а не перераховує конструктор)
@@ -313,13 +315,14 @@ function accountSaveBlock(values) {
     button.disabled = true;
     status.textContent = 'Зберігаємо…';
     try {
-      const body = { ...values, title: title.input.value.trim() || undefined };
+      const body = { ...values, route: route.id, title: title.input.value.trim() || undefined };
       await api('/me/trips', { method: 'POST', body, token: getToken(), idempotencyKey: key });
       const done = el('p', 'text-center text-sm text-muted', 'Збережено в акаунт. ');
       const link = el('a', 'font-semibold text-accent underline-offset-2 hover:underline', 'Мої походи');
       link.href = 'account.html#trips';
       done.append(link);
       wrap.replaceChildren(done);
+      tripTitle = '';
       track('trip_saved');
     } catch (error) {
       if (error.status === 401) {
@@ -345,8 +348,10 @@ function accountSaveBlock(values) {
 
 /** Відкриття збереженого плану: planner.html?plan=AbC123xy */
 async function loadSavedPlan(id) {
+  emptyState.replaceChildren(el('p', '', 'Завантажуємо план…'));
   try {
     const data = await api(`/plans/${encodeURIComponent(id)}`);
+    if (calculatedOnce) return false; // сервер прокидався довго, і людина вже склала свій план
     const { input } = data;
     form.elements.region.value = input.region;
     form.elements.days.value = String(input.days);
@@ -357,6 +362,7 @@ async function loadSavedPlan(id) {
     }
     return true;
   } catch (error) {
+    if (calculatedOnce) return false;
     emptyState.hidden = false;
     emptyState.replaceChildren(el('p', '', error.status === 404 ? 'Такого збереженого плану немає. Склади новий – це хвилина.' : error.message));
     return false;
@@ -420,6 +426,7 @@ form.addEventListener('change', onChange);
 form.addEventListener('reset', () => {
   calculatedOnce = false;
   chosenRoute = null;
+  tripTitle = '';
   clearTimeout(timer);
   showErrors({});
   renderEmpty();

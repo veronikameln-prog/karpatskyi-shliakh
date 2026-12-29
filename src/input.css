@@ -1473,7 +1473,7 @@ main:has(.cta-band) + .site-footer .footer-night {
   .regions-map .hint {
     left: 50%;
     bottom: auto;
-    top: 57%;
+    top: 50%;
     white-space: nowrap;
     font-size: 0.8rem;
   }
@@ -1503,9 +1503,22 @@ main:has(.cta-band) + .site-footer .footer-night {
 }
 /* Пальцем не наведеш, тож картка сама стає кнопкою */
 @media (hover: none) {
-  .regions-map .card-spot.on { pointer-events: auto; }
+  .regions-map .card-spot.on figure { pointer-events: auto; } /* сама картка, а не невидима рамка довкола */
 }
 .regions-map[hidden] { display: none; }
+.regions-map .map-wait {
+  position: absolute;
+  inset: 50% 0 auto;
+  z-index: 2;
+  text-align: center;
+  color: rgb(var(--text-muted));
+}
+.regions-map canvas.on ~ .map-wait { display: none; }
+/* Телефон боком: заголовкові розділу немає місця над назвою масиву */
+@media (min-width: 48em) and (max-height: 34em) {
+  .regions-map .map-title { opacity: 0; }
+  .regions-map .info { top: 50%; }
+}
 .over-map header * { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .over-map header .bg-surface\/85 { background-color: rgb(var(--surface) / 0.95); }
 /* Регіони виростають, як гори: спершу спільний хребет із вершинами в масштабі справжніх висот (--h), потім він розкривається у фото.

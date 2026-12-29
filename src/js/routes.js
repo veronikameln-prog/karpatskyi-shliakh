@@ -128,8 +128,8 @@ function readUrl() {
 function update() {
   shown = PAGE_SIZE;
   writeUrl();
-  render();
   countFilters();
+  if (allRoutes.length) render(); // ще вантажаться або не завантажились: стан чи «Спробувати ще раз» лишається
 }
 
 // ---------- Телефон: фільтри під кнопкою ----------
@@ -154,8 +154,12 @@ async function init() {
     allRoutes = data.routes;
     regionNames = data.regionNames;
     readUrl();
+    // «Назад» із картки: стільки ж карток і те саме місце, що було
+    const { shown: before, scrollY } = history.state || {};
+    if (before) shown = before;
     render();
     countFilters();
+    if (scrollY) window.scrollTo({ top: scrollY, behavior: 'instant' });
   } catch (error) {
     console.warn('Не вдалося завантажити data.json:', error);
     status.textContent = 'Не вдалося завантажити маршрути';
@@ -169,6 +173,7 @@ async function init() {
 
 // Пошук оновлюється через input нижче; його change (втрата фокусу) перемалював би картки посеред кліку по них
 form.addEventListener('change', (event) => event.target !== form.elements.q && update());
+form.elements.sort.addEventListener('change', update); // стоїть поза формою, тож його подія до неї не доходить
 let typing;
 form.elements.q.addEventListener('input', () => {
   clearTimeout(typing);
@@ -183,5 +188,6 @@ more.addEventListener('click', () => {
   // Фокус на першу нову картку — щоб клавіатура не «губилася»
   grid.children[firstNew]?.querySelector('a')?.focus();
 });
+window.addEventListener('pagehide', () => history.replaceState({ shown, scrollY: window.scrollY }, ''));
 
 init();

@@ -262,3 +262,34 @@ test('Регіони: 3D-карта веде до масиву, показує �
   await expect(page.locator('h1')).toHaveText('Озеро Несамовите');
   await expect(page.locator('[data-ascent-height]')).toBeVisible();
 });
+
+test('каталог: сортування діє одразу, а «Назад» повертає ті самі картки', async ({ page }) => {
+  await page.goto('routes.html');
+  const cards = page.locator('#routes-grid > li');
+  await expect(cards).toHaveCount(9);
+  await page.locator('#f-sort').selectOption('peak');
+  await expect(page).toHaveURL(/sort=peak/);
+  await expect(cards.first()).toContainText('Говерла');
+
+  await page.getByRole('button', { name: 'Показати ще' }).click();
+  await expect(cards).not.toHaveCount(9);
+  const total = await cards.count();
+  const last = cards.last().getByRole('link').first();
+  await last.scrollIntoViewIfNeeded();
+  await last.click();
+  await expect(page).toHaveURL(/route-[a-z-]+\.html$/);
+  await page.goBack();
+  await expect(cards).toHaveCount(total);
+  await expect(cards.last()).toBeInViewport();
+});
+
+test('маршрут: оновлення посеред підйому лишає на тому самому місці', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('route-hoverla.html');
+  await expect(page.locator('#route-content')).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 1600, behavior: 'instant' }));
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => Math.abs(window.scrollY - 1600) < 5)).toBe(true);
+  await page.waitForTimeout(800); // відгуки й карта догружаються — місце не має зрушити
+  expect(await page.evaluate(() => Math.abs(window.scrollY - 1600))).toBeLessThan(5);
+});
