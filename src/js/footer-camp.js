@@ -411,7 +411,7 @@ export function startCamp(footer) {
   const camp = createCamp(canvas);
   const root = document.documentElement;
   const dark = () => root.classList.contains('dark');
-  const [night, dusk, words, hand, tent] = ['.footer-night', '.footer-dusk', '.container-site', '.camp-hand', '[data-camp-tent]'].map((name) => footer.querySelector(name));
+  const [night, dusk, words, hintArt, tent] = ['.footer-night', '.footer-dusk', '.container-site', '.camp-hint', '[data-camp-tent]'].map((name) => footer.querySelector(name));
 
   // ---------- Вечір біля ватри: поліна ведуть від заходу сонця до зір і лиса, а без дров настає світанок ----------
   let logs = 0;
@@ -526,7 +526,8 @@ export function startCamp(footer) {
       } else if (state === 'ground') {
         const lift = button.matches(':hover, :focus-visible') ? 0.12 : 0;
         spot.copy(home).setY(home.y + lift);
-        mesh.position.lerp(spot, ease(0.14));
+        if (piece === lured) onArc(lure, spot);
+        mesh.position.lerp(spot, ease(hint > 2.4 ? 0.3 : 0.14));
         mesh.rotation.y += (turn - mesh.rotation.y) * ease(0.14);
         mesh.rotation.z += (Math.PI / 2 - mesh.rotation.z) * ease(0.14);
         mesh.scale.setScalar(mesh.scale.x + (1 - mesh.scale.x) * ease(0.6));
@@ -536,18 +537,26 @@ export function startCamp(footer) {
   }
   const spot = new THREE.Vector3();
 
-  // Підказка: рука бере поліно, веде до вогню й відпускає. Зникає, щойно людина спробувала сама
+  // Підказка: поліно саме піднімається й тягнеться до вогню, а кільце-дотик показує, що його можна взяти.
+  // Зникає, щойно людина спробувала сама
+  const lured = pieces[1];
+  const [trail, touch] = hintArt.children;
   let hint = 0;
-  function showHand(dt) {
-    if (logs || held || pieces.some(({ state }) => state === 'fly')) hint = -1.5;
-    else hint = (hint + dt) % 5;
-    const t = clamp(hint, 0, 5);
-    const move = smoothstep(t, 0.7, 2.1);
-    const [x0, y0] = camp.locate(pieces[1].mesh.position);
-    const [x1, y1] = camp.locate(spot.copy(FIRE).setY(0.7));
-    hand.style.opacity = smoothstep(t, 0, 0.35) * (1 - smoothstep(t, 2.4, 2.9));
-    const grip = 1 - 0.14 * smoothstep(t, 0.35, 0.6) * (1 - smoothstep(t, 2.1, 2.35));
-    hand.style.transform = `translate(${lerp(x0, x1, move).toFixed(1)}px, ${(lerp(y0, y1, move) - Math.sin(move * Math.PI) * 18).toFixed(1)}px) scale(${grip.toFixed(3)})`;
+  let lure = 0;
+  /** Точка дуги від поліна (0) до вогню (1). */
+  function onArc(t, point) {
+    point.lerpVectors(lured.home, FIRE, t);
+    point.y += 0.7 * t + Math.sin(t * Math.PI) * 0.7;
+    return point;
+  }
+  function showHint(dt) {
+    const busy = logs || held || pieces.some(({ state, button }) => state === 'fly' || button.matches(':hover, :focus-visible'));
+    hint = busy ? -1.5 : (hint + dt) % 5.5;
+    lure = hint > 2.6 ? 0 : 0.72 * smoothstep(hint, 0.8, 2.2);
+    hintArt.style.opacity = smoothstep(hint, 0, 0.4) * (1 - smoothstep(hint, 2.3, 2.6));
+    trail.setAttribute('points', Array.from({ length: 25 }, (_, i) => camp.locate(onArc(i / 24, spot)).map((v) => v.toFixed(1)).join()).join(' '));
+    const [x, y] = camp.locate(lured.mesh.position);
+    touch.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(1.35 - 0.35 * smoothstep(hint, 0.4, 0.8)).toFixed(3)})`);
   }
 
   tent.addEventListener('click', () => tent.setAttribute('aria-pressed', String(tent.getAttribute('aria-pressed') !== 'true')));
@@ -578,7 +587,7 @@ export function startCamp(footer) {
     const leave = now < 4;
     show.leaving = show.way && near(show.leaving, leave ? 1 : 0, 0.25); // з лісу виходить уже мордочкою до ватри
     show.rest = clamp(show.rest + (show.way === 1 && !leave ? dt : -dt) / 1.3, 0, 1);
-    if (!leave || !show.rest) show.way = clamp(show.way + (leave ? -dt : dt) / 5, 0, 1);
+    if (!leave || !show.rest) show.way = clamp(show.way + (leave ? -dt : dt) / 7.5, 0, 1);
   }
 
   /** Кнопки стоять над поліном і наметом, хоч як повернута камера. */
@@ -622,7 +631,7 @@ export function startCamp(footer) {
     pointer.y += (goal.y - pointer.y) * 0.05;
     camp.render(now / 1000, pointer, show);
     placeButtons();
-    showHand(dt);
+    showHint(dt);
     footer.classList.add('has-camp');
     frame = requestAnimationFrame(draw);
   }

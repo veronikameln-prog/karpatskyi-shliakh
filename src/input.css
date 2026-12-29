@@ -385,13 +385,13 @@ main:has(.cta-band) + .site-footer .footer-night {
 }
 .has-stars .footer-stars { opacity: 0.9; }
 .site-footer .container-site :is(p, a, span) { transition: color 0.6s; }
-.camp-log, .camp-tent, .camp-hand {
+.camp-log, .camp-tent, .camp-hint {
   position: absolute;
   left: 0;
   top: 0;
   display: none;
 }
-.has-camp :is(.camp-log:not([hidden]), .camp-tent, .camp-hand) { display: block; }
+.has-camp :is(.camp-log:not([hidden]), .camp-tent, .camp-hint) { display: block; }
 .camp-log {
   width: 3.75rem;
   height: 3rem;
@@ -400,18 +400,20 @@ main:has(.cta-band) + .site-footer .footer-night {
   touch-action: none; /* палець тягне поліно, а не сторінку */
 }
 .is-dragging, .is-dragging * { cursor: grabbing !important; user-select: none; }
-.camp-hand {
-  width: 2.5rem;
-  margin: -0.2rem 0 0 -0.83rem; /* кінчик пальця — рівно в точці */
-  transform-origin: 33% 8%;
+.camp-hint {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   opacity: 0;
   pointer-events: none;
-  fill: #fff;
-  stroke: #1c2a1c;
-  stroke-width: 1.4;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.35));
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.45));
 }
+.camp-hint polyline { stroke-width: 4; stroke-dasharray: 0 11; }
+.camp-hint circle { fill: rgb(255 255 255 / 0.28); }
 .camp-tent {
   top: 0;
   width: clamp(7rem, 13vw, 16rem);
@@ -559,6 +561,7 @@ main:has(.cta-band) + .site-footer .footer-night {
 .choose-stage { position: relative; margin-top: 2rem; }
 .choose-photos {
   position: sticky;
+  z-index: 1; /* на телефоні назви заїжджають під фото, а не на підпис */
   top: 5.5rem;
   height: 38svh;
 }
@@ -595,6 +598,7 @@ main:has(.cta-band) + .site-footer .footer-night {
 .choose-names { position: relative; padding-top: 1.25rem; }
 .choose-name {
   display: block;
+  scroll-margin-top: calc(38svh + 6.5rem); /* назва у фокусі не ховається під фото */
   padding-block: 0.7rem;
   font: 600 clamp(1.45rem, 6.8vw, 2.5rem)/1.15 Unbounded, 'Segoe UI', sans-serif;
   letter-spacing: -0.02em;

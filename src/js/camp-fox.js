@@ -2,7 +2,7 @@
 // Тіло — суцільна шкура, натягнута на вигнуту лінію: лисеня сідає, бо гнеться сама лінія, а не повертаються деталі.
 import * as THREE from 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js';
 
-const FROM = new THREE.Vector3(8.8, 0, -2.6);
+const FROM = new THREE.Vector3(10.95, 0, -1.85); // за великою смерекою: з'являється з-за неї, а не з повітря
 const TO = new THREE.Vector3(3.3, 0, -0.45); // ніс не дістає до вогню
 const HEADING = Math.atan2(FROM.z - TO.z, TO.x - FROM.x); // від лісу до ватри
 const FACING = -2.4; // сидячи: між вогнем і глядачем
@@ -128,7 +128,7 @@ export function makeFox() {
     if (!fox.visible) return;
     const sit = smoothstep(rest, 0, 1);
     const walk = smoothstep(Math.min(way, 1 - way), 0, 0.09); // кроки меншають, а не обриваються
-    const stride = time * 8;
+    const stride = time * 6.5;
     const bob = walk * Math.abs(Math.sin(stride)) * 0.014;
     fox.position.lerpVectors(FROM, TO, way);
     fox.rotation.y = lerp(HEADING + Math.PI * leaving, FACING, sit);
