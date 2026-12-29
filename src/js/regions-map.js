@@ -20,6 +20,16 @@ const smooth = (a, b, x) => {
   const k = clamp((x - a) / (b - a));
   return k * k * (3 - 2 * k);
 };
+/** Рух із м'яким початком і кінцем: s.x пливе до to, s.v — поточна швидкість. */
+const glide = (s, to, rate, dt) => {
+  const gap = s.x - to,
+    push = (s.v + rate * gap) * dt,
+    fade = Math.exp(-rate * dt);
+  s.v = (s.v - rate * push) * fade;
+  s.x = to + (gap + push) * fade;
+  if (Math.abs(s.x - to) < 0.002 && Math.abs(s.v) < 0.01) Object.assign(s, { x: to, v: 0 });
+  return s.x;
+};
 /** Масиви в тому порядку, у якому їх гортають. */
 const ORDER = ['chornohora', 'svydovets', 'borzhava', 'beskydy', 'gorgany'];
 const TURNS = { chornohora: 118, svydovets: 72, borzhava: 104, beskydy: 80, gorgany: 92 };
@@ -212,17 +222,17 @@ export async function startRegionsMap(section) {
         new THREE.ShaderMaterial({
           uniforms,
           vertexShader: `
-      ${EDGE} varying float vLeft; attribute vec2 slope; attribute float rough; uniform vec2 mid; uniform float scale,tall,low,down,show,keep; uniform vec3 box; uniform vec4 holes[5]; uniform int rank; varying vec3 vN; varying vec2 vUv2,vKm,vAt; varying float vR,vH,vEdge;
+      invariant gl_Position; ${EDGE} varying float vLeft; attribute vec2 slope; attribute float rough; uniform vec2 mid; uniform float scale,tall,low,down,show,keep; uniform vec3 box; uniform vec4 holes[5]; uniform int rank; varying vec3 vN; varying vec2 vUv2,vKm,vAt; varying float vR,vH,vEdge;
       void main(){ vec2 p=(position.xz-mid)*scale; vR=length(p); vAt=p; vH=position.y; vKm=position.xz; vUv2=((position.xz-box.xy)/box.z+1.)*.5; vEdge=length(position.xz-box.xy);
         // vLeft — скільки лишилося до краю всієї карти; коли спускаємося до масиву (open), край відступає за межі вікна
         vec2 all=position.xz*90./${WORLD}.; vLeft=(edge(atan(all.y,all.x),0.)-length(all))*scale*${WORLD}./90.;
-        vN=vec3(slope.x*tall/scale,1.,slope.y*tall/scale); float high=position.y; if(rank<5) high=mix(rough,high,show*(1.-smoothstep(keep*.8,keep*.98,vEdge))); float y=(high-low)*tall; float a=atan(p.y,p.x); y-=(.9+.7*sin(a*13.)+.5*sin(a*37.+1.7))*(1.-smoothstep(0.,3.5,vLeft))*(1.-smoothstep(0.,.4,down));
+        vN=vec3(slope.x*tall/scale,1.,slope.y*tall/scale); float high=position.y; if(rank<5) high=mix(rough,high,show*(1.-smoothstep(keep*.8,keep*.98,vEdge))); float y=(high-low)*tall; float a=atan(p.y,p.x); y-=(.9+.7*sin(a*13.)+.5*sin(a*37.+1.7))*(1.-smoothstep(0.,3.5,vLeft))*(1.-down);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p.x,y,p.y,1.); }`,
           fragmentShader: `
       uniform sampler2D map,marks,grain; uniform float cut; uniform vec3 sun,haze; uniform float rings,dusk,away; uniform float keep,show,fine,down,focus; uniform sampler2D glow; uniform vec3 glowBox,box; varying vec3 vN; varying vec2 vUv2,vKm; varying float vR,vH,vEdge; varying vec2 vAt; varying float vLeft; uniform vec4 holes[5]; uniform int rank;
       void main(){ if(fine>.5&&vEdge>keep) discard; for(int j=0;j<5;j++) if(j<rank&&holes[j].w>.999&&length(vKm-holes[j].xy)<holes[j].z*.84) discard;
-        // За краєм острівця земля проступає, щойно починаємо спускатися
-        float seen=(vLeft<0.?smoothstep(0.,.3,down):1.)*(1.-down*smoothstep(3.2,6.,vR/90.));
+        // За краєм острівця земля проступає поступово: спершу біля краю, далекі гори — останніми
+        float beyond=clamp(-vLeft/170.,0.,1.)*.45, seen=(vLeft<0.?smoothstep(beyond,beyond+.55,down):1.)*(1.-down*smoothstep(3.2,6.,vR/90.));
         seen*=fine>.5?show*(1.-smoothstep(keep*.86,keep,vEdge)):1.;
         if(seen<.004) discard;
         vec3 c=texture2D(map,vUv2).rgb; float water=smoothstep(.12,.24,c.b-c.r)*smoothstep(-.03,.06,c.b-c.g);
@@ -244,7 +254,7 @@ export async function startRegionsMap(section) {
         // Тепле сонце й холодні тіні
         vec3 lit=land*(vec3(.36,.43,.56)+vec3(1.46,1.29,1.02)*d);
         vec3 lake=mix(vec3(.09,.31,.42),vec3(.42,.66,.78),pow(max(0.,sun.y),2.)*.55);
-        c=mix(lit,lake,water); c=mix(c,vec3(.17,.12,.075),(1.-smoothstep(0.,1.1-texture2D(grain,vAt*.12).r*.6,vLeft))*step(0.,vLeft)*.8*(1.-smoothstep(0.,.25,down)));
+        c=mix(lit,lake,water); c=mix(c,vec3(.17,.12,.075),(1.-smoothstep(0.,1.1-texture2D(grain,vAt*.12).r*.6,vLeft))*step(0.,vLeft)*.8*(1.-smoothstep(0.,.7,down)));
         if(fine<.5){ vec3 k=texture2D(marks,vUv2).rgb; c=mix(c,c*1.3+vec3(.10,.085,.03),k.b*rings*.55); c=mix(c,vec3(1.,.83,.55),clamp(k.r*.85+k.g*.35,0.,1.)*rings); }
         c*=mix(vec3(1.),vec3(.84,.88,.98),dusk); c=mix(c,haze,smoothstep(away-40.,away+120.,1./gl_FragCoord.w)*.34);
         // Вибраний масив яскравий, сусіди приглушені
@@ -279,7 +289,7 @@ export async function startRegionsMap(section) {
       };
       renderer.initTexture(map);
       if (marks) renderer.initTexture(marks);
-      return { warm: 2, id, meta, cx, cz, uniforms, mesh, sample, keep, show: id === 'all' ? 1 : 0 };
+      return { warm: 2, id, meta, cx, cz, uniforms, mesh, sample, keep, close: { x: 0, v: 0 }, show: id === 'all' ? 1 : 0 };
     })();
     patches[id] = promise;
     patches[id] = await promise;
@@ -358,6 +368,17 @@ export async function startRegionsMap(section) {
     mesh.renderOrder = -1;
     mesh.frustumCulled = false;
     scene.add(mesh);
+    // Поки гори напівпрозорі, спершу міряємо глибину: інакше крізь них видно задні схили й лінію стику з картою
+    const depth = new THREE.ShaderMaterial({ uniforms: whole.uniforms, vertexShader, transparent: true, colorWrite: false,
+      // Де вже лежить детальна земля масиву, загальної карти немає — і глибини її не пишемо, інакше в масиві будуть дірки
+      fragmentShader: 'uniform vec4 holes[5]; varying vec2 vKm; void main(){ for(int j=0;j<5;j++) if(holes[j].w>.999&&length(vKm-holes[j].xy)<holes[j].z*.84) discard; gl_FragColor=vec4(0.); }' });
+    mesh.veils = [whole.mesh.geometry, g].map((geometry) => {
+      const veil = new THREE.Mesh(geometry, depth);
+      veil.renderOrder = -1.5;
+      veil.frustumCulled = false;
+      scene.add(veil);
+      return veil;
+    });
     return mesh;
   })();
 
@@ -402,7 +423,7 @@ export async function startRegionsMap(section) {
     }),
   );
   rimMesh.material.transparent = true;
-  rimMesh.renderOrder = 6;
+  rimMesh.renderOrder = -2; // перед землею: нові гори проступають поверх зрізу, а не вирізають його
   rimMesh.frustumCulled = false;
   scene.add(rimMesh);
   const ground = (x, z) => {
@@ -425,9 +446,9 @@ export async function startRegionsMap(section) {
     return (way * R) / view.half;
   }
   function drawRim() {
-    rimMesh.visible = open < 0.32;
+    rimMesh.visible = open < 0.7;
     if (!rimMesh.visible) return;
-    const bare = 1 - open / 0.32;
+    const bare = 1 - smooth(0.1, 0.7, open);
     for (let i = 0; i <= SEG; i++) {
       const a = (i / SEG) * Math.PI * 2,
         x = Math.cos(a),
@@ -809,7 +830,7 @@ export async function startRegionsMap(section) {
     to.turn = from.turn + ((((to.turn - from.turn) % 360) + 540) % 360) - 180;
     const gap = Math.hypot(to.x - from.x, to.z - from.z),
       peak = Math.max(0, Math.log(Math.min(WORLD, gap * 0.95 + 8)) - (Math.log(from.half) + Math.log(to.half)) / 2);
-    tween = { carry: tween ? 1.3 : 0, from, to, peak: i && from.half < 80 ? peak : 0, start: 0, long: ready ? 3000 : 1 };
+    tween = { carry: tween ? 1.3 : 0, from, to, peak: i && from.half < 80 ? peak : 0, past: 0, long: ready ? 3800 : 1 };
   }
   function go(i, how = i === goal && i ? 'back' : '') {
     scrollTo({ top: section.getBoundingClientRect().top + scrollY + ((i + 0.5) / (N + 1)) * travel(), behavior: 'instant' });
@@ -852,13 +873,19 @@ export async function startRegionsMap(section) {
     }
     return false;
   }
-  const sight = { ...view };
+  const sight = { ...view },
+    opening = { x: 0, v: 0 },
+    shining = { x: 0, v: 0 };
   function frame(time) {
     const box = section.getBoundingClientRect();
     if (box.bottom < 0 || box.top > innerHeight) return;
+    // Один годинник на весь рух: якщо комп'ютер замислився, карта не стрибає вперед, а земля довкола не відстає
+    const took = time - last,
+      dt = Math.min(0.1, took / 1000 || 0.016);
+    last = time;
     if (tween) {
-      tween.start ||= time;
-      const t = clamp((time - tween.start) / tween.long),
+      tween.past += dt * 1000;
+      const t = clamp(tween.past / tween.long),
         ease = t * t * t * (t * (t * 6 - 15) + 10),
         k = ease + tween.carry * t * (1 - t) ** 3,
         { from, to } = tween;
@@ -877,10 +904,7 @@ export async function startRegionsMap(section) {
       if (t === 1) tween = null;
     }
     // Погляд м'яко наздоганяє розрахований шлях: навіть коли людина перебила рух, ривка немає
-    const took = time - last,
-      dt = Math.min(0.05, took / 1000 || 0.016),
-      soft = !ready ? 1 : 1 - Math.exp(-dt * 5.5);
-    last = time;
+    const soft = !ready ? 1 : 1 - Math.exp(-dt * 5.5);
     if (goal > 0 && !tween && !loading) {
       // Дійшли до сусіднього масиву — його назва, вершини й світло стають головними
       const away = (r) => Math.hypot(r.at.x - view.x, r.at.z - view.z) / r.area,
@@ -909,15 +933,17 @@ export async function startRegionsMap(section) {
       $('.num').textContent = Math.round(count.now);
     }
     $('.map-rail').style.setProperty('--done', clamp(((-box.top / travel()) * (N + 1)) / N - 0.5 / N).toFixed(4));
-    const down = goal > 0 && (tween?.start || view.half < 70) ? 1 : 0;
-    open = lerp(open, down, 1 - Math.exp(-dt * 1.9));
-    if (Math.abs(open - down) < 0.002) open = down;
+    const down = goal > 0 && (tween?.past || view.half < 70) ? 1 : 0;
+    open = glide(opening, down, 1.3, dt);
     shared.down.value = open;
     beyond.visible = open > 0.002 || time < 1500;
+    beyond.veils.forEach((veil) => {
+      veil.visible = open > 0.002 && open < 1;
+    });
     // Світло згасає на попередньому масиві й загоряється на новому, коли ми вже близько
     const chosen = list[goal - 1] || null,
       near = chosen && lit === chosen ? 1 - smooth(1.6, 2.9, view.half / chosen.half) : 0;
-    shared.focus.value = lerp(shared.focus.value, near, 1 - Math.exp(-dt * (near ? 2.6 : 5)));
+    shared.focus.value = glide(shining, near, near ? 2.2 : 3.6, dt);
     if (lit !== chosen && shared.focus.value < 0.03) {
       lit = chosen;
       if (lit) {
@@ -947,9 +973,7 @@ export async function startRegionsMap(section) {
     for (const p of Object.values(patches))
       if (p.meta && p.id !== 'all') {
         const close = goal > 0 && (p.id === list[goal - 1].id || (!tween && p.id === nearest.id)) ? 1 : 0;
-        p.close = lerp(p.close || 0, close, 1 - Math.exp(-dt * 3));
-        if (Math.abs(p.close - close) < 0.004) p.close = close;
-        p.show = (1 - smooth(1.2, 3.4, view.half / p.meta.half)) * p.close;
+        p.show = (1 - smooth(1.2, 3.4, view.half / p.meta.half)) * glide(p.close, close, 2.2, dt);
         p.uniforms.show.value = p.show;
         p.mesh.visible = p.show > 0.002 || p.warm-- > 0;
         shared.holes.value[p.uniforms.rank.value].set(p.cx, p.cz, p.keep, p.show);
@@ -995,7 +1019,7 @@ export async function startRegionsMap(section) {
     shotAt = time;
     drawRim();
     // Підписи: на великій карті — масиви, зблизька — вершини й вода; хто заліз на іншого, ховається
-    const calm = !tween || (tween.start && time - tween.start > tween.long * 0.86),
+    const calm = !tween || tween.past > tween.long * 0.86,
       shown = [],
       W = canvas.clientWidth,
       H = canvas.clientHeight;

@@ -849,15 +849,21 @@ export async function createScene(canvas, { small, route }) {
     new THREE.PointsMaterial({ map: softDot([[0, 1], [0.55, 0.9], [1, 0]]), color: '#ffffff', size: 0.15, transparent: true, opacity: 0, depthWrite: false, fog: false }));
   const flakesFrom = flakes && flakes.geometry.attributes.position.array.slice();
   const wrap = (value) => ((value % ROOM) + ROOM) % ROOM - ROOM / 2;
+  let fallen = 0;
+  let snowedAt = 0;
   function snow(storm, time) {
-    flakes.visible = storm > 0.01;
+    // Сніг розходиться за часом, а не за прокруткою: спершу поодинокі сніжинки, далі густіше, навіть коли гортають швидко
+    fallen += (storm - fallen) * (1 - Math.exp(-Math.min(0.1, Math.max(0, time - snowedAt)) * 0.9));
+    snowedAt = time;
+    flakes.visible = fallen > 0.004;
     if (!flakes.visible) return;
-    flakes.material.opacity = storm * 0.9;
+    flakes.geometry.setDrawRange(0, Math.ceil(FLAKES * fallen ** 1.5));
+    flakes.material.opacity = 0.9 * smooth(0, 0.35, fallen);
     const { x, y, z } = camera.position;
     const points = flakes.geometry.attributes.position;
     for (let i = 0; i < FLAKES; i += 1) {
       const drift = Math.sin(time * 0.8 + i) * 0.7;
-      points.setXYZ(i, x + wrap(flakesFrom[i * 3] + time * 2.6 + drift - x), y + wrap(flakesFrom[i * 3 + 1] - time * (2.2 + (i % 5) * 0.35) - y), z + wrap(flakesFrom[i * 3 + 2] + drift - z));
+      points.setXYZ(i, x + wrap(flakesFrom[i * 3] + time * 1.5 + drift - x), y + wrap(flakesFrom[i * 3 + 1] - time * (1.3 + (i % 5) * 0.25) - y), z + wrap(flakesFrom[i * 3 + 2] + drift - z));
     }
     points.needsUpdate = true;
   }
@@ -968,10 +974,10 @@ export async function createScene(canvas, { small, route }) {
     scene.fog.far = lerp(620, 920, climb) + (1 - k) * 100;
     if (flakes) {
       // Туман густішає перед вершиною й розходиться на ній, щоб відкрити краєвид
-      const storm = smooth(0.66, 0.8, climb);
-      const veil = storm * (1 - smooth(0.9, 0.99, climb));
+      const storm = smooth(0.58, 0.88, climb);
+      const veil = storm * (1 - smooth(0.88, 1, climb));
       scene.fog.near = lerp(scene.fog.near, 2, veil);
-      scene.fog.far = lerp(scene.fog.far, 62, veil);
+      scene.fog.far *= (62 / scene.fog.far) ** veil; // густішає рівно, без стрибка наприкінці
       snow(storm * lerp(0.45, 1, veil), time);
     }
     dome.material.uniforms.low.value.copy(scene.fog.color);

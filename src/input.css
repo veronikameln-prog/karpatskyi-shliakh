@@ -1241,7 +1241,7 @@ main:has(.cta-band) + .site-footer .footer-night {
   z-index: 1;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 1.2s ease;
+  transition: opacity 2.4s ease-in-out;
   background:
     linear-gradient(90deg, rgb(var(--bg) / 0.84), rgb(var(--bg) / 0.5) 24%, transparent 42%),
     linear-gradient(270deg, rgb(var(--bg) / 0.85), rgb(var(--bg) / 0.6) 9%, transparent 21%),
