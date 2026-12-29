@@ -20,54 +20,8 @@ const smooth = (a, b, x) => {
   const k = clamp((x - a) / (b - a));
   return k * k * (3 - 2 * k);
 };
-/** Що видно на масиві: [назва, широта, довгота, вид]; четверте — висота вершини або 'lake' для води; далі назва файлу з фото (peak-<назва>.webp); перша вершина — головна. */
-const SPOTS = {
-  chornohora: [
-    ['Говерла', 48.1602, 24.4999, 2061, 'hoverla'],
-    ['Петрос', 48.172, 24.4215, 2020, 'petros'],
-    ['Піп Іван', 48.047, 24.6275, 2028, 'pip-ivan'],
-    ['Бребенескул', 48.0976, 24.58, 2038, 'brebeneskul'],
-    ['озеро Несамовите', 48.1224, 24.5394, 'lake', 'nesamovyte'],
-    ['озеро Бребенескул', 48.1021, 24.5615, 'lake', 'brebeneskul-lake'],
-    ['озеро Марічейка', 48.0346, 24.6587, 'lake', 'maricheika'],
-  ],
-  svydovets: [
-    ['Близниця', 48.2225, 24.2312, 1881, 'blyznytsia'],
-    ['озеро Апшинець', 48.2805, 24.1569, 'lake', 'apshynets'],
-    ['Ворожеські озера', 48.2768, 24.1928, 'lake', 'vorozheska'],
-    ['озеро Герешаска', 48.2699, 24.1654, 'lake', 'hereshaska'],
-    ['Стіг', 48.2509, 24.2241, 1704, 'stih'],
-    ['Унгаряска', 48.2836, 24.1163, 1707, 'unhariaska'],
-    ['Татарука', 48.3015, 24.1442, 1707, 'tataruka'],
-    ['Трояска', 48.2839, 24.146, 1702, 'troiaska'],
-    ['Великий Котел', 48.271, 24.203, 1770, 'kotel'],
-    ['Догяска', 48.2675, 24.1618, 1761, 'dohiaska'],
-    ['водоспад Труфанець', 48.2136, 24.3088, 'lake', 'trufanets'],
-  ],
-  borzhava: [
-    ['Стій', 48.6214, 23.1911, 1681, 'stii'],
-    ['Великий Верх', 48.6476, 23.2296, 1598, 'velverkh'],
-    ['Ґимба', 48.6327, 23.2682, 1491, 'hymba'],
-    ['Плай', 48.6656, 23.1961, 1323, 'plai'],
-    ['Темнатик', 48.6749, 23.1696, 1343, 'temnatyk'],
-    ['водоспад Шипіт', 48.6555, 23.2685, 'lake', 'shypit'],
-  ],
-  beskydy: [
-    ['Парашка', 49.0698, 23.4156, 1268, 'parashka'],
-    ["водоспад Кам'янка", 49.0336, 23.5643, 'lake', 'kamianka'],
-    ['Зелемінь', 48.9976, 23.5047, 1177, 'zelemin'],
-    ['водоспад Гуркало', 49.0844, 23.4726, 'lake', 'hurkalo'],
-  ],
-  gorgany: [
-    ['Сивуля', 48.5492, 24.1193, 1836, 'syvulia'],
-    ['озеро Синевир', 48.6167, 23.6839, 'lake', 'synevyr'],
-    ['Ґрофа', 48.6203, 23.9324, 1748, 'grofa'],
-    ['Попадя', 48.5632, 23.9071, 1740, 'popadia'],
-    ['Стримба', 48.4381, 23.8006, 1719, 'strymba'],
-    ['Ігровець', 48.5976, 24.0997, 1804, 'ihrovets'],
-    ['Молода', 48.6565, 23.8698, 1724, 'moloda'],
-  ],
-};
+/** Масиви в тому порядку, у якому їх гортають. */
+const ORDER = ['chornohora', 'svydovets', 'borzhava', 'beskydy', 'gorgany'];
 const TURNS = { chornohora: 118, svydovets: 72, borzhava: 104, beskydy: 80, gorgany: 92 };
 const json = async (url) => {
   const response = await fetch(url);
@@ -86,7 +40,7 @@ async function breathe() {
 /** Запускає карту в секції #regions-map. Повертає, коли вона намальована; далі сама довантажує масиви. */
 export async function startRegionsMap(section) {
   const $ = (s) => section.querySelector(s);
-  const [{ regions }, META, BORDERS] = await Promise.all([loadData(), json(`${DIR}map.json`), json(`${DIR}outlines.json`)]);
+  const [{ regions }, PLACES, META, BORDERS] = await Promise.all([loadData(), json('data/places.json'), json(`${DIR}map.json`), json(`${DIR}outlines.json`)]);
 
   const canvas = $('canvas'),
     renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
@@ -250,7 +204,7 @@ export async function startRegionsMap(section) {
         box: { value: new THREE.Vector3(cx, cz, meta.reach) },
         keep: { value: keep },
         show: { value: id === 'all' ? 1 : 0 },
-        rank: { value: id === 'all' ? 5 : Object.keys(SPOTS).indexOf(id) },
+        rank: { value: id === 'all' ? 5 : ORDER.indexOf(id) },
         fine: { value: id === 'all' ? 0 : 1 },
       };
       const mesh = new THREE.Mesh(
@@ -514,7 +468,7 @@ export async function startRegionsMap(section) {
     parent.append(n);
     return n;
   };
-  const list = Object.keys(SPOTS).map((id, i) => {
+  const list = ORDER.map((id, i) => {
     const r = regions.find((g) => g.id === id),
       [x, z] = km(META[id].lat, META[id].lng);
     const tag = node('button', 'name big', `<span>${r.name}</span>`, $('.names'));
@@ -535,19 +489,12 @@ export async function startRegionsMap(section) {
         `<h3>${r.name}</h3><p>${r.short}</p><a class="btn-primary" href="regions.html#${id}">Маршрути регіону</a>`,
         $('.infos'),
       ),
-      spots: SPOTS[id].map(([name, lat, lng, kind, photo], k) => ({
-        main: !k,
-        name,
-        photo,
-        height: kind,
-        at: km(lat, lng),
-        tag: node(
-          'button',
-          `name spot off ${kind === 'lake' ? kind : ''} ${k ? '' : 'main'}`,
-          `<i></i><span>${name}${kind === 'lake' ? '' : `<small>${kind} м</small>`}</span>`,
-          $('.names'),
-        ),
-      })),
+      // Перша вершина масиву — головна; озера й водоспади без висоти
+      spots: PLACES.filter((place) => place.region === id).map(({ id: photo, name, at, altitude, route }, k) => {
+        const tag = node('a', `name spot off ${altitude ? '' : 'lake'} ${k ? '' : 'main'}`, `<i></i><span>${name}${altitude ? `<small>${altitude} м</small>` : ''}</span>`, $('.names'));
+        tag.href = route ? `route-${route}.html` : `place-${photo}.html`;
+        return { main: !k, name, photo, altitude, at: km(...at), tag };
+      }),
     };
   });
   list.forEach((r) => {
@@ -595,13 +542,13 @@ export async function startRegionsMap(section) {
     if (spot === hot) return;
     hot?.tag.classList.remove('hot');
     hot = spot;
-    card.classList.toggle('on', Boolean(spot?.photo));
+    card.classList.toggle('on', Boolean(spot));
     if (!spot) return;
     spot.tag.classList.add('hot');
-    if (!spot.photo) return;
     $('.card-spot img').src = `${DIR}peak-${spot.photo}.webp`;
     const name = t(spot.name);
-    $('.card-spot figcaption').textContent = name[0].toUpperCase() + name.slice(1) + (spot.height === 'lake' ? '' : ` · ${spot.height} м`);
+    $('.card-spot a').href = spot.tag.href;
+    $('.card-spot figcaption span').textContent = name[0].toUpperCase() + name.slice(1) + (spot.altitude ? ` · ${spot.altitude} м` : '');
   }
   /** Місце під вказівником: сама вершина або її підпис. */
   function under(e, reach) {
@@ -626,7 +573,6 @@ export async function startRegionsMap(section) {
   }
   list.forEach((r) =>
     r.spots.forEach((s) => {
-      s.tag.type = 'button';
       s.tag.addEventListener('focus', () => light(s));
       s.tag.addEventListener('blur', () => light(null));
     }),
@@ -788,7 +734,11 @@ export async function startRegionsMap(section) {
     }
   });
   canvas.addEventListener('pointerup', (e) => {
-    if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 8) light(under(e, 60));
+    if (!press || Math.hypot(e.clientX - press.x, e.clientY - press.y) >= 8 || e.button) return;
+    // Мишкою клік одразу веде на сторінку місця, пальцем спершу відкриває картку з фото
+    const spot = under(e, e.pointerType === 'touch' ? 60 : 46);
+    if (spot && (e.pointerType !== 'touch' || spot === hot)) spot.tag.click();
+    else light(spot);
   });
   canvas.addEventListener('pointerleave', (e) => {
     if (e.pointerType !== 'touch') light(null);
@@ -837,13 +787,13 @@ export async function startRegionsMap(section) {
     $('.meter').classList.toggle('off', !i);
     section.classList.toggle('inside', i > 0);
     if (i) {
-      count.to = list[i - 1].spots[0].height;
+      count.to = list[i - 1].spots[0].altitude;
       $('.meter-note b').textContent = list[i - 1].spots[0].name;
       if (!count.now) count.now = count.to * 0.6;
     }
     if (i)
       list[i - 1].spots
-        .filter((s) => s.photo)
+        
         .forEach((s) => {
           new Image().src = `${DIR}peak-${s.photo}.webp`;
         });

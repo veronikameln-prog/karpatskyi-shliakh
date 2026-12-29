@@ -160,8 +160,11 @@ function headings(trail, count, lakeFrom, lake) {
 /** Місце камери, поки стежка обходить озеро: стоїть над берегом, куди прийшла стежка, де схил найнижчий. */
 function lakeView({ middle: [cx, cz], radius, y }, arrival) {
   const back = Math.atan2(arrival.z - cz, arrival.x - cx);
-  const views = [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9].map((turn) => {
-    const point = new THREE.Vector3(cx + Math.cos(back + turn) * (radius + 36), y + 22, cz + Math.sin(back + turn) * (radius + 36));
+  const off = Math.min(36, 13 + radius); // до малого озера підходимо ближче, інакше його майже не видно
+  // До малого озера стежка часто спускається зі схилу: дивимося з будь-якого боку, звідки видно не згори
+  const turns = [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, ...(off < 36 ? [1.3, -1.3, 1.7, -1.7, 2.2, -2.2, 2.7, -2.7] : [])];
+  const views = turns.map((turn) => {
+    const point = new THREE.Vector3(cx + Math.cos(back + turn) * (radius + off), y + off * 0.6, cz + Math.sin(back + turn) * (radius + off));
     for (let k = 0.4; k <= 1; k += 0.05) point.y = Math.max(point.y, y + (heightAt(lerp(cx, point.x, k), lerp(cz, point.z, k)) + 4 - y) / k);
     return point;
   });
@@ -183,7 +186,9 @@ function cameraPath(trail, count, ways, orbit) {
       const clear = heightAt(lerp(here.x, point.x, k), lerp(here.z, point.z, k)) + 5 * k;
       point.y = Math.max(point.y, here.y + (clear - here.y) / k);
     }
-    if (orbit) point.lerp(shoreView, smooth(orbit.from - 0.12, orbit.from, climb));
+    // Де озеро — кінець стежки, стаємо раніше: згладжування нижче бере сусідні точки й відтягнуло б камеру назад на схил
+    const arrive = orbit && Math.min(orbit.from, 0.93);
+    if (orbit) point.lerp(shoreView, smooth(arrive - 0.12, arrive, climb));
     return point;
   });
   // Згладжуємо, щоб камера не смикалася на кожному горбку
@@ -683,7 +688,9 @@ export async function createScene(canvas, { small, route }) {
   const sampleAt = (climb) => samples[Math.round(climb * LAST)];
   const goal = stops.find((stop) => stop.goal) || stops[0];
   const count = Math.max(80, Math.round(length / 6));
-  const lake = goal.kind === 'lake' && lakes.reduce((best, item) => (!best || item.radius > best.radius ? item : best), null);
+  // Озер дорогою буває кілька — мета те, чий берег найближче до кінця підйому
+  const fromShore = ({ middle, radius }) => Math.hypot(middle[0] - sampleAt(goal.at).x, middle[1] - sampleAt(goal.at).z) - radius;
+  const lake = goal.kind === 'lake' && lakes.reduce((best, item) => (!best || fromShore(item) < fromShore(best) ? item : best), null);
   samples.at(-1).far = length;
   const ways = route ? headings(samples, count, goal.at, lake) : null;
   const cameraSamples = cameraPath(samples, count, ways, lake && { lake, from: goal.at });
@@ -738,7 +745,7 @@ export async function createScene(canvas, { small, route }) {
   };
   (land?.things || []).forEach((thing) => {
     const { point, nearest } = spotOf(thing.at, true);
-    if (lakeAt(point.x, point.z, 0.5) || (falls && falls.group.position.distanceTo(point) < 14)) return;
+    if (lakeAt(point.x, point.z, 3.5) || (falls && falls.group.position.distanceTo(point) < 14)) return;
     let model;
     if (thing.kind === 'waterfall') {
       const small = waterfall(point, nearest, 0.55);

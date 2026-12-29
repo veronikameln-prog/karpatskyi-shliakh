@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const PHOTOS = {
   hoverla: 'Говерла 2015.JPG', petros: 'Гора-петрос-з-яблуниці.jpg', 'pip-ivan': 'Стара обсерваторія Білий слон на горі Піп Іван Чорногорський.jpg',
   brebeneskul: 'Озеро та гора Бребенескул.jpg', nesamovyte: 'Озеро Несамовите, вечоріє.jpg', 'brebeneskul-lake': 'Високогірне озеро Бребенескул.jpg', maricheika: 'Озеро Марічейка серед лісу.jpg',
-  blyznytsia: 'Близниця.jpg', apshynets: 'Озеро Апшинець з кристально чистою водою.jpg', vorozheska: 'Ворожеське озеро.jpg', hereshaska: 'Озеро Герешаска (Догяска) на Свидовці.jpg', stih: 'Svidovec2.JPG', unhariaska: 'Unhariaska-1.jpg', tataruka: 'Tataruka-1.jpg', troiaska: 'Troyaska 2014 (1).jpg', dohiaska: 'Dohiaska (hora)-1.jpg', kotel: 'Великий котел.jpg', trufanets: 'Водоспад Труфанець 204.JPG',
+  blyznytsia: 'Близниця.jpg', apshynets: 'Озеро Апшинець з кристально чистою водою.jpg', vorozheska: 'Ворожеське озеро.jpg', hereshaska: 'Озеро Герешаска (Догяска) на Свидовці.jpg', stih: 'Svidovec2.JPG', unhariaska: 'Unhariaska-1.jpg', tataruka: 'Tataruka-1.jpg', troiaska: 'Troyaska 2014 (1).jpg', dohiaska: 'Dohiaska (hora)-1.jpg', kotel: 'Великий котел.jpg',
   stii: 'Гора Стій у жовтні.jpg', velverkh: 'Гора Великий Верх.jpg', hymba: 'Гора Гимба на світанку.jpg', plai: 'Вид на Плай з метеостанцією та Великий Верх (задній план).jpg', temnatyk: '21-215-5001 Temnatyk Reserve RB.jpg', shypit: 'Водоспад шипіт.jpg',
   parashka: 'Гора Парашка.jpg', kamianka: 'Водоспад "Кам\'янка" 2017.jpg', zelemin: 'Zelemin Lviv-35.JPG', hurkalo: 'Gurkalo.JPG',
   syvulia: 'Велика Сивуля.JPG', synevyr: 'Ранкові промені на Синевирі.jpg', grofa: 'Grofa 01.jpg', popadia: 'Popadia 01.jpg', strymba: 'Вечірня Стримба.JPG', ihrovets: 'Igrovets.jpg', moloda: 'M Moloda RB.jpg',

@@ -503,81 +503,6 @@
 .chapter > div > div > :focus-visible,
 .relief :focus-visible { outline-color: #fff; }
 
-/* Обери свою гору: темна смуга в обох темах, великі назви поверх фото */
-.choose {
-  margin-block: 1rem 3.5rem;
-  padding-block: 4rem;
-  background: #131a11;
-  color: #fff;
-}
-.choose :focus-visible { outline-color: #fff; }
-.choose-stage { position: relative; margin-top: 2rem; }
-.choose-photos {
-  position: sticky;
-  top: 5.5rem;
-  height: 38svh;
-}
-.choose-photos figure {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 1.25rem;
-  clip-path: inset(100% 0 0 round 1.25rem);
-  transition: clip-path 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.7s;
-  visibility: hidden;
-}
-.choose-photos .is-active {
-  z-index: 1;
-  clip-path: inset(0 round 1.25rem);
-  visibility: visible;
-  transition: clip-path 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
-}
-.choose-photos img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.12);
-  transition: transform 1.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.choose-photos .is-active img { transform: none; }
-.choose-photos figcaption {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 3rem 1.25rem 1rem;
-  font-weight: 600;
-  background: linear-gradient(transparent, rgb(8 20 12 / 0.85));
-}
-.choose-names { position: relative; padding-top: 1.25rem; }
-.choose-name {
-  display: block;
-  padding-block: 0.7rem;
-  font: 600 clamp(1.45rem, 6.8vw, 2.5rem)/1.15 Unbounded, 'Segoe UI', sans-serif;
-  letter-spacing: -0.02em;
-  color: #a3b59a;
-  transition: color 0.35s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.choose-name.is-active { color: #fff; }
-@media (min-width: 48em) {
-  .choose { padding-block: 5.5rem; }
-  .choose-stage { min-height: 34rem; display: flex; align-items: center; }
-  .choose-photos { position: absolute; inset: 0 0 0 42%; top: 0; height: auto; }
-  .choose-photos figcaption { text-align: right; }
-  /* Тінь під назвами, що заходять на фото */
-  .choose-photos figure::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(19 26 17 / 0.88), rgb(19 26 17 / 0.62) 28%, transparent 62%); }
-  .choose-photos figcaption { z-index: 1; }
-  .choose-names { z-index: 2; padding: 0; }
-  .choose-name {
-    padding-block: 0.55rem;
-    font-size: clamp(1.75rem, 3.6vw, 3.25rem);
-    transform-origin: 0 50%;
-    text-shadow: 0 2px 22px rgb(8 20 12 / 0.7);
-  }
-  .choose-name.is-active { transform: scale(1.22); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .choose-photos figure, .choose-photos img, .choose-name { transition: none !important; }
-}
-
 /* Як мине похід: картки з годинами */
 .day-name { margin-top: 2rem; font-size: 1.35rem; }
 .day-row { margin-top: 1.5rem; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
@@ -1533,6 +1458,17 @@
   .regions-map .name.spot small {
     font-size: 0.62rem;
   }
+}
+.regions-map .card-spot small {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgb(var(--accent));
+}
+/* Пальцем не наведеш, тож картка сама стає кнопкою */
+@media (hover: none) {
+  .regions-map .card-spot.on { pointer-events: auto; }
 }
 .regions-map[hidden] { display: none; }
 .over-map header * { -webkit-backdrop-filter: none; backdrop-filter: none; }

@@ -2,15 +2,15 @@
 // а також 3D-табір футера (назва footer): footer-<day|night>.webp з прозорим небом.
 // Запуск вручну після зміни сцени чи рельєфу: npm run dev у сусідньому вікні, потім node scripts/make-posters.mjs [назва …]
 // Потрібна відеокарта: без неї сцена не запускається. Після зйомки — npm run build.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { climbs } from './climb-list.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'assets/img/posters');
-const { routes } = JSON.parse(readFileSync(join(root, 'data/data.json'), 'utf8'));
-const names = process.argv.length > 2 ? process.argv.slice(2) : ['home', 'footer', ...routes.map((route) => route.id)];
+const names = process.argv.length > 2 ? process.argv.slice(2) : ['home', 'footer', ...climbs.map((route) => route.id)];
 // Розмір екрана задає камеру: ширший за 1024 px — гора праворуч, вужчий за 768 px — телефон
 const SHAPES = { wide: [1920, 864], tall: [760, 1040] };
 

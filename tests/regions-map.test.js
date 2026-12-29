@@ -15,14 +15,15 @@ test('висоти: Чорногора розпаковується, а найв
   assert.ok(top > 1950 && top <= 2070, `найвища точка ${top} м`);
 });
 
-test('фото місць: файл на місці, автора вказано', () => {
+test('місця на карті: сторінка, фото й автор є для кожного', () => {
   const about = read('src/pages/about.html').toString();
-  const names = [...read('src/js/regions-map.js').toString().matchAll(/, (?:\d{4}|'lake'), '([\w-]+)'\]/g)].map((m) => m[1]);
   const credits = JSON.parse(read('assets/regions-map/peak-photos.json'));
-  assert.equal(names.length, Object.keys(credits).length);
-  for (const name of names) {
-    assert.ok(existsSync(new URL(`../assets/regions-map/peak-${name}.webp`, import.meta.url)), name);
-    const author = credits[name].author.replace(' at Ukrainian Wikipedia', '').replace('Wikimapia user Vital38 – ', '');
-    assert.ok(about.includes(author), `${name}: ${author}`);
+  const places = JSON.parse(read('data/places.json'));
+  assert.equal(places.length, Object.keys(credits).length);
+  for (const { id, route } of places) {
+    assert.ok(existsSync(new URL(`../${route ? `route-${route}` : `place-${id}`}.html`, import.meta.url)), `${id}: немає сторінки`);
+    assert.ok(existsSync(new URL(`../assets/regions-map/peak-${id}.webp`, import.meta.url)), id);
+    const author = credits[id].author.replace(' at Ukrainian Wikipedia', '').replace('Wikimapia user Vital38 – ', '');
+    assert.ok(about.includes(author), `${id}: ${author}`);
   }
 });

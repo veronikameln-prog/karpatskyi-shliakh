@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Трояска – підйом стежкою | Карпатський шлях</title>
+  <meta name="description" content="Вершина на хребті Свидовця поруч з озером Апшинець. Стежка 10,3 км, старт – Драгобрат.">
+  <meta name="theme-color" content="#ECF3E6">
+  <link rel="canonical" href="https://karpatskyi-shliakh.pages.dev/place-troiaska">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+
+  <!-- Open Graph: картка посилання в месенджерах і соцмережах -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:site_name" content="Карпатський шлях">
+  <meta property="og:title" content="Трояска – підйом стежкою | Карпатський шлях">
+  <meta property="og:description" content="Вершина на хребті Свидовця поруч з озером Апшинець. Стежка 10,3 км, старт – Драгобрат.">
+  <meta property="og:url" content="https://karpatskyi-shliakh.pages.dev/place-troiaska">
+  <meta property="og:image" content="https://karpatskyi-shliakh.pages.dev/assets/regions-map/peak-troiaska.webp">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <meta name="ks-poster" content="assets/img/posters/place-troiaska-wide-day.webp?v=7b601c6f assets/img/posters/place-troiaska-wide-night.webp?v=cb364071 assets/img/posters/place-troiaska-tall-day.webp?v=3bb9a711 assets/img/posters/place-troiaska-tall-night.webp?v=06d00d83">
+  <!-- Тема ставиться до відмальовки сторінки, щоб не було «спалаху» -->
+  <script>
+    document.documentElement.classList.add('js');
+    try {
+      var t = localStorage.getItem('ks-theme');
+      if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+      // Іншу мову підставляє i18n.js; до того сторінку не показуємо, щоб не «мигав» український текст
+      var l = localStorage.getItem('ks-lang');
+      if (l === 'en' || l === 'pl') {
+        document.documentElement.lang = l;
+        document.documentElement.classList.add('i18n-wait');
+        setTimeout(function () { document.documentElement.classList.remove('i18n-wait'); }, 2500);
+      }
+    } catch (e) {}
+    // Стартовий кадр гори потрібен першим: просимо саме той, що підходить екрану й темі, ще до стилів
+    var p = document.querySelector('meta[name="ks-poster"]');
+    if (p) {
+      var i = document.createElement('link');
+      i.rel = 'preload';
+      i.as = 'image';
+      i.fetchPriority = 'high';
+      i.href = p.content.split(' ')[(innerWidth < innerHeight ? 2 : 0) + (document.documentElement.classList.contains('dark') ? 1 : 0)];
+      // Кадр показуємо плавно й лише готовим; якщо він не прийшов — за 4 с однаково відкриваємо місце
+      i.onload = i.onerror = function () { document.documentElement.classList.add('poster-in'); };
+      setTimeout(i.onload, 4000);
+      document.head.appendChild(i);
+    }
+  </script>
+  <style>.i18n-wait body{visibility:hidden}</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Шрифти вантажаться, не блокуючи першу відмальовку (поки що — системний шрифт, потім плавна заміна) -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Unbounded:wght@600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Unbounded:wght@600&amp;display=swap"></noscript>
+  <script>
+    if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+      // Лічильник вантажиться лише після згоди (банер і вибір — src/js/consent.js)
+      // і вже після відмальовки сторінки, щоб не гальмувати перший екран.
+      // Події (gtag) до того часу збираються в dataLayer: без згоди вони нікуди не йдуть.
+      window.loadAnalytics = function () {
+        window.loadAnalytics = function () {};
+        var gtagScript = document.createElement('script');
+        gtagScript.async = true;
+        gtagScript.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-5R2XLRNB';
+        document.head.appendChild(gtagScript);
+      };
+      try {
+        if (localStorage.getItem('ks-analytics') === 'yes') {
+          addEventListener('load', function () { setTimeout(function () { loadAnalytics(); }, 1500); });
+        }
+      } catch (e) {}
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      gtag('js', new Date());
+    }
+  </script>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти до змісту</a>
+  <!-- Дані сторінок підставляють скрипти: без них «Завантажуємо…» висіло б без пояснення -->
+  <noscript><p class="fixed inset-x-0 bottom-0 z-50 bg-[#14261d] px-4 py-3 text-center text-sm font-semibold text-white">Щоб працювали пошук, карти, форми й конструктор, увімкни JavaScript у браузері.</p></noscript>
+
+  <!-- Шапка-«капсула»: плаває над сторінкою, на головній — поверх фото героя -->
+  <header class="sticky top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
+    <div class="mx-auto flex h-16 max-w-site items-center justify-between gap-2 rounded-full border border-white/60 bg-surface/85 pl-4 pr-2 sm:gap-4 sm:pl-5 sm:pr-2.5 shadow-[0_8px_30px_-12px_rgb(22_52_40/0.25)] backdrop-blur-md dark:border-line md:pl-7 md:pr-3">
+      <a href="index.html" class="flex shrink-0 items-center gap-2 sm:gap-2.5 [&_.logo]:h-8 max-[22.4em]:[&_.logo]:h-6 max-[19.5em]:[&_.logo]:hidden sm:[&_.logo]:h-9 md:[&_.logo]:h-10" aria-label="Карпатський шлях – на головну">
+        <svg class="logo h-9 w-auto shrink-0 md:h-10" viewBox="190 432 876 346" aria-hidden="true" focusable="false"><g class="m"><path d="M198 771 L401 557 L475 622 L458 650 Q446 632 403 598 Q340 662 198 771 Z"/><path d="M412 755 L458 650 L475 622 L628 440 L770 603 L726 642 Q731 612 716 597 L624 497 Z"/><path d="M629 754 L853 549 L1058 771 L1022 759 L848 602 Q760 660 629 754 Z"/></g></svg>
+        <span class="font-display text-[0.95rem] font-bold leading-[1.1] text-heading sm:text-[1.05rem] md:text-lg md:leading-[1.1]">Карпатський<br>шлях</span>
+      </a>
+
+      <nav aria-label="Головне меню" class="hidden xl:block">
+        <ul class="flex items-center gap-1">
+          <li><a class="nav-link" href="routes.html">Маршрути</a></li>
+          <li><a class="nav-link" href="regions.html" aria-current="page">Регіони</a></li>
+          <li><a class="nav-link" href="planner.html">Конструктор походу</a></li>
+          <li><a class="nav-link" href="tips.html">Поради</a></li>
+          <li><a class="nav-link" href="about.html">Про нас</a></li>
+        </ul>
+      </nav>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Лупа веде туди ж, що й «Маршрути»: показуємо її, лише коли меню сховане й місця досить -->
+        <a href="routes.html" class="hidden h-10 w-10 place-items-center rounded-full text-heading transition-colors hover:bg-surface-2 lg:grid xl:hidden" aria-label="Пошук маршруту">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </a>
+        <span class="mx-1 hidden h-6 w-px bg-line lg:block xl:hidden" aria-hidden="true"></span>
+        <button type="button" data-theme-toggle aria-pressed="false" aria-label="Нічна тема"
+          class="grid h-10 w-10 place-items-center rounded-full text-heading transition-colors hover:bg-surface-2">
+          <svg class="h-5 w-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 13.5A8.5 8.5 0 1 1 10.5 3a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
+          <svg class="hidden h-5 w-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <!-- Перемикач мови: вибір зберігається в localStorage, переклад підставляє src/js/i18n.js -->
+        <div class="relative hidden sm:block">
+          <button type="button" data-lang-toggle aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu"
+            class="inline-flex h-10 items-center gap-1 rounded-full px-3 text-sm font-medium text-heading transition-colors hover:bg-surface-2">
+            <!-- Назва кнопки для читалок — «Мова сайту UK»: видимий код мови має бути частиною назви (WCAG 2.5.3) -->
+            <span class="sr-only">Мова сайту</span>
+            <span data-lang-current translate="no">UK</span>
+            <svg class="h-3.5 w-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <ul id="lang-menu" class="lang-menu" translate="no" hidden>
+            <li><button type="button" class="lang-option" data-lang="uk" lang="uk">Українська</button></li>
+            <li><button type="button" class="lang-option" data-lang="en" lang="en">English</button></li>
+            <li><button type="button" class="lang-option" data-lang="pl" lang="pl">Polski</button></li>
+          </ul>
+        </div>
+        <a href="account.html" data-account-link aria-label="Увійти або зареєструватися"
+          class="hidden h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-heading transition-colors hover:bg-surface-2 aria-[current=page]:bg-surface-2 sm:inline-flex">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <span data-account-label class="max-w-[7rem] truncate">Увійти</span>
+        </a>
+        <a href="planner.html" class="btn-primary btn-sm ml-1 hidden whitespace-nowrap md:inline-flex">Склади похід</a>
+        <button type="button" data-menu-toggle aria-controls="mobile-menu" aria-expanded="false" aria-label="Відкрити меню"
+          class="grid h-10 w-10 place-items-center rounded-full text-heading hover:bg-surface-2 xl:hidden">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-menu" aria-label="Мобільне меню" class="mx-auto mt-2 max-h-[calc(100dvh-7rem)] max-w-site overflow-y-auto overscroll-contain rounded-3xl border border-line bg-surface p-3 shadow-lg xl:hidden" hidden>
+      <ul class="flex flex-col gap-1">
+        <li><a class="nav-link block text-base" href="index.html">Головна</a></li>
+        <li><a class="nav-link block text-base" href="routes.html">Маршрути</a></li>
+        <li><a class="nav-link block text-base" href="regions.html" aria-current="page">Регіони</a></li>
+        <li><a class="nav-link block text-base" href="planner.html">Конструктор походу</a></li>
+        <li><a class="nav-link block text-base" href="tips.html">Поради</a></li>
+        <li><a class="nav-link block text-base" href="about.html">Про нас</a></li>
+        <li class="sm:hidden"><a class="nav-link flex items-center gap-2 text-base" href="account.html" data-account-link aria-label="Увійти або зареєструватися">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <span data-account-label>Увійти</span></a></li>
+        <li class="pt-2 md:hidden"><a class="btn-primary w-full" href="planner.html">Склади похід</a></li>
+        <li class="flex gap-2 pt-2 sm:hidden" translate="no">
+          <button type="button" class="lang-option flex-1 justify-center border border-line" data-lang="uk" lang="uk">UK</button>
+          <button type="button" class="lang-option flex-1 justify-center border border-line" data-lang="en" lang="en">EN</button>
+          <button type="button" class="lang-option flex-1 justify-center border border-line" data-lang="pl" lang="pl">PL</button>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+<main id="main">
+  <!-- Шаблон: збірка робить із нього place-<id>.html для кожного місця з data/places.json, до якого немає окремого маршруту -->
+  <section class="ascent ascent-route" aria-labelledby="place-title" data-ascent="place-troiaska" data-ascent-profile="1272 1276 1275 1277 1282 1287 1292 1296 1300 1307 1311 1314 1318 1317 1316 1316 1314 1310 1305 1302 1306 1315 1323 1321 1326 1335 1342 1348 1357 1367 1373 1379 1389 1397 1404 1412 1418 1425 1433 1443 1455 1463 1471 1481 1492 1502 1510 1520 1530 1544 1559 1572 1587 1609 1629 1646 1660 1668 1676 1681 1685 1689 1690 1690 1693 1691 1685 1673 1663 1649 1639 1630 1626 1622 1617 1617 1618 1621 1621 1618 1614 1609 1605 1602 1597 1594 1589 1587 1588 1592 1594 1596 1600 1604 1610 1613 1618 1623 1628 1634 1644 1653 1661 1664 1665 1667 1666 1661 1654 1650 1645 1643 1639 1636 1634 1632 1629 1629 1629 1631 1633 1636 1641 1643 1644 1647 1650 1651 1655 1654 1650 1651 1651 1650 1648 1645 1641 1637 1635 1636 1638 1641 1646 1648 1649 1650 1654 1653 1654 1655 1653 1653 1653 1654 1653 1651 1650 1647 1646 1646 1643 1641 1643 1645 1648 1650 1651 1653 1658 1659 1658 1657 1658 1656 1656 1656 1655 1655 1654 1652 1656 1659 1662 1666 1671 1673 1674 1677 1680 1685 1686 1685 1684 1681 1680 1679 1678 1678 1678 1683 1683 1681 1681 1683 1683 1685 1684 1684 1682 1681 1682 1680 1678 1678 1679 1677 1674 1671 1667 1664 1667 1672 1675 1679 1680 1680 1683 1688 1692 1695 1697 1699 1701 1701 1698 1699 1700 1699 1700 1703 1704 1707 1710 1708 1710 1714 1716 1716 1716 1717 1715 1717 1718 1717 1717 1719 1724 1728 1729 1732 1739 1745 1743 1748 1751 1750 1741 1733 1723 1712 1700 1693 1688 1683 1680 1676 1673 1665 1659 1652 1647 1642 1638 1633 1629 1629 1631 1633 1638 1644 1648 1650 1649 1644 1639 1636 1631 1627 1626 1627 1630 1631 1633 1636 1640 1644 1649 1653 1658 1662 1665 1667 1670 1675 1680 1683 1689 1694 1701 1702">
+    <div class="ascent-stage">
+      <div class="ascent-backdrop">
+        <img src="assets/img/posters/place-troiaska-wide-day.webp?v=7b601c6f" alt="" loading="lazy" class="ascent-poster is-wide-day">
+        <img src="assets/img/posters/place-troiaska-wide-night.webp?v=cb364071" alt="" loading="lazy" class="ascent-poster is-wide-night">
+        <img src="assets/img/posters/place-troiaska-tall-day.webp?v=3bb9a711" alt="" loading="lazy" class="ascent-poster is-tall-day">
+        <img src="assets/img/posters/place-troiaska-tall-night.webp?v=06d00d83" alt="" loading="lazy" class="ascent-poster is-tall-night">
+        <canvas class="ascent-canvas" data-ascent-canvas aria-hidden="true"></canvas>
+      </div>
+      <ol class="ascent-panels">
+        <li class="ascent-panel ascent-intro" data-ascent-panel data-from="-1">
+          <nav aria-label="Хлібні крихти">
+            <ol class="flex flex-wrap items-center gap-x-2 text-sm text-white/85">
+              <li><a href="regions.html" class="inline-block py-1 hover:underline">Регіони</a></li>
+              <li aria-hidden="true">–</li>
+              <li><a href="regions.html#svydovets" class="inline-block py-1 hover:underline">Свидовець</a></li>
+              <li aria-hidden="true">–</li>
+              <li aria-current="page">Трояска</li>
+            </ol>
+          </nav>
+          <h1 id="place-title" class="title-xl mt-3 max-w-3xl text-white">Трояска</h1>
+          <p class="ascent-text">Вершина на хребті Свидовця поруч з озером Апшинець.</p>
+          <p class="ascent-skip"><a href="#place-content" class="btn-outline-light">Одразу до деталей</a></p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.02">
+          <p class="ascent-kicker">1272 м</p>
+          <h2 class="ascent-title">Драгобрат</h2>
+          <p class="ascent-text">Старт маршруту. До мети й назад – 21 км.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.116">
+          <p class="ascent-kicker">1420 м</p>
+          <h2 class="ascent-title">Полонина</h2>
+          <p class="ascent-text">Ліс закінчується, далі – відкриті гірські луки.</p>
+        </li>
+        <li class="ascent-panel" data-ascent-panel data-from="0.91" data-at="1">
+          <p class="ascent-kicker">1702 м</p>
+          <h2 class="ascent-title">Трояска</h2>
+          <p class="ascent-text">Вершина на хребті Свидовця поруч з озером Апшинець.</p>
+        </li>
+      </ol>
+      <p class="ascent-meter" aria-hidden="true"><span data-ascent-height>1272</span><small>м</small></p>
+      <nav class="ascent-rail" aria-label="Зупинки маршруту">
+        <button type="button" data-ascent-go="3">Трояска</button>
+        <button type="button" data-ascent-go="2">Полонина</button>
+        <button type="button" data-ascent-go="1">Драгобрат</button>
+      </nav>
+    </div>
+  </section>
+
+  <section id="place-content" class="section scroll-mt-24" aria-labelledby="place-about">
+    <div class="container-site grid items-center gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
+      <img src="assets/regions-map/peak-troiaska.webp" alt="Трояска" width="640" height="480" loading="lazy" decoding="async" class="w-full rounded-3xl object-cover">
+      <div>
+        <h2 id="place-about" class="section-title">Коротко про підйом</h2>
+        <dl class="mt-6 grid grid-cols-2 gap-x-6 gap-y-5">
+          <div><dt class="text-sm text-muted">Старт</dt><dd class="text-xl font-semibold text-heading">Драгобрат</dd></div>
+          <div><dt class="text-sm text-muted">Висота</dt><dd class="text-xl font-semibold text-heading">1702 м</dd></div>
+          <div><dt class="text-sm text-muted">В один бік</dt><dd class="text-xl font-semibold text-heading">10,3 км</dd></div>
+          <div><dt class="text-sm text-muted">Набір висоти</dt><dd class="text-xl font-semibold text-heading">740 м</dd></div>
+        </dl>
+        <p class="mt-6 text-sm text-muted">Стежку й цифри пораховано за картою OpenStreetMap. Перед походом звір їх зі свіжою картою.</p>
+        <h3 class="mt-8 font-display text-lg text-heading">Маршрути поруч</h3>
+        <ul class="mt-2"><li><a class="inline-block py-1 font-semibold text-accent underline underline-offset-4" href="route-svydovets-traverse.html">Траверс Свидовця</a></li></ul>
+        <p class="mt-8"><a class="btn-primary" href="regions.html#svydovets">Маршрути регіону</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+  <!-- Футер: меню на тлі неба, а під ним — 3D-табір (footer-camp.js). Без відеокарти чи з «менше руху» лишається нерухомий кадр -->
+  <footer class="site-footer mt-auto text-ink">
+    <div class="container-site pb-4 pt-8 md:pt-10">
+      <div class="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
+        <a href="index.html" class="flex items-center gap-4 md:border-r md:border-line md:pr-10" aria-label="Карпатський шлях – на головну">
+          <svg class="logo h-9 w-auto shrink-0 md:h-10" viewBox="190 432 876 346" aria-hidden="true" focusable="false"><g class="m"><path d="M198 771 L401 557 L475 622 L458 650 Q446 632 403 598 Q340 662 198 771 Z"/><path d="M412 755 L458 650 L475 622 L628 440 L770 603 L726 642 Q731 612 716 597 L624 497 Z"/><path d="M629 754 L853 549 L1058 771 L1022 759 L848 602 Q760 660 629 754 Z"/></g></svg>
+          <span class="font-display text-xl font-bold leading-[1.1] text-heading">Карпатський<br>шлях</span>
+        </a>
+        <nav aria-label="Меню у футері" class="md:flex-1">
+          <ul class="flex flex-wrap gap-x-8 gap-y-1">
+            <li><a class="inline-block py-1 text-ink transition-colors hover:text-accent hover:underline" href="routes.html">Маршрути</a></li>
+            <li><a class="inline-block py-1 text-ink transition-colors hover:text-accent hover:underline" href="regions.html">Регіони</a></li>
+            <li><a class="inline-block py-1 text-ink transition-colors hover:text-accent hover:underline" href="planner.html">Конструктор походу</a></li>
+            <li><a class="inline-block py-1 text-ink transition-colors hover:text-accent hover:underline" href="tips.html">Поради</a></li>
+            <li><a class="inline-block py-1 text-ink transition-colors hover:text-accent hover:underline" href="about.html">Про нас</a></li>
+            <li><a class="inline-block py-1 text-ink transition-colors hover:text-accent hover:underline" href="privacy.html">Приватність</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-sm text-heading sm:flex-row sm:justify-between">
+        <p>© <span data-year>2026</span> Карпатський шлях. Всі права захищено.</p>
+        <p>Дані 3D-карт: <a class="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a class="underline underline-offset-2" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>, <a class="underline underline-offset-2" href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover</a></p>
+        <p>Навчальний проєкт · ціни в конструкторі орієнтовні</p>
+      </div>
+    </div>
+    <div class="footer-camp" aria-hidden="true">
+      <img class="dark:hidden" src="assets/img/posters/footer-day.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
+      <img class="hidden dark:block" src="assets/img/posters/footer-night.webp" alt="" width="2160" height="600" loading="lazy" decoding="async">
+      <canvas></canvas>
+      <p class="footer-name"><span>Карпатський</span> <span>шлях</span></p>
+    </div>
+  </footer>
+
+  <script type="module" src="src/js/site.js"></script>
+  <script type="module" src="src/js/place.js"></script>
+</body>
+</html>

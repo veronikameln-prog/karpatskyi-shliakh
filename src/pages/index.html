@@ -112,10 +112,10 @@ script: home.js
     <div class="pin">
       <canvas tabindex="0" role="img" aria-label="3D-карта Карпат. Стрілки пересувають її, плюс і мінус змінюють масштаб."></canvas>
       <p class="hint" aria-hidden="true"><span class="mouse">Тягни – мандруй, щипок двома пальцями – ближче</span><span class="touch">Торкнися гори. Двома пальцями – ближче</span></p>
-      <h2 id="map-title" class="map-title">Регіони</h2>
+      <h2 id="map-title" class="map-title">Регіони та гори</h2>
       <div class="shade"></div>
       <div class="names"></div>
-      <div class="cards"><div class="card-spot"><figure><img alt="" width="640" height="480"><figcaption></figcaption></figure></div></div>
+      <div class="cards"><div class="card-spot"><figure><a><img alt="" width="640" height="480"><figcaption><span></span><small>Піднятися стежкою&nbsp;→</small></figcaption></a></figure></div></div>
       <div class="infos"></div>
       <nav class="map-rail" aria-label="Регіони на карті"></nav>
       <div class="map-foot">
@@ -125,7 +125,7 @@ script: home.js
   </section>
   <section id="regions-cards" class="section pt-4" aria-labelledby="regions-title">
     <div class="container-site">
-      <h2 id="regions-title" class="section-title">Регіони</h2>
+      <h2 id="regions-title" class="section-title">Регіони та гори</h2>
       <ul id="home-regions" class="peaks m-rail mt-6 md:mt-8">
         <li style="--h:2061;--a:58%;--b:72%;--c:70%;--d:52%">
           <article class="peak">
@@ -178,20 +178,6 @@ script: home.js
           </article>
         </li>
       </ul>
-    </div>
-  </section>
-
-  <!-- ===== Обери свою гору: великі назви найпопулярніших маршрутів (з data.json), активна міняє фото (home.js) ===== -->
-  <section class="choose" aria-labelledby="popular-title">
-    <div class="container-site">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <h2 id="popular-title" class="text-3xl !text-white md:text-4xl">Обери свою гору</h2>
-        <a href="routes.html" class="inline-block py-1 text-sm font-semibold text-white underline-offset-4 hover:underline">Усі маршрути →</a>
-      </div>
-      <div class="choose-stage">
-        <div id="popular-photos" class="choose-photos" aria-hidden="true"></div>
-        <ul id="popular-routes" class="choose-names" aria-busy="true"></ul>
-      </div>
     </div>
   </section>
 

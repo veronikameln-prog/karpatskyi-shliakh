@@ -8,6 +8,7 @@ const PAGES = [
   ['головна', 'index.html'],
   ['каталог маршрутів', 'routes.html'],
   ['маршрут Говерла', 'route-hoverla.html'],
+  ['озеро Несамовите', 'place-nesamovyte.html'],
   ['регіони', 'regions.html'],
   ['поради', 'tips.html'],
   ['про нас', 'about.html'],

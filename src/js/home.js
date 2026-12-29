@@ -1,14 +1,11 @@
-// Головна: популярні маршрути з data.json, відгуки з API (запасний варіант — data.json), безперервна стрічка відгуків, підйом на вершину (ascent.js).
-import { loadData, el, daysLabel, routeUrl, loadError, setPhoto } from './data.js';
+// Головна: карта регіонів, відгуки з API (запасний варіант — data.json), безперервна стрічка відгуків, підйом на вершину (ascent.js).
+import { loadData, el, routeUrl } from './data.js';
 import { t } from './i18n.js';
 import { api } from './api.js';
 import { initAscent } from './ascent.js';
 import { hasFastWebGL } from './webgl.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-let popularDone;
-const popularReady = new Promise((done) => { popularDone = done; });
 
 // ---------- Регіони: 3D-карта, а де вона не потягне чи не запуститься — картки ----------
 const map = document.getElementById('regions-map');
@@ -27,25 +24,11 @@ function raiseCards() {
   }, { threshold: 0.4 }).observe(list);
 }
 
-/** «Назад» і оновлення: браузер відновлює місце ще на короткій сторінці, без карти й маршрутів, і потрапляє не туди. Повертаємо самі. */
-function comeBack() {
-  const place = history.state?.scrollY;
-  if (!place) return;
-  const root = document.documentElement;
-  const jump = () => window.scrollTo({ top: place, behavior: 'instant' });
-  root.style.overflowAnchor = 'none'; // інакше маршрути, що додаються нижче, зсунули б екран
-  jump();
-  const reached = window.scrollY;
-  popularReady.then(() => {
-    if (Math.abs(window.scrollY - reached) < 5) jump(); // людина ще не гортала сама
-    root.style.overflowAnchor = '';
-  });
-}
-
 // Карта важить кілька мегабайтів, тож людям з економією трафіку лишаємо картки
 if (hasFastWebGL() && !reduceMotion && !navigator.connection?.saveData) {
   showMap(true); // одразу, щоб висота сторінки не стрибала під час гортання
-  comeBack();
+  // «Назад» і оновлення: браузер відновив місце ще на короткій сторінці без карти, тож повертаємо його самі
+  if (history.state?.scrollY) window.scrollTo({ top: history.state.scrollY, behavior: 'instant' });
   window.addEventListener('pagehide', () => history.replaceState({ ...history.state, scrollY: window.scrollY }, ''));
   new IntersectionObserver(async ([entry], observer) => {
     if (!entry.isIntersecting) return;
@@ -63,76 +46,6 @@ if (hasFastWebGL() && !reduceMotion && !navigator.connection?.saveData) {
   new IntersectionObserver(([entry]) => document.documentElement.classList.toggle('over-map', entry.isIntersecting)).observe(map);
 } else {
   raiseCards();
-}
-
-// ---------- Обери свою гору: великі назви, активна міняє фото ----------
-const popular = document.getElementById('popular-routes');
-const popularPhotos = document.getElementById('popular-photos');
-
-async function renderPopular() {
-  popular.setAttribute('aria-busy', 'true');
-  try {
-    const data = await loadData();
-    const top = [...data.routes].sort((a, b) => b.popularity - a.popularity).slice(0, 5);
-    const facts = (route) => `${daysLabel(route.days)} · ${route.distanceKm} км · ${route.peakM} м`;
-    popular.replaceChildren(
-      ...top.map((route) => {
-        const item = el('li');
-        const link = el('a', 'choose-name', route.name.replace(/ із .+/, '')); // «Говерла із Заросляка» → «Говерла»
-        link.href = routeUrl(route);
-        link.append(el('span', 'sr-only', facts(route)));
-        item.append(link);
-        return item;
-      }),
-    );
-    popularPhotos.replaceChildren(
-      ...top.map((route) => {
-        const figure = el('figure');
-        const img = el('img');
-        setPhoto(img, route.image, '(min-width: 48em) 60rem, 130vw');
-        img.alt = '';
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        figure.append(img, el('figcaption', '', facts(route)));
-        return figure;
-      }),
-    );
-    initChoice();
-  } catch (error) {
-    console.warn('Не вдалося завантажити маршрути:', error);
-    const item = el('li');
-    item.append(loadError(renderPopular));
-    popular.replaceChildren(item);
-  } finally {
-    popular.setAttribute('aria-busy', 'false');
-  }
-}
-
-/** Активна та гора, на яку наведено мишку чи фокус, а без них — найближча до середини екрана під час гортання. */
-function initChoice() {
-  const names = [...popular.querySelectorAll('.choose-name')];
-  const photos = [...popularPhotos.children];
-  const show = (active) => [names, photos].forEach((list) => list.forEach((node, i) => node.classList.toggle('is-active', i === active)));
-  let held = false; // людина сама вибрала — гортання не перебиває
-  const follow = () => {
-    if (held) return;
-    // На телефоні фото прилипає вгорі, тож читають нижче середини
-    const line = window.innerHeight * (window.matchMedia('(min-width: 48em)').matches ? 0.5 : 0.68);
-    const away = names.map((name) => {
-      const box = name.getBoundingClientRect();
-      return Math.abs(box.top + box.height / 2 - line);
-    });
-    show(away.indexOf(Math.min(...away)));
-  };
-  names.forEach((name, i) => ['pointerenter', 'focus'].forEach((type) => name.addEventListener(type, (event) => {
-    if (event.pointerType === 'touch') return;
-    held = true;
-    show(i);
-  })));
-  popular.addEventListener('pointerleave', () => { held = false; });
-  popular.addEventListener('focusout', () => { held = false; });
-  window.addEventListener('scroll', follow, { passive: true });
-  follow();
 }
 
 // ---------- Відгуки: безперервна стрічка ----------
@@ -212,5 +125,4 @@ reviewsList.addEventListener('focusout', (event) => {
 });
 
 initAscent();
-renderPopular().then(popularDone);
 renderReviews();

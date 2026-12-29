@@ -14,18 +14,20 @@ const VIA = {
   synevyr: { replacePeak: [[48.6165143, 23.6862473], [48.6177083, 23.6853098], [48.6178497, 23.6799272], [48.6164971, 23.6818066], [48.6165143, 23.6862473]] },
 };
 
+const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+
 export async function overpass(query) {
   for (let attempt = 1; ; attempt += 1) {
     // Сервер спільний і часом відмовляє або обриває з'єднання — чекаємо й пробуємо ще раз
-    const res = await fetch('https://overpass-api.de/api/interpreter', {
+    const res = await fetch(SERVERS[(attempt - 1) % SERVERS.length], {
       method: 'POST',
       headers: { 'User-Agent': 'make-relief/1.0', 'Content-Type': 'application/x-www-form-urlencoded' },
       body: `data=${encodeURIComponent(query)}`,
       signal: AbortSignal.timeout(60_000),
     }).catch((error) => ({ ok: false, status: error.message }));
     if (res.ok) return (await res.json()).elements;
-    if (attempt === 4) throw new Error(`Overpass: ${res.status}`);
-    await new Promise((resolve) => { setTimeout(resolve, 5000 * attempt); });
+    if (attempt === 8) throw new Error(`Overpass: ${res.status}`);
+    await new Promise((resolve) => { setTimeout(resolve, 4000 * attempt); });
   }
 }
 

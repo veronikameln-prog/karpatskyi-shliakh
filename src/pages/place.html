@@ -1,0 +1,53 @@
+<!--
+title: Місце – Карпатський шлях
+description: Підйом стежкою до вершини, озера чи водоспаду в Карпатах.
+nav: regions
+script: place.js
+-->
+<main id="main">
+  <!-- Шаблон: збірка робить із нього place-<id>.html для кожного місця з data/places.json, до якого немає окремого маршруту -->
+  <section class="ascent ascent-route" aria-labelledby="place-title" data-ascent="{{placeId}}" data-ascent-profile="{{placeProfile}}">
+    <div class="ascent-stage">
+      <div class="ascent-backdrop">
+        {{placePosters}}
+        <canvas class="ascent-canvas" data-ascent-canvas aria-hidden="true"></canvas>
+      </div>
+      <ol class="ascent-panels">
+        <li class="ascent-panel ascent-intro" data-ascent-panel data-from="-1">
+          <nav aria-label="Хлібні крихти">
+            <ol class="flex flex-wrap items-center gap-x-2 text-sm text-white/85">
+              <li><a href="regions.html" class="inline-block py-1 hover:underline">Регіони</a></li>
+              <li aria-hidden="true">–</li>
+              <li><a href="regions.html#{{placeRegionId}}" class="inline-block py-1 hover:underline">{{placeRegion}}</a></li>
+              <li aria-hidden="true">–</li>
+              <li aria-current="page">{{placeName}}</li>
+            </ol>
+          </nav>
+          <h1 id="place-title" class="title-xl mt-3 max-w-3xl text-white">{{placeName}}</h1>
+          <p class="ascent-text">{{placeText}}</p>
+          <p class="ascent-skip"><a href="#place-content" class="btn-outline-light">Одразу до деталей</a></p>
+        </li>
+        {{placePanels}}
+      </ol>
+      {{placeRail}}
+    </div>
+  </section>
+
+  <section id="place-content" class="section scroll-mt-24" aria-labelledby="place-about">
+    <div class="container-site grid items-center gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
+      <img src="assets/regions-map/peak-{{placePhoto}}.webp" alt="{{placeName}}" width="640" height="480" loading="lazy" decoding="async" class="w-full rounded-3xl object-cover">
+      <div>
+        <h2 id="place-about" class="section-title">Коротко про підйом</h2>
+        <dl class="mt-6 grid grid-cols-2 gap-x-6 gap-y-5">
+          <div><dt class="text-sm text-muted">Старт</dt><dd class="text-xl font-semibold text-heading">{{placeStart}}</dd></div>
+          <div><dt class="text-sm text-muted">Висота</dt><dd class="text-xl font-semibold text-heading">{{placeAltitude}} м</dd></div>
+          <div><dt class="text-sm text-muted">В один бік</dt><dd class="text-xl font-semibold text-heading">{{placeKm}} км</dd></div>
+          <div><dt class="text-sm text-muted">Набір висоти</dt><dd class="text-xl font-semibold text-heading">{{placeGain}} м</dd></div>
+        </dl>
+        <p class="mt-6 text-sm text-muted">Стежку й цифри пораховано за картою OpenStreetMap. Перед походом звір їх зі свіжою картою.</p>
+        {{placeRoutes}}
+        <p class="mt-8"><a class="btn-primary" href="regions.html#{{placeRegionId}}">Маршрути регіону</a></p>
+      </div>
+    </div>
+  </section>
+</main>

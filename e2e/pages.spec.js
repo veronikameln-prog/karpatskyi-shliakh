@@ -201,16 +201,6 @@ test('рельєф на телефоні: легенда маркування н
   expect(stage.y + stage.height).toBeLessThanOrEqual(foot.y + 1);
 });
 
-test('«Обери свою гору»: назва міняє фото й веде на маршрут', async ({ page }) => {
-  await page.goto('index.html');
-  const synevyr = page.getByRole('link', { name: /Синевирське озеро/ }).first();
-  await synevyr.scrollIntoViewIfNeeded();
-  await synevyr.focus();
-  await expect(page.locator('#popular-photos .is-active img')).toHaveAttribute('src', /synevyr/);
-  await synevyr.click();
-  await expect(page).toHaveURL(/route-synevyr/);
-});
-
 test('«Як мине похід»: години на картках, триденний маршрут поділено на дні', async ({ page }) => {
   await page.goto('route-hoverla.html');
   await expect(page.locator('.day-stop time').first()).toHaveText('08:00');
@@ -250,7 +240,7 @@ test('Регіони: якщо 3D-карта не завантажилася, л
   await expect(page.locator('#regions-map')).toBeHidden();
 });
 
-test('Регіони: 3D-карта веде до масиву, показує фото гори й посилання на маршрути', async ({ page }) => {
+test('Регіони: 3D-карта веде до масиву, показує фото гори, а озеро відкриває свою сторінку', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('index.html');
   const map = page.locator('#regions-map');
@@ -263,9 +253,12 @@ test('Регіони: 3D-карта веде до масиву, показує �
   await map.locator('.map-rail').getByRole('button', { name: 'Чорногора' }).click();
   await expect(map.getByRole('heading', { name: 'Чорногора' })).toBeVisible();
   await expect.poll(() => map.evaluate((section) => section.regionsMap.busy)).toBe(false);
-  await map.getByRole('button', { name: 'Говерла' }).focus();
+  await map.getByRole('link', { name: 'Говерла' }).focus();
   await expect(map.locator('.card-spot')).toContainText('Говерла · 2061 м');
   await expectNoA11yViolations(page, 'карта регіонів');
-  await map.getByRole('link', { name: 'Маршрути регіону' }).click();
-  await expect(page).toHaveURL(/regions.*#chornohora/);
+  // Клік по озеру відкриває його сторінку з підйомом
+  await map.getByRole('link', { name: 'озеро Несамовите' }).press('Enter');
+  await expect(page).toHaveURL(/place-nesamovyte/);
+  await expect(page.locator('h1')).toHaveText('Озеро Несамовите');
+  await expect(page.locator('[data-ascent-height]')).toBeVisible();
 });

@@ -1,10 +1,12 @@
 // Готує 3D-підйоми для сторінок маршрутів: data/relief/climb-<id>.bin (висоти) і climb-<id>.json (стежка, зупинки, озера).
 // Запуск вручну, після make-relief.mjs, якщо додано маршрут або змінено стежку: node scripts/make-climbs.mjs [id …]
+// Для місць із places.json (id «place-…») make-relief.mjs не потрібен: стежку знайдемо тут.
 // Стежки беруться з data/relief/<id>.json, висоти — Terrain Tiles, озера — OpenStreetMap (© учасники OSM, ODbL).
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { overpass } from './osm-trails.mjs';
+import { climbs } from './climb-list.mjs';
+import { findTrail, overpass } from './osm-trails.mjs';
 import { elevation } from './terrain-tiles.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -26,7 +28,7 @@ const BEECH = { borzhava: 0.8, beskydy: 0.45, svydovets: 0.2 };
 const TREELINE = { chornohora: 1500, gorgany: 1520, svydovets: 1420, borzhava: 1150, beskydy: 1230 };
 
 // На малих вершинах кам'яні розсипи починаються нижче, ніж загалом у Горганах
-const TREELINE_AT = { khomiak: 1390 };
+const TREELINE_AT = { khomiak: 1390, 'place-maricheika': 1560 }; // озеро Марічейка лежить у лісі
 
 const round = (n, digits = 4) => Number(n.toFixed(digits));
 
@@ -55,11 +57,12 @@ async function lakes([south, west, north, east]) {
     .map((line) => line.map((p) => [p.lat, p.lon]));
 }
 
-const { routes } = JSON.parse(readFileSync(join(root, 'data/data.json'), 'utf8'));
 const only = process.argv.slice(2);
-for (const route of routes) {
+for (const route of climbs) {
   if (only.length && !only.includes(route.id)) continue;
-  const { km: length, oneWay, parts } = JSON.parse(readFileSync(join(root, `data/relief/${route.id}.json`), 'utf8'));
+  const trailFile = join(root, `data/relief/${route.id}.json`);
+  if (!existsSync(trailFile)) writeFileSync(trailFile, `${JSON.stringify(await findTrail(route))}\n`);
+  const { km: length, oneWay, parts } = JSON.parse(readFileSync(trailFile, 'utf8'));
   const line = parts.flatMap((part, i) => part.line.slice(i ? 1 : 0));
   const middle = (axis) => (Math.min(...line.map((p) => p[axis])) + Math.max(...line.map((p) => p[axis]))) / 2;
   const [lat, lng] = [middle(0), middle(1)];
@@ -107,7 +110,7 @@ for (const route of routes) {
   for (const point of trail) profile.push(Math.round(await height(point, zoom)));
   const stops = [
     ...(PEAKS[route.id] || []).map(([name, altitude, at]) => ({ name, altitude, at: nearest(at), kind: 'peak' })),
-    { name: route.coords.peakName, altitude: route.peakM, at: route.coords.end ? nearest(route.coords.peak) : POINTS - 1, kind: GOALS[route.id] || 'peak', goal: true },
+    { name: route.coords.peakName, altitude: route.peakM ?? profile.at(-1), at: route.coords.end ? nearest(route.coords.peak) : POINTS - 1, kind: route.kind || GOALS[route.id] || 'peak', goal: true },
   ].sort((a, b) => a.at - b.at);
   if (route.id === 'synevyr') stops[0].at = nearest([48.6165143, 23.6862473]); // вихід до берега, далі стежка обходить озеро
   if (route.coords.end) stops.push({ name: route.coords.endName, altitude: profile.at(-1), at: POINTS - 1, kind: 'village', ...ENDS[route.id] });
@@ -123,7 +126,9 @@ for (const route of routes) {
   for (const shore of await lakes([box[0][0] - pad / KM_LAT, box[1][0] - pad / kmLng, box[0][1] + pad / KM_LAT, box[1][1] + pad / kmLng])) {
     const outline = shore.map(flat);
     const area = Math.abs(outline.reduce((sum, [x, y], i) => { const [a, b] = outline[(i + 1) % outline.length]; return sum + x * b - a * y; }, 0)) / 2;
-    if (area < 0.0025) continue; // менші за 0,25 га на моделі не видно
+    // Менші за 0,25 га на моделі не видно; озеро, до якого йдемо, лишаємо завжди
+    const goal = flat(route.coords.peak);
+    if (area < 0.0025 && !(route.kind === 'lake' && outline.some(([x, y]) => Math.hypot(x - goal[0], y - goal[1]) < 0.12))) continue;
     const levels = [];
     for (const point of outline) levels.push(await height(point, zoom));
     levels.sort((a, b) => a - b);

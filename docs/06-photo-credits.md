@@ -45,7 +45,6 @@
 | `peak-troiaska.webp` | Troyaska 2014 (1).jpg | Wikimapia user Vital38 – Vitalii Slyuzar (Віталій Слюзар) | CC BY-SA 3.0 |
 | `peak-dohiaska.webp` | Dohiaska (hora)-1.jpg | MSha | суспільне надбання |
 | `peak-kotel.webp` | Великий котел.jpg | Yestaxiy | CC BY-SA 4.0 |
-| `peak-trufanets.webp` | Водоспад Труфанець 204.JPG | DmytroChapman | CC BY-SA 4.0 |
 | `peak-stii.webp` | Гора Стій у жовтні.jpg | Julia Burlachenko | CC BY-SA 4.0 |
 | `peak-velverkh.webp` | Гора Великий Верх.jpg | Каїра Федір | CC BY-SA 4.0 |
 | `peak-hymba.webp` | Гора Гимба на світанку.jpg | Julia Burlachenko | CC BY-SA 4.0 |
