@@ -20,7 +20,8 @@ import { climbPanels } from './climb-panels.mjs';
 import { dayPlan } from './day-plan.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE_URL = 'https://karpatskyi-shliakh.pages.dev';
+// Копія на GitHub Pages збирається зі своєю адресою (SITE_URL у .github/workflows/deploy.yml); без косої риски в кінці.
+const SITE_URL = process.env.SITE_URL || 'https://karpatskyi-shliakh.pages.dev';
 // Google Analytics 4 — тег Google з analytics.google.com (Адміністратор → Потоки даних → Сайт → Налаштувати тег).
 // Підходить і контейнер тегу Google (GTM-…), і ідентифікатор показника (G-…).
 // Змінна середовища GA_ID (на Cloudflare — Settings → Variables and Secrets) має перевагу; '' — без лічильника.
@@ -297,7 +298,7 @@ for (const page of pages) {
     .replace('{{libsCss}}', libsCss + analyticsTag())
     // 404 віддається з будь-якої адреси (/a/b/c), тому відносні шляхи рахуємо від кореня сайту
     .replace('<meta charset="utf-8">', meta.base ? `<meta charset="utf-8">
-  <base href="${meta.base}">` : '<meta charset="utf-8">');
+  <base href="${new URL(`${SITE_URL}/`).pathname}">` : '<meta charset="utf-8">');
 
   // Активний пункт меню
   const header = partials.header
