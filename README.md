@@ -9,7 +9,8 @@
 
 Підсумкова самостійна робота з дисципліни «Технології веб-розробки та дизайну» (НУ «Львівська політехніка»), тема №5.
 
-> **Сайт:** https://karpatskyi-shliakh.pages.dev
+> **Сайт:** https://veronikameln-prog.github.io/karpatskyi-shliakh/ (GitHub Pages) і https://karpatskyi-shliakh.pages.dev (Cloudflare Pages).
+> Деякі мобільні оператори не знаходять адрес `pages.dev`, тому ділитися краще першим посиланням. Обидві копії оновлюються після push у `main`.
 
 ## Сторінки
 

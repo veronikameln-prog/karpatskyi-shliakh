@@ -1,6 +1,7 @@
 # CI: кожен push і pull request у main проходить автотести, збірку й перевірку посилань.
 # Публікує сайт сам Cloudflare Pages (підключений до цього репозиторію): після push у main він виконує
 # npm run build && npm run dist і викладає теку _site на https://karpatskyi-shliakh.pages.dev.
+# Копію на https://veronikameln-prog.github.io/karpatskyi-shliakh/ викладає завдання pages нижче, коли всі перевірки пройшли.
 # Якщо перевірки тут червоні — це сигнал, що зламаний код не варто зливати в main.
 name: CI
 
@@ -106,3 +107,33 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
+
+  pages:
+    # Друга адреса сайту: деякі мобільні оператори не знаходять адрес pages.dev.
+    name: Копія на GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, e2e]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Збірка з адресою GitHub Pages
+        run: npm run build && npm run dist
+        env:
+          SITE_URL: https://veronikameln-prog.github.io/karpatskyi-shliakh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
